@@ -22,7 +22,6 @@ export function HeroQuietWall({
   const rawId = useId();
   const idPrefix = rawId.replace(/[^a-zA-Z0-9_-]/g, "");
   const skylightId = `${idPrefix}-quiet-skylight`;
-  const grainId = `${idPrefix}-quiet-grain`;
 
   const reducedMotion = useReducedMotion();
   const skylightRef = useRef<SVGRadialGradientElement>(null);
@@ -90,31 +89,9 @@ export function HeroQuietWall({
               <stop offset="62%" stopColor="var(--a3-quiet-glow)" stopOpacity="0" />
               <stop offset="100%" stopColor="var(--a3-quiet-edge)" stopOpacity="1" />
             </radialGradient>
-
-            <filter id={grainId} x="0%" y="0%" width="100%" height="100%">
-              <feTurbulence
-                type="fractalNoise"
-                baseFrequency="0.92"
-                numOctaves="3"
-                stitchTiles="stitch"
-                result="noise"
-              />
-              <feColorMatrix type="saturate" values="0" in="noise" result="mono" />
-            </filter>
           </defs>
 
           <rect x="0" y="0" width={VB_W} height={VB_H} fill={`url(#${skylightId})`} />
-
-          {/* Imperceptibly subtle mineral plaster texture */}
-          <rect
-            x="0"
-            y="0"
-            width={VB_W}
-            height={VB_H}
-            filter={`url(#${grainId})`}
-            opacity="0.022"
-            style={{ mixBlendMode: "multiply" }}
-          />
         </svg>
       </motion.div>
 

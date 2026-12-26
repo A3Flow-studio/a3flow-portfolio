@@ -79,19 +79,9 @@ export function HeroSection({
   const exteriorScale = useTransform(scrollYProgress, [0, 0.92], [1.08, 1.0]);
   const interiorVignetteOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
 
-  /* Layer 2: Carved plaster wall apron expanding past viewport edges */
-  const wallScale = useTransform(
-    scrollYProgress,
-    [0, 0.22, 0.45, 0.68, 0.84],
-    [1, 1.5, 2.9, 6.5, 12.8]
-  );
-  const wallY = useTransform(scrollYProgress, [0, 0.5], ["0%", "4%"]);
-  const wallOpacity = useTransform(scrollYProgress, [0.76, 0.86], [1, 0]);
-
   /* Layer 3: Surrounding Hero UI receding cleanly as camera walks outside */
   const topRowOpacity = useTransform(scrollYProgress, [0.02, 0.24], [1, 0]);
   const topRowY = useTransform(scrollYProgress, [0.02, 0.24], [0, -34]);
-  const captionHintOpacity = useTransform(scrollYProgress, [0, 0.14], [1, 0]);
   const wordmarkOpacity = useTransform(scrollYProgress, [0.02, 0.25], [1, 0]);
   const wordmarkY = useTransform(scrollYProgress, [0.02, 0.25], [0, 52]);
 
@@ -138,6 +128,9 @@ export function HeroSection({
       if (zooming !== isZoomingRef.current) {
         isZoomingRef.current = zooming;
         setIsZooming(zooming);
+        if (zooming) {
+          setPortalHovered(false);
+        }
       }
 
       const interactive = p > 0.72;
@@ -204,25 +197,19 @@ export function HeroSection({
           >
             {/* Layer 1: Single Full-Bleed Exterior Panorama from 0% to 100% */}
             <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden bg-[var(--a3-subtle)]">
-              <motion.div
-                style={{ x: exteriorParallaxX, y: exteriorParallaxY }}
-                className="absolute -inset-[3%] will-change-transform"
-              >
-                <motion.div
-                  initial={reducedMotion ? false : { scale: 1.05 }}
-                  animate={{ scale: ready ? 1 : 1.05 }}
-                  transition={{ duration: 0.85, ease: STUDIO_EASE }}
-                  className="size-full will-change-transform"
-                >
-                  <motion.img
-                    src={HERO_PAVILION_SCENE.image}
-                    alt={HERO_PAVILION_SCENE.imageAlt}
-                    draggable={false}
-                    style={{ scale: exteriorScale }}
-                    className="size-full object-cover object-center will-change-transform"
-                  />
-                </motion.div>
-              </motion.div>
+              <div className="absolute -inset-[3%]">
+                <motion.img
+                  src={HERO_PAVILION_SCENE.image}
+                  alt={HERO_PAVILION_SCENE.imageAlt}
+                  draggable={false}
+                  style={{
+                    scale: exteriorScale,
+                    x: exteriorParallaxX,
+                    y: exteriorParallaxY,
+                  }}
+                  className="size-full object-cover object-center"
+                />
+              </div>
 
               {/* Soft overcast window daylight falloff fading as you step outside */}
               <motion.div
@@ -236,25 +223,25 @@ export function HeroSection({
               />
             </div>
 
-            {/* Layer 2: Carved Plaster Wall Apron + Roman Arch Reveal (always scale:1, opacity:1 from frame 0) */}
-            <motion.div
+            {/* Layer 2: Strictly 1:1 Viewport-Sized Carved Plaster Wall Apron */}
+            <div
               aria-hidden="true"
-              style={{
-                scale: wallScale,
-                y: wallY,
-                opacity: wallOpacity,
-              }}
-              className="pointer-events-none absolute left-1/2 top-[46%] z-20 aspect-[300/430] w-[clamp(12rem,20.5vw,18.5rem)] -translate-x-1/2 -translate-y-1/2 will-change-[transform,opacity]"
+              className="pointer-events-none absolute inset-0 z-20"
             >
-              <ArchPortalWallSvg springX={springX} springY={springY} />
-            </motion.div>
+              <ArchPortalWallSvg
+                scrollYProgress={scrollYProgress}
+                springX={springX}
+                springY={springY}
+                reducedMotion={reducedMotion}
+              />
+            </div>
 
             {/* Layer 3: Surrounding Hero Editorial UI (recedes gracefully on scroll) */}
             <div className="pointer-events-none absolute inset-0 z-[25]">
               {/* Top Editorial Row */}
               <motion.div
                 style={{ opacity: topRowOpacity, y: topRowY }}
-                className={`absolute inset-x-0 top-0 flex items-start justify-between gap-4 px-[5vw] pt-24 sm:pt-28 will-change-[opacity,transform] ${
+                className={`absolute inset-x-0 top-0 flex items-start justify-between gap-4 px-[5vw] pt-24 sm:pt-28 ${
                   isZooming ? "pointer-events-none" : "pointer-events-auto"
                 }`}
               >
@@ -343,37 +330,10 @@ export function HeroSection({
                 </div>
               </div>
 
-              {/* Non-scaling spacer wrapper guaranteeing zero overlap below Arch Window sill */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 top-[46%] aspect-[300/430] w-[clamp(12rem,20.5vw,18.5rem)] -translate-x-1/2 -translate-y-1/2"
-              >
-                <motion.div
-                  style={{ opacity: captionHintOpacity }}
-                  className="absolute left-1/2 top-full mt-4 -translate-x-1/2 will-change-opacity"
-                >
-                  <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={
-                      ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }
-                    }
-                    transition={{
-                      duration: 0.55,
-                      delay: 0.12,
-                      ease: STUDIO_EASE,
-                    }}
-                    className="flex items-center gap-2.5 whitespace-nowrap text-xs tracking-[0.02em] text-[var(--a3-mute)]"
-                  >
-                    <span className="h-px w-5 bg-[var(--a3-line-strong)]" />
-                    <span>{HERO_PAVILION_SCENE.caption}</span>
-                  </motion.div>
-                </motion.div>
-              </div>
-
               {/* Bottom Interactive Monumental Wordmark */}
               <motion.div
                 style={{ opacity: wordmarkOpacity, y: wordmarkY }}
-                className={`absolute inset-x-0 bottom-0 select-none overflow-hidden px-[4vw] pb-[1.4vw] will-change-[opacity,transform] ${
+                className={`absolute inset-x-0 bottom-0 select-none overflow-hidden px-[4vw] pb-[1.4vw] ${
                   isZooming ? "pointer-events-none" : "pointer-events-auto"
                 }`}
               >
@@ -446,7 +406,7 @@ export function HeroSection({
             {/* Full Panorama Manifesto & Primary Works CTA */}
             <motion.div
               style={{ opacity: captionOpacity, y: captionY }}
-              className={`absolute inset-x-0 bottom-0 z-30 flex flex-wrap items-end justify-between gap-6 px-[5vw] pb-[5vh] text-white will-change-[opacity,transform] ${
+              className={`absolute inset-x-0 bottom-0 z-30 flex flex-wrap items-end justify-between gap-6 px-[5vw] pb-[5vh] text-white ${
                 cinemaInteractive ? "pointer-events-auto" : "pointer-events-none"
               }`}
             >
@@ -531,16 +491,6 @@ export function HeroSection({
                 onCycle={() => {}}
               />
             </div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-              transition={{ duration: 0.55, delay: 0.12, ease: STUDIO_EASE }}
-              className="mt-4 flex items-center gap-2.5 text-xs tracking-[0.02em] text-[var(--a3-mute)]"
-            >
-              <span className="h-px w-5 bg-[var(--a3-line-strong)]" />
-              <span>{HERO_PAVILION_SCENE.caption}</span>
-            </motion.div>
           </div>
 
           <div className="relative z-20 -mx-[1vw] -mb-[0.6vw] select-none overflow-hidden">

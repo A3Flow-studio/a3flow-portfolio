@@ -138,7 +138,7 @@ export function Header({
               type="button"
               onClick={onToggleTheme}
               aria-label={nextThemeLabel}
-              className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-[var(--a3-line-strong)] bg-[var(--a3-bg)]/70 text-[var(--a3-ink)] backdrop-blur-sm transition-colors hover:border-[var(--a3-ink)]"
+              className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-[var(--a3-line-strong)] bg-[var(--a3-bg)]/90 text-[var(--a3-ink)] transition-colors hover:border-[var(--a3-ink)]"
             >
               {theme === "light" ? (
                 <Moon aria-hidden="true" className="size-4" />
@@ -165,7 +165,7 @@ export function Header({
               onClick={() => setMenuOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={menuOpen}
-              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[var(--a3-line-strong)] bg-[var(--a3-bg)]/75 px-4 text-[0.8125rem] font-medium text-[var(--a3-ink)] backdrop-blur-sm transition-colors hover:border-[var(--a3-ink)] lg:hidden"
+              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[var(--a3-line-strong)] bg-[var(--a3-bg)]/90 px-4 text-[0.8125rem] font-medium text-[var(--a3-ink)] transition-colors hover:border-[var(--a3-ink)] lg:hidden"
             >
               <Menu aria-hidden="true" className="size-4" />
               <span>Menu</span>

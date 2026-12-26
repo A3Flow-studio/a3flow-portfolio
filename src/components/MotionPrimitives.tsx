@@ -2,9 +2,7 @@ import {
   motion,
   useInView,
   useMotionValue,
-  useScroll,
   useSpring,
-  useTransform,
 } from "motion/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useMediaQuery, useReducedMotion } from "../lib/motion";
@@ -213,56 +211,6 @@ export function StudioCursor() {
     >
       <div className="whitespace-nowrap rounded-full bg-[var(--a3-ink)] px-3.5 py-1.5 text-xs font-medium text-[var(--a3-on-ink)] shadow-[0_12px_30px_-10px_rgba(0,0,0,0.45)]">
         {displayLabel}
-      </div>
-    </motion.div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* ScrollConvergenceSpine — Subtle right-edge 3-stroke scroll indicator       */
-/* -------------------------------------------------------------------------- */
-export function ScrollConvergenceSpine({ ready = true }: { ready?: boolean }) {
-  const reducedMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll();
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 180,
-    damping: 30,
-    restDelta: 0.001,
-  });
-
-  const designScale = useTransform(smoothProgress, [0, 0.38], [0.12, 1]);
-  const techScale = useTransform(smoothProgress, [0.22, 0.72], [0.08, 1]);
-  const productScale = useTransform(smoothProgress, [0.5, 1], [0.08, 1]);
-
-  if (reducedMotion) return null;
-
-  return (
-    <motion.div
-      aria-hidden="true"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: ready ? 1 : 0 }}
-      transition={{ duration: 0.5, ease: STUDIO_EASE }}
-      className="pointer-events-none fixed right-[2vw] top-1/2 z-40 hidden -translate-y-1/2 flex-col items-center gap-2 xl:flex"
-    >
-      <div className="flex items-stretch gap-1.5">
-        <span className="relative h-24 w-[2px] overflow-hidden rounded-full bg-[var(--a3-line-strong)]/45">
-          <motion.span
-            style={{ scaleY: designScale }}
-            className="block size-full origin-top rounded-full bg-[var(--a3-ink)]"
-          />
-        </span>
-        <span className="relative h-20 w-[2px] self-center overflow-hidden rounded-full bg-[var(--a3-line-strong)]/45">
-          <motion.span
-            style={{ scaleY: techScale }}
-            className="block size-full origin-top rounded-full bg-[var(--a3-ink)]"
-          />
-        </span>
-        <span className="relative h-16 w-[2px] self-end overflow-hidden rounded-full bg-[var(--a3-line-strong)]/45">
-          <motion.span
-            style={{ scaleY: productScale }}
-            className="block size-full origin-top rounded-full bg-[var(--a3-ink)]"
-          />
-        </span>
       </div>
     </motion.div>
   );

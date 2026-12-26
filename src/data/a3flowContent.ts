@@ -75,7 +75,6 @@ export const HERO_PAVILION_SCENE = {
   imageAlt:
     "Serene curved architectural concrete pavilion with three horizontal shadow grooves overlooking a calm mirror-still reflection pool under soft overcast daylight",
   label: "Architectural Pavilion",
-  caption: "Scroll to enter",
 } as const;
 
 export const HERO_CONTENT = {

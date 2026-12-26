@@ -31,24 +31,46 @@ const BASE_IN_SPRING_Y = 160;
 const BASE_IN_R = 123;
 const BASE_IN_BOT = 398;
 
-function archPath(x1: number, x2: number, springY: number, r: number, bot: number): string {
-  return `M ${x1} ${bot} L ${x1} ${springY} A ${r} ${r} 0 0 1 ${x2} ${springY} L ${x2} ${bot} Z`;
+function archPath(
+  x1: number,
+  x2: number,
+  springY: number,
+  r: number,
+  bot: number
+): string {
+  return `M ${x1.toFixed(2)} ${bot.toFixed(2)} L ${x1.toFixed(2)} ${springY.toFixed(2)} A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${x2.toFixed(2)} ${springY.toFixed(2)} L ${x2.toFixed(2)} ${bot.toFixed(2)} Z`;
 }
 
-function buildPlasterReveal(dx: number, dy: number) {
-  const ix1 = BASE_IN_X1 + dx;
-  const ix2 = BASE_IN_X2 + dx;
-  const iyS = BASE_IN_SPRING_Y + dy;
-  const iyB = BASE_IN_BOT + dy;
+function buildPlasterReveal(
+  dx: number,
+  dy: number,
+  ox = 0,
+  oy = 0,
+  scale = 1
+) {
+  const tx = (x: number) => ox + x * scale;
+  const ty = (y: number) => oy + y * scale;
 
-  const outer = archPath(OUTER_X1, OUTER_X2, OUTER_SPRING_Y, OUTER_R, OUTER_BOT);
-  const inner = archPath(ix1, ix2, iyS, BASE_IN_R, iyB);
+  const ox1 = tx(OUTER_X1);
+  const ox2 = tx(OUTER_X2);
+  const oyS = ty(OUTER_SPRING_Y);
+  const or = OUTER_R * scale;
+  const oyB = ty(OUTER_BOT);
+
+  const ix1 = tx(BASE_IN_X1 + dx);
+  const ix2 = tx(BASE_IN_X2 + dx);
+  const iyS = ty(BASE_IN_SPRING_Y + dy);
+  const ir = BASE_IN_R * scale;
+  const iyB = ty(BASE_IN_BOT + dy);
+
+  const outer = archPath(ox1, ox2, oyS, or, oyB);
+  const inner = archPath(ix1, ix2, iyS, ir, iyB);
 
   /* Continuous evenodd plaster ring — zero seams between jambs and curved vault */
   const revealRing = `${outer} ${inner}`;
 
   /* Bright upward-facing sunlit trapezoidal sill creating natural tonal miter corners */
-  const sill = `M ${OUTER_X1} ${OUTER_BOT} L ${ix1} ${iyB} L ${ix2} ${iyB} L ${OUTER_X2} ${OUTER_BOT} Z`;
+  const sill = `M ${ox1.toFixed(2)} ${oyB.toFixed(2)} L ${ix1.toFixed(2)} ${iyB.toFixed(2)} L ${ix2.toFixed(2)} ${iyB.toFixed(2)} L ${ox2.toFixed(2)} ${oyB.toFixed(2)} Z`;
 
   /* Subtle exterior daylight parallax (stronger opposite shift = looking through wall depth) */
   const imgX = -dx * 2.2;
@@ -58,29 +80,34 @@ function buildPlasterReveal(dx: number, dy: number) {
 }
 
 export interface ArchPortalWallSvgProps {
+  scrollYProgress: MotionValue<number>;
   springX: MotionValue<number>;
   springY: MotionValue<number>;
   reducedMotion?: boolean;
 }
 
 /**
- * Full-screen carved limewash plaster wall apron with the outer Roman arch
- * punched out (`fillRule="evenodd"`), designed to scale outward via GPU
- * transform during the Hero scroll-driven portal zoom while keeping the
- * underlying exterior photographs razor-sharp at native resolution.
+ * Strictly 1:1 viewport-sized carved limewash plaster wall SVG (`0..W × 0..H`).
+ * Updates arch cutout path coordinates directly via SVG DOM refs on scroll
+ * and pointer movement — avoiding giant CSS-scaled GPU textures, `feTurbulence`
+ * filters, and Chromium tile-cache eviction when scrolling between Hero and Footer.
  */
 export function ArchPortalWallSvg({
+  scrollYProgress,
   springX,
   springY,
   reducedMotion = false,
 }: ArchPortalWallSvgProps) {
   const rawId = useId();
   const idPrefix = rawId.replace(/[^a-zA-Z0-9_-]/g, "");
-  const clipRingId = `${idPrefix}-wall-ring-clip`;
-  const noiseId = `${idPrefix}-wall-limewash`;
   const skylightId = `${idPrefix}-wall-skylight`;
+  const sideGradId = `${idPrefix}-wall-side`;
+  const vaultGradId = `${idPrefix}-wall-vault`;
+  const sillGradId = `${idPrefix}-wall-sill`;
 
-  const ringClipRef = useRef<SVGPathElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const wallBaseRef = useRef<SVGPathElement>(null);
+  const wallSkyRef = useRef<SVGPathElement>(null);
   const ringBaseRef = useRef<SVGPathElement>(null);
   const ringSideRef = useRef<SVGPathElement>(null);
   const ringVaultRef = useRef<SVGPathElement>(null);
@@ -88,108 +115,177 @@ export function ArchPortalWallSvg({
   const innerLipRef = useRef<SVGPathElement>(null);
 
   useEffect(() => {
-    const apply = (nx: number, ny: number) => {
-      const dx = reducedMotion ? 0 : -nx * 7.5;
-      const dy = reducedMotion ? 0 : -ny * 5.2;
-      const g = buildPlasterReveal(dx, dy);
+    const svg = svgRef.current;
+    if (!svg) return;
 
-      ringClipRef.current?.setAttribute("d", g.revealRing);
+    let size = {
+      w: svg.clientWidth || 1440,
+      h: svg.clientHeight || 900,
+    };
+    let latestP = scrollYProgress.get();
+    let latestX = springX.get();
+    let latestY = springY.get();
+
+    const apply = (p: number, nx: number, ny: number) => {
+      const W = size.w;
+      const H = size.h;
+
+      if (p >= 0.85) {
+        svg.style.opacity = "0";
+        svg.style.visibility = "hidden";
+        return;
+      }
+
+      svg.style.visibility = "visible";
+      svg.style.opacity =
+        p > 0.76 ? Math.max(0, 1 - (p - 0.76) / 0.09).toFixed(3) : "1";
+
+      const baseW = Math.min(296, Math.max(192, W * 0.205));
+      const baseH = baseW * (VB_H / VB_W);
+      const maxZoom = Math.max((W * 1.42) / baseW, (H * 1.55) / baseH);
+      const t = Math.max(0, Math.min(1, p / 0.84));
+      const zoom = 1 + (maxZoom - 1) * Math.pow(t, 2.15);
+
+      const cx = W * 0.5;
+      const cy = H * (0.46 + 0.04 * Math.min(1, p * 2));
+      const curW = baseW * zoom;
+      const curH = baseH * zoom;
+      const s = curW / VB_W;
+      const ox = cx - curW * 0.5;
+      const oy = cy - curH * 0.5;
+
+      const damp = Math.max(0, 1 - p * 2.5);
+      const dx = reducedMotion ? 0 : -nx * 7.5 * damp;
+      const dy = reducedMotion ? 0 : -ny * 5.2 * damp;
+
+      const g = buildPlasterReveal(dx, dy, ox, oy, s);
+      const wallPath = `M 0 0 H ${W.toFixed(1)} V ${H.toFixed(1)} H 0 Z ${g.outer}`;
+
+      wallBaseRef.current?.setAttribute("d", wallPath);
+      wallSkyRef.current?.setAttribute("d", wallPath);
       ringBaseRef.current?.setAttribute("d", g.revealRing);
       ringSideRef.current?.setAttribute("d", g.revealRing);
       ringVaultRef.current?.setAttribute("d", g.revealRing);
       sillRef.current?.setAttribute("d", g.sill);
       innerLipRef.current?.setAttribute("d", g.inner);
+      innerLipRef.current?.setAttribute(
+        "stroke-width",
+        Math.min(2.4, Math.max(0.9, 0.9 * Math.sqrt(zoom))).toFixed(2)
+      );
     };
 
-    apply(0, 0);
-    if (reducedMotion) return;
+    const syncViewBox = () => {
+      svg.setAttribute("viewBox", `0 0 ${size.w} ${size.h}`);
+      apply(latestP, latestX, latestY);
+    };
 
-    let latestX = 0;
-    let latestY = 0;
-    const unsubX = springX.on("change", (v) => {
-      latestX = v;
-      apply(latestX, latestY);
+    syncViewBox();
+
+    const ro = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
+      size = { w: rect.width, h: rect.height };
+      syncViewBox();
     });
-    const unsubY = springY.on("change", (v) => {
-      latestY = v;
-      apply(latestX, latestY);
+    ro.observe(svg);
+
+    const unsubP = scrollYProgress.on("change", (v) => {
+      latestP = v;
+      apply(latestP, latestX, latestY);
     });
+    const unsubX = reducedMotion
+      ? () => {}
+      : springX.on("change", (v) => {
+          latestX = v;
+          apply(latestP, latestX, latestY);
+        });
+    const unsubY = reducedMotion
+      ? () => {}
+      : springY.on("change", (v) => {
+          latestY = v;
+          apply(latestP, latestX, latestY);
+        });
 
     return () => {
+      ro.disconnect();
+      unsubP();
       unsubX();
       unsubY();
     };
-  }, [springX, springY, reducedMotion]);
+  }, [scrollYProgress, springX, springY, reducedMotion]);
 
-  const initial = buildPlasterReveal(0, 0);
-  const wallPath = `M -3600 -2400 H 3900 V 2830 H -3600 Z ${initial.outer}`;
+  const initW = 1440;
+  const initH = 900;
+  const initBaseW = Math.min(296, Math.max(192, initW * 0.205));
+  const initBaseH = initBaseW * (VB_H / VB_W);
+  const initScale = initBaseW / VB_W;
+  const initOx = initW * 0.5 - initBaseW * 0.5;
+  const initOy = initH * 0.46 - initBaseH * 0.5;
+  const initial = buildPlasterReveal(0, 0, initOx, initOy, initScale);
+  const initialWallPath = `M 0 0 H ${initW} V ${initH} H 0 Z ${initial.outer}`;
 
   return (
     <svg
-      viewBox={`0 0 ${VB_W} ${VB_H}`}
+      ref={svgRef}
+      viewBox={`0 0 ${initW} ${initH}`}
       fill="none"
       aria-hidden="true"
-      className="pointer-events-none size-full overflow-visible"
+      className="pointer-events-none absolute inset-0 size-full"
     >
       <defs>
-        {/* Soft overhead Option 3 skylight wash painted onto the plaster wall apron */}
-        <radialGradient
-          id={skylightId}
-          gradientUnits="userSpaceOnUse"
-          cx="150"
-          cy="115"
-          r="460"
-        >
+        {/* Soft overhead Option 3 skylight wash bounded to the exact viewport */}
+        <radialGradient id={skylightId} cx="50%" cy="36%" r="60%">
           <stop offset="0%" stopColor="var(--a3-quiet-glow)" stopOpacity="1" />
           <stop offset="58%" stopColor="var(--a3-quiet-glow)" stopOpacity="0" />
           <stop offset="100%" stopColor="var(--a3-quiet-edge)" stopOpacity="1" />
         </radialGradient>
 
         {/* Left-to-right ambient plaster shading across the continuous reveal */}
-        <linearGradient id={`${idPrefix}-wall-side`} x1="0" y1="0" x2="1" y2="0">
+        <linearGradient id={sideGradId} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="var(--a3-plaster-left)" />
-          <stop offset="48%" stopColor="var(--a3-plaster-vault)" stopOpacity="0.45" />
+          <stop
+            offset="48%"
+            stopColor="var(--a3-plaster-vault)"
+            stopOpacity="0.45"
+          />
           <stop offset="100%" stopColor="var(--a3-plaster-right)" />
         </linearGradient>
 
         {/* Deeper shaded curved vault underside receding smoothly into opening */}
-        <linearGradient id={`${idPrefix}-wall-vault`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="var(--a3-plaster-vault)" stopOpacity="0.92" />
-          <stop offset="38%" stopColor="var(--a3-plaster-vault)" stopOpacity="0.42" />
+        <linearGradient id={vaultGradId} x1="0" y1="0" x2="0" y2="1">
+          <stop
+            offset="0%"
+            stopColor="var(--a3-plaster-vault)"
+            stopOpacity="0.92"
+          />
+          <stop
+            offset="38%"
+            stopColor="var(--a3-plaster-vault)"
+            stopOpacity="0.42"
+          />
           <stop offset="100%" stopColor="var(--a3-plaster-vault)" stopOpacity="0" />
         </linearGradient>
 
         {/* Sunlit upward-facing trapezoidal sill (brighter than front wall) */}
-        <linearGradient id={`${idPrefix}-wall-sill`} x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={sillGradId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="var(--a3-plaster-sill-back)" />
           <stop offset="100%" stopColor="var(--a3-plaster-sill-front)" />
         </linearGradient>
-
-        {/* Whisper-fine mineral limewash plaster grain clipped strictly to arch reveal */}
-        <filter id={noiseId} x="0%" y="0%" width="100%" height="100%">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.95"
-            numOctaves="3"
-            stitchTiles="stitch"
-            result="grain"
-          />
-          <feColorMatrix
-            type="saturate"
-            values="0"
-            in="grain"
-            result="monoGrain"
-          />
-        </filter>
-
-        <clipPath id={clipRingId}>
-          <path ref={ringClipRef} d={initial.revealRing} clipRule="evenodd" />
-        </clipPath>
       </defs>
 
       {/* Full-viewport quiet plaster wall apron with outer arch cutout */}
-      <path d={wallPath} fill="var(--a3-bg)" fillRule="evenodd" />
-      <path d={wallPath} fill={`url(#${skylightId})`} fillRule="evenodd" />
+      <path
+        ref={wallBaseRef}
+        d={initialWallPath}
+        fill="var(--a3-bg)"
+        fillRule="evenodd"
+      />
+      <path
+        ref={wallSkyRef}
+        d={initialWallPath}
+        fill={`url(#${skylightId})`}
+        fillRule="evenodd"
+      />
 
       {/* Continuous seamless carved limewash plaster ring */}
       <path
@@ -201,30 +297,18 @@ export function ArchPortalWallSvg({
       <path
         ref={ringSideRef}
         d={initial.revealRing}
-        fill={`url(#${idPrefix}-wall-side)`}
+        fill={`url(#${sideGradId})`}
         fillRule="evenodd"
       />
       <path
         ref={ringVaultRef}
         d={initial.revealRing}
-        fill={`url(#${idPrefix}-wall-vault)`}
+        fill={`url(#${vaultGradId})`}
         fillRule="evenodd"
       />
 
-      {/* Tactile mineral limewash texture strictly bounded to reveal ring */}
-      <rect
-        x="0"
-        y="0"
-        width={VB_W}
-        height={VB_H}
-        filter={`url(#${noiseId})`}
-        opacity="0.045"
-        clipPath={`url(#${clipRingId})`}
-        style={{ mixBlendMode: "multiply" }}
-      />
-
       {/* Bright upward-facing trapezoidal sill creating crisp natural miter corners */}
-      <path ref={sillRef} d={initial.sill} fill={`url(#${idPrefix}-wall-sill)`} />
+      <path ref={sillRef} d={initial.sill} fill={`url(#${sillGradId})`} />
 
       {/* Ultra-soft recessed contact lip separating glass depth from inner plaster edge */}
       <path
@@ -249,15 +333,12 @@ export function ArchWindowPortal({
   const rawId = useId();
   const idPrefix = rawId.replace(/[^a-zA-Z0-9_-]/g, "");
   const clipInnerId = `${idPrefix}-inner-clip`;
-  const clipRingId = `${idPrefix}-ring-clip`;
-  const noiseId = `${idPrefix}-limewash`;
 
   const reducedMotion = useReducedMotion();
   const dragStartX = useRef<number | null>(null);
   const didSwipe = useRef(false);
 
   const innerClipRef = useRef<SVGPathElement>(null);
-  const ringClipRef = useRef<SVGPathElement>(null);
   const ringBaseRef = useRef<SVGPathElement>(null);
   const ringSideRef = useRef<SVGPathElement>(null);
   const ringVaultRef = useRef<SVGPathElement>(null);
@@ -272,7 +353,6 @@ export function ArchWindowPortal({
       const g = buildPlasterReveal(dx, dy);
 
       innerClipRef.current?.setAttribute("d", g.inner);
-      ringClipRef.current?.setAttribute("d", g.revealRing);
       ringBaseRef.current?.setAttribute("d", g.revealRing);
       ringSideRef.current?.setAttribute("d", g.revealRing);
       ringVaultRef.current?.setAttribute("d", g.revealRing);
@@ -359,10 +439,7 @@ export function ArchWindowPortal({
         style={{ clipPath: `url(#${clipInnerId})` }}
         className="pointer-events-none absolute inset-0 overflow-hidden bg-[var(--a3-subtle)]"
       >
-        <div
-          ref={imgLayerRef}
-          className="absolute inset-[-10%] will-change-transform"
-        >
+        <div ref={imgLayerRef} className="absolute inset-[-10%]">
           <AnimatePresence mode="sync" initial={false}>
             <motion.img
               key={activeCard.id}
@@ -404,15 +481,31 @@ export function ArchWindowPortal({
           {/* Left-to-right ambient plaster shading across the continuous reveal */}
           <linearGradient id={`${idPrefix}-side`} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="var(--a3-plaster-left)" />
-            <stop offset="48%" stopColor="var(--a3-plaster-vault)" stopOpacity="0.45" />
+            <stop
+              offset="48%"
+              stopColor="var(--a3-plaster-vault)"
+              stopOpacity="0.45"
+            />
             <stop offset="100%" stopColor="var(--a3-plaster-right)" />
           </linearGradient>
 
           {/* Deeper shaded curved vault underside receding smoothly into opening */}
           <linearGradient id={`${idPrefix}-vault`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--a3-plaster-vault)" stopOpacity="0.92" />
-            <stop offset="38%" stopColor="var(--a3-plaster-vault)" stopOpacity="0.42" />
-            <stop offset="100%" stopColor="var(--a3-plaster-vault)" stopOpacity="0" />
+            <stop
+              offset="0%"
+              stopColor="var(--a3-plaster-vault)"
+              stopOpacity="0.92"
+            />
+            <stop
+              offset="38%"
+              stopColor="var(--a3-plaster-vault)"
+              stopOpacity="0.42"
+            />
+            <stop
+              offset="100%"
+              stopColor="var(--a3-plaster-vault)"
+              stopOpacity="0"
+            />
           </linearGradient>
 
           {/* Sunlit upward-facing trapezoidal sill (brighter than front wall) */}
@@ -420,27 +513,6 @@ export function ArchWindowPortal({
             <stop offset="0%" stopColor="var(--a3-plaster-sill-back)" />
             <stop offset="100%" stopColor="var(--a3-plaster-sill-front)" />
           </linearGradient>
-
-          {/* Whisper-fine mineral limewash plaster grain */}
-          <filter id={noiseId} x="0%" y="0%" width="100%" height="100%">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.95"
-              numOctaves="3"
-              stitchTiles="stitch"
-              result="grain"
-            />
-            <feColorMatrix
-              type="saturate"
-              values="0"
-              in="grain"
-              result="monoGrain"
-            />
-          </filter>
-
-          <clipPath id={clipRingId}>
-            <path ref={ringClipRef} d={initial.revealRing} clipRule="evenodd" />
-          </clipPath>
         </defs>
 
         {/* Continuous seamless plaster ring (NO black strokes, NO hard jamb seams) */}
@@ -461,18 +533,6 @@ export function ArchWindowPortal({
           d={initial.revealRing}
           fill={`url(#${idPrefix}-vault)`}
           fillRule="evenodd"
-        />
-
-        {/* Subtle tactile mineral limewash texture clipped strictly to plaster reveal */}
-        <rect
-          x="0"
-          y="0"
-          width={VB_W}
-          height={VB_H}
-          filter={`url(#${noiseId})`}
-          opacity="0.045"
-          clipPath={`url(#${clipRingId})`}
-          style={{ mixBlendMode: "multiply" }}
         />
 
         {/* Bright upward-facing trapezoidal sill creating crisp natural miter corners */}

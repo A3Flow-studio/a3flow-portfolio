@@ -10,7 +10,7 @@ import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { HeroSection } from "./HeroSection";
 import { IntroChoreography } from "./IntroChoreography";
-import { ScrollConvergenceSpine, StudioCursor } from "./MotionPrimitives";
+import { StudioCursor } from "./MotionPrimitives";
 import { PeopleSection } from "./PeopleSection";
 import { SmoothScrollProvider } from "./SmoothScrollProvider";
 import { StudioSection } from "./StudioSection";
@@ -65,7 +65,6 @@ export function A3FlowPage({
 
           <IntroChoreography onComplete={handleIntroComplete} />
           <StudioCursor />
-          <ScrollConvergenceSpine ready={introDone} />
 
           <Header
             theme={theme}
