@@ -148,6 +148,24 @@
   font-family: var(--font-display);
 }
 
+.a3-hero-glyph {
+  font-weight: 700;
+  font-variation-settings: "wght" 700;
+  transition: font-variation-settings 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    font-weight 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.a3-hero-glyph:hover {
+  font-weight: 400;
+  font-variation-settings: "wght" 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a3-hero-glyph {
+    transition: none;
+  }
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

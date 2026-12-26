@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import { type PointerEvent, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
 import {
   BRAND,
   HERO_CONTENT,
@@ -22,6 +22,7 @@ const FAN_OFFSETS = [
 
 export function HeroSection({ ready = true }: HeroSectionProps) {
   const [frontIndex, setFrontIndex] = useState(0);
+  const [deckPaused, setDeckPaused] = useState(false);
   const reducedMotion = useReducedMotion();
   const dragStartX = useRef<number | null>(null);
   const didSwipe = useRef(false);
@@ -37,6 +38,14 @@ export function HeroSection({ ready = true }: HeroSectionProps) {
 
   const total = HERO_DECK_CARDS.length;
   const activeCard = HERO_DECK_CARDS[frontIndex];
+
+  useEffect(() => {
+    if (!ready || reducedMotion || deckPaused) return;
+    const timer = window.setInterval(() => {
+      setFrontIndex((prev) => (prev + 1) % total);
+    }, 3200);
+    return () => window.clearInterval(timer);
+  }, [ready, reducedMotion, deckPaused, total]);
 
   const handleCycle = (direction = 1) => {
     setFrontIndex((prev) => (prev + direction + total) % total);
@@ -94,7 +103,7 @@ export function HeroSection({ ready = true }: HeroSectionProps) {
         </motion.div>
       </div>
 
-      {/* Center Interactive Fanned Card Stack (Spring Physics + Click / Swipe) */}
+      {/* Center Auto-Shuffling Fanned Card Stack (pauses softly on hover) */}
       <motion.div
         initial={{ opacity: 0, scale: 0.94, y: 18 }}
         animate={
@@ -107,7 +116,10 @@ export function HeroSection({ ready = true }: HeroSectionProps) {
       >
         <button
           type="button"
-          data-cursor="Click to shuffle"
+          onMouseEnter={() => setDeckPaused(true)}
+          onMouseLeave={() => setDeckPaused(false)}
+          onFocus={() => setDeckPaused(true)}
+          onBlur={() => setDeckPaused(false)}
           onPointerDown={(event) => {
             dragStartX.current = event.clientX;
             didSwipe.current = false;
@@ -128,7 +140,7 @@ export function HeroSection({ ready = true }: HeroSectionProps) {
             }
             handleCycle(1);
           }}
-          aria-label={`Cycle studio deck — showing ${activeCard.index} of 0${total}: ${activeCard.label}`}
+          aria-label={`Studio highlight ${activeCard.index} of 0${total}: ${activeCard.label}`}
           className="group pointer-events-auto relative aspect-[3/4] w-[clamp(11.5rem,21vw,19rem)] cursor-pointer touch-pan-y border-0 bg-transparent p-0 focus-visible:outline-offset-8"
         >
           {HERO_DECK_CARDS.map((card, i) => {
@@ -178,7 +190,7 @@ export function HeroSection({ ready = true }: HeroSectionProps) {
           })}
         </button>
 
-        {/* Quiet Deck Indicator */}
+        {/* Quiet Plate Counter (No Shuffle Instruction Hints) */}
         <div className="pointer-events-auto mt-5 flex items-center gap-3 text-xs text-[var(--a3-mute)]">
           <span className="tabular-nums text-[var(--a3-ink)]">
             {activeCard.index} / 0{total}
@@ -188,22 +200,28 @@ export function HeroSection({ ready = true }: HeroSectionProps) {
             className="h-px w-6 bg-[var(--a3-line-strong)]"
           />
           <span>{activeCard.label}</span>
-          <span className="hidden text-[var(--a3-mute)]/75 sm:inline">
-            · Click or swipe to shuffle
-          </span>
         </div>
       </motion.div>
 
-      {/* Bottom Monumental Edge-to-Edge Wordmark */}
-      <div className="relative z-10 -mx-[1vw] -mb-[0.6vw] select-none overflow-hidden">
+      {/* Bottom Interactive Monumental Wordmark (Per-Glyph Bold 700 -> Regular 400 on Hover) */}
+      <div className="relative z-20 -mx-[1vw] -mb-[0.6vw] select-none overflow-hidden">
         <MaskedLineReveal active={ready} delay={0.22}>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none text-center font-display text-[21.5vw] font-bold leading-[0.82] tracking-[-0.048em] text-[var(--a3-ink)] sm:text-[20vw] lg:text-[18.8vw]"
-          >
-            A3Flow
-            <span className="ml-[0.04em] inline-block align-top text-[0.34em] font-medium leading-[1.35]">
-              ®
+          <div className="text-center">
+            <span
+              aria-hidden="true"
+              className="pointer-events-auto inline-flex items-start justify-center font-display text-[21.5vw] leading-[0.82] tracking-[-0.048em] text-[var(--a3-ink)] sm:text-[20vw] lg:text-[18.8vw]"
+            >
+              {"A3Flow".split("").map((char, idx) => (
+                <span
+                  key={`${char}-${idx}`}
+                  className="a3-hero-glyph inline-block cursor-default"
+                >
+                  {char}
+                </span>
+              ))}
+              <span className="ml-[0.04em] inline-block align-top text-[0.34em] font-medium leading-[1.35]">
+                ®
+              </span>
             </span>
           </div>
         </MaskedLineReveal>
