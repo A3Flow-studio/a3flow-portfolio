@@ -39,18 +39,18 @@ export const HERO_DECK_CARDS: readonly HeroDeckCard[] = [
   {
     id: "deck-01",
     index: "01",
-    label: "Form & Precision",
-    image: "/images/hero-card-1.jpg",
-    imageAlt:
-      "Sculptural brushed dark anodized aluminum triple-ribbon object on a warm alabaster stone plinth",
-  },
-  {
-    id: "deck-02",
-    index: "02",
     label: "Architecture",
     image: "/images/hero-card-2.jpg",
     imageAlt:
       "Minimalist curved architectural concrete facade with three parallel shadow grooves in warm sunlight",
+  },
+  {
+    id: "deck-02",
+    index: "02",
+    label: "Form & Precision",
+    image: "/images/hero-card-1.jpg",
+    imageAlt:
+      "Sculptural brushed dark anodized aluminum triple-ribbon object on a warm alabaster stone plinth",
   },
   {
     id: "deck-03",

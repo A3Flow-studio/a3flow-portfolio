@@ -18,6 +18,20 @@
   --a3-line-strong: rgba(17, 17, 17, 0.28);
   --a3-grid: rgba(17, 17, 17, 0.1);
 
+  /* Photorealistic carved limewash plaster reveal tokens (zero black outlines) */
+  --a3-plaster-vault: #c6c2b7;
+  --a3-plaster-left: #d5d1c7;
+  --a3-plaster-right: #e0ddd3;
+  --a3-plaster-sill-back: #fbfaf7;
+  --a3-plaster-sill-front: #eceae3;
+  --a3-plaster-lip: rgba(17, 17, 17, 0.12);
+
+  /* Pure quiet plaster wall & hover typography tokens */
+  --a3-quiet-glow: rgba(255, 254, 250, 0.55);
+  --a3-quiet-edge: rgba(135, 129, 116, 0.08);
+  --a3-quiet-type: rgba(17, 17, 17, 0.72);
+  --a3-quiet-type-shadow: 0 1px 0 rgba(255, 255, 255, 0.78);
+
   /* Dramatic mid-page Obsidian Exhibition Band (#lab) */
   --a3-lab-bg: #0b0b0d;
   --a3-lab-surface: #131317;
@@ -50,6 +64,18 @@
   --a3-line: rgba(242, 241, 236, 0.13);
   --a3-line-strong: rgba(242, 241, 236, 0.28);
   --a3-grid: rgba(242, 241, 236, 0.11);
+
+  --a3-plaster-vault: #040406;
+  --a3-plaster-left: #121216;
+  --a3-plaster-right: #19191f;
+  --a3-plaster-sill-back: #282830;
+  --a3-plaster-sill-front: #121217;
+  --a3-plaster-lip: rgba(255, 255, 255, 0.08);
+
+  --a3-quiet-glow: rgba(242, 241, 236, 0.045);
+  --a3-quiet-edge: rgba(0, 0, 0, 0.42);
+  --a3-quiet-type: rgba(242, 241, 236, 0.78);
+  --a3-quiet-type-shadow: 0 -1px 0 rgba(0, 0, 0, 0.65);
 
   --a3-lab-bg: #111115;
   --a3-lab-surface: #18181d;

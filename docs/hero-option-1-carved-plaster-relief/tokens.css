@@ -1,0 +1,21 @@
+/* Carved plaster bas-relief background tokens (Option 1 — archived) */
+
+:root {
+  --a3-relief-fill-top: #dfddd5;
+  --a3-relief-fill-bot: #eceae3;
+  --a3-relief-crease: rgba(110, 105, 95, 0.26);
+  --a3-relief-light: rgba(255, 254, 250, 0.88);
+  --a3-relief-sheen: rgba(255, 255, 255, 0.96);
+  --a3-relief-type: rgba(17, 17, 17, 0.72);
+  --a3-relief-type-shadow: 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+[data-theme="dark"] {
+  --a3-relief-fill-top: #050507;
+  --a3-relief-fill-bot: #0e0e12;
+  --a3-relief-crease: rgba(0, 0, 0, 0.65);
+  --a3-relief-light: rgba(242, 241, 236, 0.11);
+  --a3-relief-sheen: rgba(242, 241, 236, 0.24);
+  --a3-relief-type: rgba(242, 241, 236, 0.78);
+  --a3-relief-type-shadow: 0 -1px 0 rgba(0, 0, 0, 0.65);
+}

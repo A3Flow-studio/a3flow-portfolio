@@ -86,7 +86,7 @@ export function IntroChoreography({ onComplete }: IntroChoreographyProps) {
               initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, ease: STUDIO_EASE }}
-              className="relative aspect-[3/4] w-[clamp(8.5rem,15vw,12rem)] overflow-hidden rounded-2xl bg-[var(--a3-surface)] shadow-[0_24px_50px_-22px_rgba(0,0,0,0.28)]"
+              className="relative aspect-[3/4.05] w-[clamp(8.5rem,14.5vw,11.75rem)] overflow-hidden rounded-t-full rounded-b-[12px] border border-[var(--a3-line-strong)] bg-[var(--a3-surface)] shadow-[0_24px_50px_-22px_rgba(0,0,0,0.28)]"
             >
               <motion.img
                 src={FEATURE_PLATE.image}
