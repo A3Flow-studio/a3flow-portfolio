@@ -1,41 +1,58 @@
 import { ArrowUpRight } from "lucide-react";
-import { type PointerEvent, useState } from "react";
+import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import type { PointerEvent } from "react";
 import {
   BRAND,
   CONTACT_CONTENT,
   FOOTER_CONTENT,
   NAV_ITEMS,
 } from "../data/a3flowContent";
-import { handleAnchorClick, useReducedMotion } from "../lib/motion";
+import { useReducedMotion } from "../lib/motion";
+import { useSmoothScroll } from "./SmoothScrollProvider";
 
 export function Footer() {
-  const [spot, setSpot] = useState({ x: 52, y: 38 });
+  const { handleAnchor } = useSmoothScroll();
   const reducedMotion = useReducedMotion();
+
+  const sx = useMotionValue(50);
+  const sy = useMotionValue(35);
+  const springX = useSpring(sx, { stiffness: 90, damping: 24, mass: 0.6 });
+  const springY = useSpring(sy, { stiffness: 90, damping: 24, mass: 0.6 });
+  const spotX = useTransform(springX, [0, 100], ["-22%", "22%"]);
+  const spotY = useTransform(springY, [0, 100], ["-18%", "18%"]);
 
   const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
     if (reducedMotion) return;
     const rect = event.currentTarget.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width) * 100;
-    const y = ((event.clientY - rect.top) / rect.height) * 100;
-    setSpot({ x, y });
+    sx.set(((event.clientX - rect.left) / rect.width) * 100);
+    sy.set(((event.clientY - rect.top) / rect.height) * 100);
   };
 
   return (
     <footer
       onPointerMove={handlePointerMove}
-      className="relative overflow-hidden bg-[var(--a3-footer-bg)] px-[5vw] pb-10 pt-14 text-[var(--a3-footer-ink)] sm:pt-20"
+      className="relative overflow-hidden bg-[var(--a3-footer-bg)] px-[5vw] pb-10 pt-14 text-[var(--a3-footer-ink)] sm:pt-20 md:sticky md:bottom-0 md:z-0"
     >
-      {/* Cursor-Reactive Monochrome Ambient Studio Spotlight */}
+      {/* Damped Cursor-Reactive Monochrome Ambient Studio Spotlight */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div
-          style={{
-            background: `radial-gradient(ellipse 46% 58% at ${spot.x}% ${spot.y}%, rgba(242, 241, 236, 0.14) 0%, rgba(168, 167, 161, 0.05) 45%, transparent 74%)`,
-            transition: reducedMotion ? "none" : "background 220ms ease-out",
-          }}
-          className="absolute inset-0"
+        <motion.div
+          style={
+            reducedMotion
+              ? {
+                  background:
+                    "radial-gradient(ellipse 46% 58% at 52% 38%, rgba(242,241,236,0.12) 0%, rgba(168,167,161,0.04) 45%, transparent 74%)",
+                }
+              : {
+                  x: spotX,
+                  y: spotY,
+                  background:
+                    "radial-gradient(ellipse 44% 56% at 50% 42%, rgba(242,241,236,0.15) 0%, rgba(168,167,161,0.05) 45%, transparent 74%)",
+                }
+          }
+          className="absolute inset-[-15%]"
         />
         <div
           style={{
@@ -86,7 +103,7 @@ export function Footer() {
                 <li key={item.href}>
                   <a
                     href={item.href}
-                    onClick={handleAnchorClick}
+                    onClick={handleAnchor}
                     className="text-[var(--a3-footer-soft)] transition-colors hover:text-[var(--a3-footer-ink)]"
                   >
                     {item.label}
@@ -96,7 +113,7 @@ export function Footer() {
               <li>
                 <a
                   href="#contact"
-                  onClick={handleAnchorClick}
+                  onClick={handleAnchor}
                   className="text-[var(--a3-footer-soft)] transition-colors hover:text-[var(--a3-footer-ink)]"
                 >
                   Contact

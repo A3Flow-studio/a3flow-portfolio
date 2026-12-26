@@ -1,4 +1,5 @@
 import { ArrowRight, ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import {
   type A3Theme,
@@ -7,11 +8,13 @@ import {
   NAV_CTA,
   NAV_ITEMS,
 } from "../data/a3flowContent";
-import { handleAnchorClick } from "../lib/motion";
 import { A3FlowMark } from "./A3FlowMark";
+import { MagneticButton, STUDIO_EASE } from "./MotionPrimitives";
+import { useSmoothScroll } from "./SmoothScrollProvider";
 
 interface HeaderProps {
   theme: A3Theme;
+  ready?: boolean;
   onToggleTheme: () => void;
 }
 
@@ -24,9 +27,11 @@ const OVERLAY_LINKS = [
   { label: "Contact", href: "#contact", index: "06" },
 ] as const;
 
-export function Header({ theme, onToggleTheme }: HeaderProps) {
+export function Header({ theme, ready = true, onToggleTheme }: HeaderProps) {
+  const { handleAnchor, stop, start } = useSmoothScroll();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -37,6 +42,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
 
   useEffect(() => {
     if (!menuOpen) return;
+    stop();
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKeyDown = (event: KeyboardEvent) => {
@@ -44,17 +50,21 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
+      start();
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [menuOpen]);
+  }, [menuOpen, stop, start]);
 
   const nextThemeLabel =
     theme === "light" ? "Switch to dark mode" : "Switch to light mode";
 
   return (
     <>
-      <header
+      <motion.header
+        initial={{ opacity: 0, y: -12 }}
+        animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
+        transition={{ duration: 0.6, delay: 0.08, ease: STUDIO_EASE }}
         className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-300 ${
           scrolled
             ? "border-b border-[var(--a3-line)] bg-[var(--a3-bg)]/85 backdrop-blur-md"
@@ -65,7 +75,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
           {/* Left Wordmark */}
           <a
             href="#top"
-            onClick={handleAnchorClick}
+            onClick={handleAnchor}
             className="inline-flex shrink-0 items-center gap-2.5 text-[var(--a3-ink)] transition-opacity hover:opacity-75"
           >
             <A3FlowMark className="size-5 shrink-0" strokeWidth={12} />
@@ -74,19 +84,33 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
             </span>
           </a>
 
-          {/* Center Floating Pill Nav (Desktop) */}
+          {/* Center Floating Pill Nav with sliding layoutId indicator */}
           <nav
             aria-label="Primary"
             className="hidden lg:absolute lg:left-1/2 lg:flex lg:-translate-x-1/2"
+            onMouseLeave={() => setHoveredNav(null)}
           >
-            <ul className="m-0 flex list-none items-center gap-0.5 rounded-full bg-[var(--a3-ink)] px-2 py-1.5 text-[var(--a3-on-ink)] shadow-[0_10px_28px_-14px_rgba(0,0,0,0.35)]">
+            <ul className="m-0 flex list-none items-center gap-0.5 rounded-full bg-[var(--a3-ink)] px-2 py-1.5 text-[var(--a3-on-ink)] shadow-[0_12px_30px_-14px_rgba(0,0,0,0.35)]">
               {NAV_ITEMS.map((item) => (
-                <li key={item.href}>
+                <li key={item.href} className="relative">
                   <a
                     href={item.href}
-                    onClick={handleAnchorClick}
-                    className="inline-flex items-center rounded-full px-4 py-1.5 text-[0.8125rem] font-medium tracking-[-0.01em] text-[var(--a3-on-ink)]/82 transition-colors hover:bg-[var(--a3-on-ink)]/12 hover:text-[var(--a3-on-ink)]"
+                    onClick={handleAnchor}
+                    onMouseEnter={() => setHoveredNav(item.href)}
+                    onFocus={() => setHoveredNav(item.href)}
+                    className="relative z-10 inline-flex items-center rounded-full px-4 py-1.5 text-[0.8125rem] font-medium tracking-[-0.01em] text-[var(--a3-on-ink)]/82 transition-colors hover:text-[var(--a3-on-ink)]"
                   >
+                    {hoveredNav === item.href ? (
+                      <motion.span
+                        layoutId="header-nav-pill"
+                        transition={{
+                          type: "spring",
+                          stiffness: 420,
+                          damping: 32,
+                        }}
+                        className="absolute inset-0 -z-10 rounded-full bg-[var(--a3-on-ink)]/14"
+                      />
+                    ) : null}
                     {item.label}
                   </a>
                 </li>
@@ -109,16 +133,18 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
               )}
             </button>
 
-            <a
-              href={NAV_CTA.href}
-              onClick={handleAnchorClick}
-              className="hidden items-center gap-2.5 rounded-full bg-[var(--a3-ink)] py-1.5 pl-4 pr-1.5 text-[0.8125rem] font-medium text-[var(--a3-on-ink)] transition-opacity hover:opacity-88 sm:inline-flex"
-            >
-              <span>{NAV_CTA.label}</span>
-              <span className="inline-flex size-7 items-center justify-center rounded-full bg-[var(--a3-on-ink)] text-[var(--a3-ink)]">
-                <ArrowRight aria-hidden="true" className="size-3.5" />
-              </span>
-            </a>
+            <MagneticButton className="hidden sm:inline-flex" strength={0.18}>
+              <a
+                href={NAV_CTA.href}
+                onClick={handleAnchor}
+                className="inline-flex items-center gap-2.5 rounded-full bg-[var(--a3-ink)] py-1.5 pl-4 pr-1.5 text-[0.8125rem] font-medium text-[var(--a3-on-ink)] transition-opacity hover:opacity-88"
+              >
+                <span>{NAV_CTA.label}</span>
+                <span className="inline-flex size-7 items-center justify-center rounded-full bg-[var(--a3-on-ink)] text-[var(--a3-ink)]">
+                  <ArrowRight aria-hidden="true" className="size-3.5" />
+                </span>
+              </a>
+            </MagneticButton>
 
             <button
               type="button"
@@ -132,84 +158,99 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
             </button>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       {/* Editorial Mobile Navigation Overlay */}
-      {menuOpen ? (
-        <div
-          className="a3-overlay-panel fixed inset-0 z-[80] flex flex-col justify-between bg-[var(--a3-footer-bg)] px-[6vw] py-6 text-[var(--a3-footer-ink)]"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mobile navigation"
-        >
-          <div className="flex items-center justify-between gap-4">
-            <a
-              href="#top"
-              onClick={(event) => {
-                setMenuOpen(false);
-                handleAnchorClick(event);
-              }}
-              className="inline-flex items-center gap-2.5 text-[var(--a3-footer-ink)]"
-            >
-              <A3FlowMark className="size-5" strokeWidth={12} />
-              <span className="font-display text-lg font-semibold tracking-[-0.02em]">
-                {BRAND.name}
-              </span>
-            </a>
-            <button
-              type="button"
-              onClick={() => setMenuOpen(false)}
-              aria-label="Close navigation menu"
-              className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-[var(--a3-footer-line)] text-[var(--a3-footer-ink)] transition-colors hover:border-[var(--a3-footer-ink)]"
-            >
-              <X aria-hidden="true" className="size-4" />
-            </button>
-          </div>
+      <AnimatePresence>
+        {menuOpen ? (
+          <motion.div
+            key="mobile-nav-overlay"
+            data-lenis-prevent
+            initial={{ opacity: 0, y: "-4%" }}
+            animate={{ opacity: 1, y: "0%" }}
+            exit={{ opacity: 0, y: "-4%" }}
+            transition={{ duration: 0.34, ease: STUDIO_EASE }}
+            className="fixed inset-0 z-[90] flex flex-col justify-between overflow-y-auto bg-[var(--a3-footer-bg)] px-[6vw] py-6 text-[var(--a3-footer-ink)]"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+          >
+            <div className="flex items-center justify-between gap-4">
+              <a
+                href="#top"
+                onClick={(event) => {
+                  setMenuOpen(false);
+                  handleAnchor(event);
+                }}
+                className="inline-flex items-center gap-2.5 text-[var(--a3-footer-ink)]"
+              >
+                <A3FlowMark className="size-5" strokeWidth={12} />
+                <span className="font-display text-lg font-semibold tracking-[-0.02em]">
+                  {BRAND.name}
+                </span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close navigation menu"
+                className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-[var(--a3-footer-line)] text-[var(--a3-footer-ink)] transition-colors hover:border-[var(--a3-footer-ink)]"
+              >
+                <X aria-hidden="true" className="size-4" />
+              </button>
+            </div>
 
-          <nav aria-label="Mobile" className="my-auto py-8">
-            <ul className="m-0 flex list-none flex-col gap-1 p-0">
-              {OVERLAY_LINKS.map((item) => (
-                <li
-                  key={item.href}
-                  className="border-b border-[var(--a3-footer-line)]"
-                >
-                  <a
-                    href={item.href}
-                    onClick={(event) => {
-                      setMenuOpen(false);
-                      handleAnchorClick(event);
+            <nav aria-label="Mobile" className="my-auto py-8">
+              <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                {OVERLAY_LINKS.map((item, idx) => (
+                  <motion.li
+                    key={item.href}
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.4,
+                      delay: 0.05 + idx * 0.04,
+                      ease: STUDIO_EASE,
                     }}
-                    className="group flex items-baseline justify-between gap-4 py-4 font-display text-[clamp(2rem,8.5vw,3.5rem)] font-medium tracking-[-0.03em] text-[var(--a3-footer-ink)] transition-opacity hover:opacity-75"
+                    className="border-b border-[var(--a3-footer-line)]"
                   >
-                    <span>{item.label}</span>
-                    <span className="font-sans text-xs font-normal tracking-wider text-[var(--a3-footer-mute)] tabular-nums">
-                      {item.index}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+                    <a
+                      href={item.href}
+                      onClick={(event) => {
+                        setMenuOpen(false);
+                        handleAnchor(event);
+                      }}
+                      className="group flex items-baseline justify-between gap-4 py-4 font-display text-[clamp(2rem,8.5vw,3.5rem)] font-medium tracking-[-0.03em] text-[var(--a3-footer-ink)] transition-opacity hover:opacity-75"
+                    >
+                      <span>{item.label}</span>
+                      <span className="font-sans text-xs font-normal tracking-wider text-[var(--a3-footer-mute)] tabular-nums">
+                        {item.index}
+                      </span>
+                    </a>
+                  </motion.li>
+                ))}
+              </ul>
+            </nav>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--a3-footer-line)] pt-5 text-sm">
-            <a
-              href={CONTACT_CONTENT.fiverrUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-[var(--a3-footer-ink)] underline underline-offset-4"
-            >
-              <span>{CONTACT_CONTENT.fiverrLabel}</span>
-              <ArrowUpRight aria-hidden="true" className="size-4" />
-            </a>
-            <a
-              href={`mailto:${CONTACT_CONTENT.email}`}
-              className="text-[var(--a3-footer-mute)] hover:text-[var(--a3-footer-ink)]"
-            >
-              {CONTACT_CONTENT.email}
-            </a>
-          </div>
-        </div>
-      ) : null}
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--a3-footer-line)] pt-5 text-sm">
+              <a
+                href={CONTACT_CONTENT.fiverrUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-[var(--a3-footer-ink)] underline underline-offset-4"
+              >
+                <span>{CONTACT_CONTENT.fiverrLabel}</span>
+                <ArrowUpRight aria-hidden="true" className="size-4" />
+              </a>
+              <a
+                href={`mailto:${CONTACT_CONTENT.email}`}
+                className="text-[var(--a3-footer-mute)] hover:text-[var(--a3-footer-ink)]"
+              >
+                {CONTACT_CONTENT.email}
+              </a>
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </>
   );
 }

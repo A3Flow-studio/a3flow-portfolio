@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { MotionConfig } from "motion/react";
+import { useCallback, useEffect, useState } from "react";
 import type { A3Theme, ContactSubmission } from "../data/a3flowContent";
+import { useReducedMotion } from "../lib/motion";
 import { ApproachSection } from "./ApproachSection";
 import { ContactSection } from "./ContactSection";
 import { ExperimentalLabSection } from "./ExperimentalLabSection";
@@ -7,7 +9,10 @@ import { ExpertiseSection } from "./ExpertiseSection";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 import { HeroSection } from "./HeroSection";
+import { IntroChoreography } from "./IntroChoreography";
+import { ScrollConvergenceSpine, StudioCursor } from "./MotionPrimitives";
 import { PeopleSection } from "./PeopleSection";
+import { SmoothScrollProvider } from "./SmoothScrollProvider";
 import { StudioReelSection } from "./StudioReelSection";
 import { StudioSection } from "./StudioSection";
 import { WorksSection } from "./WorksSection";
@@ -21,7 +26,19 @@ export function A3FlowPage({
   defaultTheme = "light",
   onContactSubmit,
 }: A3FlowPageProps) {
+  const reducedMotion = useReducedMotion();
   const [theme, setTheme] = useState<A3Theme>(defaultTheme);
+  const [introDone, setIntroDone] = useState(false);
+
+  const handleIntroComplete = useCallback(() => {
+    setIntroDone(true);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setIntroDone(true);
+    }
+  }, [reducedMotion]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -33,34 +50,46 @@ export function A3FlowPage({
   }, [theme]);
 
   return (
-    <div className="min-h-screen bg-[var(--a3-bg)] text-[var(--a3-ink)]">
-      <a
-        href="#a3-main"
-        className="fixed left-4 top-[-4rem] z-[90] rounded-full bg-[var(--a3-ink)] px-5 py-2.5 text-sm font-medium text-[var(--a3-on-ink)] transition-[top] duration-150 focus:top-4"
-      >
-        Skip to content
-      </a>
+    <MotionConfig reducedMotion="user">
+      <SmoothScrollProvider>
+        <div className="min-h-screen bg-[var(--a3-bg)] text-[var(--a3-ink)]">
+          <a
+            href="#a3-main"
+            className="fixed left-4 top-[-4rem] z-[100] rounded-full bg-[var(--a3-ink)] px-5 py-2.5 text-sm font-medium text-[var(--a3-on-ink)] transition-[top] duration-150 focus:top-4"
+          >
+            Skip to content
+          </a>
 
-      <Header
-        theme={theme}
-        onToggleTheme={() =>
-          setTheme((prev) => (prev === "light" ? "dark" : "light"))
-        }
-      />
+          <IntroChoreography onComplete={handleIntroComplete} />
+          <StudioCursor />
+          <ScrollConvergenceSpine />
 
-      <main id="a3-main">
-        <HeroSection />
-        <StudioReelSection />
-        <StudioSection />
-        <WorksSection />
-        <ApproachSection />
-        <ExpertiseSection />
-        <ExperimentalLabSection />
-        <PeopleSection />
-        <ContactSection onSubmit={onContactSubmit} />
-      </main>
+          <Header
+            theme={theme}
+            ready={introDone}
+            onToggleTheme={() =>
+              setTheme((prev) => (prev === "light" ? "dark" : "light"))
+            }
+          />
 
-      <Footer />
-    </div>
+          <main
+            id="a3-main"
+            className="relative z-10 bg-[var(--a3-bg)] shadow-[0_28px_70px_-28px_rgba(0,0,0,0.28)]"
+          >
+            <HeroSection ready={introDone} />
+            <StudioReelSection />
+            <StudioSection />
+            <WorksSection />
+            <ApproachSection />
+            <ExpertiseSection />
+            <ExperimentalLabSection />
+            <PeopleSection />
+            <ContactSection onSubmit={onContactSubmit} />
+          </main>
+
+          <Footer />
+        </div>
+      </SmoothScrollProvider>
+    </MotionConfig>
   );
 }

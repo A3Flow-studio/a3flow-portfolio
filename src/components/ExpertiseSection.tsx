@@ -1,8 +1,13 @@
 import { Plus } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { EXPERTISE_CONTENT } from "../data/a3flowContent";
 import { A3FlowMark } from "./A3FlowMark";
-import { Reveal } from "./Reveal";
+import {
+  HairlineDraw,
+  MaskedLineReveal,
+  STUDIO_EASE,
+} from "./MotionPrimitives";
 
 export function ExpertiseSection() {
   const [activeIndex, setActiveIndex] = useState<number>(0);
@@ -15,38 +20,49 @@ export function ExpertiseSection() {
     >
       <div className="flex flex-col gap-12 lg:gap-16">
         {/* Header */}
-        <div className="flex flex-col items-start justify-between gap-6 border-t border-[var(--a3-line)] pt-12 md:flex-row md:items-end">
-          <Reveal className="flex flex-col gap-3">
-            <h2
-              id="expertise-heading"
-              className="m-0 font-display text-[clamp(2.5rem,5.2vw,4.5rem)] font-medium leading-[0.96] tracking-[-0.035em] text-[var(--a3-ink)]"
-            >
-              Our{" "}
-              <span className="font-light text-[var(--a3-mute)]">
-                Expertise
-              </span>
-            </h2>
-            <p className="m-0 max-w-lg text-[0.9375rem] leading-[1.6] text-[var(--a3-soft)]">
-              {EXPERTISE_CONTENT.description}
-            </p>
-          </Reveal>
-          <span className="text-xs text-[var(--a3-mute)] tabular-nums">
-            {EXPERTISE_CONTENT.range}
-          </span>
+        <div className="flex flex-col gap-10">
+          <HairlineDraw />
+          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+            <div className="flex flex-col gap-3">
+              <h2
+                id="expertise-heading"
+                className="m-0 font-display text-[clamp(2.5rem,5.2vw,4.5rem)] font-medium leading-[0.96] tracking-[-0.035em] text-[var(--a3-ink)]"
+              >
+                <MaskedLineReveal>
+                  Our{" "}
+                  <span className="font-light text-[var(--a3-mute)]">
+                    Expertise
+                  </span>
+                </MaskedLineReveal>
+              </h2>
+              <p className="m-0 max-w-lg text-[0.9375rem] leading-[1.6] text-[var(--a3-soft)]">
+                {EXPERTISE_CONTENT.description}
+              </p>
+            </div>
+            <span className="text-xs text-[var(--a3-mute)] tabular-nums">
+              {EXPERTISE_CONTENT.range}
+            </span>
+          </div>
         </div>
 
-        {/* 12-Column Editorial Split: Sticky Sculptural Mark + Expandable Rows */}
+        {/* 12-Column Editorial Split: Sticky Sculptural Mark + Smooth Accordion */}
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-x-10">
           {/* Left Sticky A3FlowMark */}
           <div className="hidden lg:col-span-4 lg:flex lg:flex-col">
             <div className="sticky top-28 flex flex-col items-start gap-6">
-              <div className="flex size-56 items-center justify-center rounded-3xl border border-[var(--a3-line)] bg-[var(--a3-surface)] p-10 transition-colors">
+              <motion.div
+                key={activeIndex}
+                initial={{ scale: 0.97 }}
+                animate={{ scale: 1 }}
+                transition={{ duration: 0.35, ease: STUDIO_EASE }}
+                className="flex size-56 items-center justify-center rounded-3xl border border-[var(--a3-line)] bg-[var(--a3-surface)] p-10 transition-colors"
+              >
                 <A3FlowMark
                   className="size-full text-[var(--a3-ink)] transition-opacity duration-300"
                   strokeWidth={10}
                   activeStroke={activeIndex as 0 | 1 | 2}
                 />
-              </div>
+              </motion.div>
               <div className="flex flex-col gap-1 text-xs text-[var(--a3-mute)]">
                 <span className="font-medium text-[var(--a3-ink)]">
                   Stroke {EXPERTISE_CONTENT.disciplines[activeIndex].index} —{" "}
@@ -86,33 +102,46 @@ export function ExpertiseSection() {
 
                     <span
                       className={`inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--a3-line)] text-[var(--a3-ink)] transition-transform duration-300 ${
-                        isOpen ? "rotate-45 bg-[var(--a3-ink)] text-[var(--a3-on-ink)] border-[var(--a3-ink)]" : ""
+                        isOpen
+                          ? "rotate-45 border-[var(--a3-ink)] bg-[var(--a3-ink)] text-[var(--a3-on-ink)]"
+                          : ""
                       }`}
                     >
                       <Plus aria-hidden="true" className="size-4" />
                     </span>
                   </button>
 
-                  {isOpen ? (
-                    <div className="flex flex-col gap-5 pb-8 pl-0 sm:pl-14 sm:pb-10">
-                      <p className="m-0 max-w-2xl font-display text-xl font-normal leading-[1.3] tracking-[-0.02em] text-[var(--a3-ink)] sm:text-2xl">
-                        {discipline.headline}
-                      </p>
-                      <p className="m-0 max-w-2xl text-[0.9375rem] leading-[1.7] text-[var(--a3-soft)]">
-                        {discipline.detailedDescription}
-                      </p>
-                      <ul className="m-0 flex list-none flex-wrap gap-2 p-0 pt-1">
-                        {discipline.capabilities.map((cap) => (
-                          <li
-                            key={cap}
-                            className="rounded-full border border-[var(--a3-line)] bg-[var(--a3-surface)] px-3.5 py-1.5 text-xs text-[var(--a3-soft)]"
-                          >
-                            {cap}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ) : null}
+                  <AnimatePresence initial={false}>
+                    {isOpen ? (
+                      <motion.div
+                        key={`exp-${discipline.index}`}
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.34, ease: STUDIO_EASE }}
+                        className="overflow-hidden"
+                      >
+                        <div className="flex flex-col gap-5 pb-8 pl-0 sm:pb-10 sm:pl-14">
+                          <p className="m-0 max-w-2xl font-display text-xl font-normal leading-[1.3] tracking-[-0.02em] text-[var(--a3-ink)] sm:text-2xl">
+                            {discipline.headline}
+                          </p>
+                          <p className="m-0 max-w-2xl text-[0.9375rem] leading-[1.7] text-[var(--a3-soft)]">
+                            {discipline.detailedDescription}
+                          </p>
+                          <ul className="m-0 flex list-none flex-wrap gap-2 p-0 pt-1">
+                            {discipline.capabilities.map((cap) => (
+                              <li
+                                key={cap}
+                                className="rounded-full border border-[var(--a3-line)] bg-[var(--a3-surface)] px-3.5 py-1.5 text-xs text-[var(--a3-soft)]"
+                              >
+                                {cap}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </motion.div>
+                    ) : null}
+                  </AnimatePresence>
                 </div>
               );
             })}

@@ -96,6 +96,39 @@ export const STUDIO_CONTENT = {
   cta: { label: "How we think", href: "#approach" },
 } as const;
 
+export interface StudioStandardItem {
+  index: string;
+  title: string;
+  detail: string;
+}
+
+export const STUDIO_STANDARD: readonly StudioStandardItem[] = [
+  {
+    index: "01",
+    title: "Direct Founder Access",
+    detail:
+      "Speak directly with the three minds shaping and building the work — never diluted through account layers.",
+  },
+  {
+    index: "02",
+    title: "Zero Handoff Gaps",
+    detail:
+      "Design systems, interaction prototypes, and production code evolve in parallel from day one.",
+  },
+  {
+    index: "03",
+    title: "Clear Phase Sign-Offs",
+    detail:
+      "Four transparent stages where each milestone closes with your confirmation before the next opens.",
+  },
+  {
+    index: "04",
+    title: "Direct or Fiverr Escrow",
+    detail:
+      "Commission directly via invoice or securely through our Fiverr Studio profile — built for global trust.",
+  },
+];
+
 export interface ExpertiseDiscipline {
   index: string;
   title: string;

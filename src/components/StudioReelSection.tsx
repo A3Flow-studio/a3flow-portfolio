@@ -1,68 +1,49 @@
 import { ArrowRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { clamp, handleAnchorClick, useReducedMotion } from "../lib/motion";
+import { motion, useScroll, useSpring, useTransform } from "motion/react";
+import { useRef } from "react";
+import { useReducedMotion } from "../lib/motion";
+import { MagneticButton } from "./MotionPrimitives";
+import { useSmoothScroll } from "./SmoothScrollProvider";
+
+const WATERMARK_RAILS = [
+  "M 0 360 L 240 120 Q 290 70 370 70 L 1200 70",
+  "M 120 360 L 310 170 Q 350 130 415 130 L 1200 130",
+  "M 240 360 L 380 220 Q 410 190 460 190 L 1200 190",
+] as const;
 
 export function StudioReelSection() {
-  const outerRef = useRef<HTMLElement>(null);
-  const [progress, setProgress] = useState(0);
+  const { handleAnchor } = useSmoothScroll();
+  const trackRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useReducedMotion();
 
-  useEffect(() => {
-    if (reducedMotion) return;
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ["start start", "end end"],
+  });
 
-    let rafId = 0;
-    const update = () => {
-      const el = outerRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const scrollable = el.offsetHeight - window.innerHeight;
-      if (scrollable <= 0) {
-        setProgress(1);
-        return;
-      }
-      const next = clamp(-rect.top / scrollable, 0, 1);
-      setProgress(next);
-    };
+  const smooth = useSpring(scrollYProgress, {
+    stiffness: 150,
+    damping: 28,
+    restDelta: 0.001,
+  });
 
-    const onScroll = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(update);
-    };
+  const widthVw = useTransform(smooth, [0, 0.85], ["20vw", "100vw"]);
+  const heightVh = useTransform(smooth, [0, 0.85], ["14vh", "100vh"]);
+  const topPct = useTransform(smooth, [0, 0.85], ["43%", "0%"]);
+  const radiusPx = useTransform(smooth, [0, 0.85], [160, 0]);
+  const imgScale = useTransform(smooth, [0, 1], [1.08, 1]);
 
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [reducedMotion]);
+  const textFade = useTransform(smooth, [0, 0.36], [1, 0]);
+  const topLineY = useTransform(smooth, [0, 0.55], [0, -110]);
+  const botLineY = useTransform(smooth, [0, 0.55], [0, 110]);
 
-  // Smooth eased progress for capsule -> full-bleed expansion
-  const eased =
-    progress < 0.5
-      ? 2 * progress * progress
-      : 1 - Math.pow(-2 * progress + 2, 2) / 2;
-
-  const textFade = clamp(1 - progress * 2.4, 0, 1);
-  const captionReveal = clamp((progress - 0.62) / 0.28, 0, 1);
-
-  // Capsule geometry interpolates smoothly from centered aperture to full-bleed viewport
-  const startW = 20; // vw
-  const startH = 14; // vh
-  const widthVw = startW + (100 - startW) * eased;
-  const heightVh = startH + (100 - startH) * eased;
-  const topPct = 43 - 43 * eased;
-  const radiusPx = Math.round((1 - eased) * 160);
+  const railDashOffset = useTransform(smooth, [0.4, 0.92], [1500, 0]);
+  const captionOpacity = useTransform(smooth, [0.62, 0.9], [0, 1]);
+  const captionY = useTransform(smooth, [0.62, 0.9], [20, 0]);
 
   return (
-    <section
-      ref={outerRef}
-      aria-label="Studio reel"
-      className="relative bg-[var(--a3-bg)]"
-    >
-      {/* Mobile & Reduced-Motion Static Showcase */}
+    <section aria-label="Studio reel" className="relative bg-[var(--a3-bg)]">
+      {/* Mobile Uncluttered Showcase */}
       <div className="flex flex-col gap-8 px-[5vw] py-20 md:hidden">
         <h2 className="m-0 text-center font-display text-[clamp(2.75rem,12vw,4.5rem)] font-medium leading-[0.94] tracking-[-0.035em] text-[var(--a3-ink)]">
           Ideas in{" "}
@@ -85,7 +66,7 @@ export function StudioReelSection() {
             </p>
             <a
               href="#works"
-              onClick={handleAnchorClick}
+              onClick={handleAnchor}
               className="inline-flex items-center gap-2.5 rounded-full bg-[var(--a3-ink)] py-2 pl-4 pr-2 text-xs font-medium text-[var(--a3-on-ink)]"
             >
               <span>Explore Selected Works</span>
@@ -97,10 +78,11 @@ export function StudioReelSection() {
         </div>
       </div>
 
-      {/* Desktop Scroll-Expanding Inline Capsule -> Full-Bleed Cinema */}
+      {/* Desktop Scroll-Expanding Capsule -> Full-Bleed Cinema */}
       <div
+        ref={trackRef}
         className={`hidden md:block ${
-          reducedMotion ? "h-auto py-24 px-[5vw]" : "h-[230vh]"
+          reducedMotion ? "h-auto px-[5vw] py-24" : "h-[230vh]"
         }`}
       >
         <div
@@ -112,41 +94,37 @@ export function StudioReelSection() {
         >
           {/* Centered Monumental Split Headline */}
           {!reducedMotion ? (
-            <h2
+            <motion.h2
               style={{ opacity: textFade }}
-              className="pointer-events-none absolute inset-0 z-10 m-0 flex flex-col items-center justify-center px-[5vw] text-center font-display text-[clamp(3.25rem,8vw,7.25rem)] font-medium leading-[0.9] tracking-[-0.038em] text-[var(--a3-ink)] will-change-[opacity,transform]"
+              className="pointer-events-none absolute inset-0 z-10 m-0 flex flex-col items-center justify-center px-[5vw] text-center font-display text-[clamp(3.25rem,8vw,7.25rem)] font-medium leading-[0.9] tracking-[-0.038em] text-[var(--a3-ink)]"
             >
-              <span
-                style={{
-                  transform: `translate3d(0, ${-eased * 110}px, 0)`,
-                }}
+              <motion.span
+                style={{ y: topLineY }}
                 className="block whitespace-nowrap"
               >
                 Ideas in
-              </span>
+              </motion.span>
               {/* Exact slot height reserved for centered expanding studio capsule */}
               <span aria-hidden="true" className="block h-[20vh] shrink-0" />
-              <span
-                style={{
-                  transform: `translate3d(0, ${eased * 110}px, 0)`,
-                }}
+              <motion.span
+                style={{ y: botLineY }}
                 className="block font-light text-[var(--a3-mute)]"
               >
                 Motion.
-              </span>
-            </h2>
+              </motion.span>
+            </motion.h2>
           ) : null}
 
           {/* Expanding Studio Capsule */}
-          <div
+          <motion.div
             style={
               reducedMotion
                 ? undefined
                 : {
-                    width: `${widthVw}vw`,
-                    height: `${heightVh}vh`,
-                    top: `${topPct}%`,
-                    borderRadius: `${radiusPx}px`,
+                    width: widthVw,
+                    height: heightVh,
+                    top: topPct,
+                    borderRadius: radiusPx,
                   }
             }
             className={
@@ -155,55 +133,47 @@ export function StudioReelSection() {
                 : "absolute left-1/2 z-20 -translate-x-1/2 overflow-hidden bg-[var(--a3-footer-bg)] shadow-[0_24px_60px_-28px_rgba(0,0,0,0.35)] will-change-[width,height,top,border-radius]"
             }
           >
-            <img
+            <motion.img
               src="/images/studio-reel.jpg"
               alt="Sunlit minimalist European creative technology studio interior with clean geometric shadows"
               className="size-full object-cover"
-              style={
-                reducedMotion
-                  ? undefined
-                  : {
-                      transform: `scale(${1.08 - eased * 0.08})`,
-                    }
-              }
+              style={reducedMotion ? undefined : { scale: imgScale }}
             />
 
-            {/* Subtle slow-drifting A3Flow triple-line architectural watermark */}
+            {/* Animated 3-Stroke A3Flow Architectural Watermark */}
             <svg
               viewBox="0 0 1200 400"
               fill="none"
               aria-hidden="true"
-              className="a3-reel-watermark pointer-events-none absolute -right-[8%] top-[10%] w-[70%] max-w-4xl text-white/18"
+              className="pointer-events-none absolute -right-[6%] top-[10%] w-[70%] max-w-4xl text-white/25"
             >
-              <path
-                d="M 0 360 L 240 120 Q 290 70 370 70 L 1200 70"
-                stroke="currentColor"
-                strokeWidth="3"
-              />
-              <path
-                d="M 120 360 L 310 170 Q 350 130 415 130 L 1200 130"
-                stroke="currentColor"
-                strokeWidth="3"
-              />
-              <path
-                d="M 240 360 L 380 220 Q 410 190 460 190 L 1200 190"
-                stroke="currentColor"
-                strokeWidth="3"
-              />
+              {WATERMARK_RAILS.map((d) => (
+                <motion.path
+                  key={d}
+                  d={d}
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeDasharray="1500 2000"
+                  style={
+                    reducedMotion
+                      ? undefined
+                      : { strokeDashoffset: railDashOffset }
+                  }
+                />
+              ))}
             </svg>
 
             {/* Bottom Scrim & Manifesto Overlay */}
-            <div
+            <motion.div
               aria-hidden="true"
-              style={{ opacity: reducedMotion ? 1 : captionReveal }}
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/72 via-black/15 to-transparent"
+              style={{ opacity: reducedMotion ? 1 : captionOpacity }}
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/72 via-black/16 to-transparent"
             />
-            <div
+            <motion.div
               style={{
-                opacity: reducedMotion ? 1 : captionReveal,
-                transform: reducedMotion
-                  ? "none"
-                  : `translate3d(0, ${(1 - captionReveal) * 20}px, 0)`,
+                opacity: reducedMotion ? 1 : captionOpacity,
+                y: reducedMotion ? 0 : captionY,
               }}
               className="absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-end justify-between gap-6 px-[5vw] pb-[5vh] text-white"
             >
@@ -212,18 +182,20 @@ export function StudioReelSection() {
                 thinking working as a single studio.
               </p>
 
-              <a
-                href="#works"
-                onClick={handleAnchorClick}
-                className="inline-flex shrink-0 items-center gap-3 rounded-full bg-white py-2 pl-5 pr-2 text-sm font-medium text-[#111111] transition-transform hover:scale-[1.02]"
-              >
-                <span>Explore Selected Works</span>
-                <span className="inline-flex size-8 items-center justify-center rounded-full bg-[#111111] text-white">
-                  <ArrowRight aria-hidden="true" className="size-4" />
-                </span>
-              </a>
-            </div>
-          </div>
+              <MagneticButton strength={0.2}>
+                <a
+                  href="#works"
+                  onClick={handleAnchor}
+                  className="inline-flex shrink-0 items-center gap-3 rounded-full bg-white py-2 pl-5 pr-2 text-sm font-medium text-[#111111] transition-transform hover:scale-[1.02]"
+                >
+                  <span>Explore Selected Works</span>
+                  <span className="inline-flex size-8 items-center justify-center rounded-full bg-[#111111] text-white">
+                    <ArrowRight aria-hidden="true" className="size-4" />
+                  </span>
+                </a>
+              </MagneticButton>
+            </motion.div>
+          </motion.div>
         </div>
       </div>
     </section>
