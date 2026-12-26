@@ -1,54 +1,155 @@
-import { useRef } from "react";
-import { clamp, damp, useIntersectionRaf, useReducedMotion } from "../lib/motion";
-import { CONTAINER_X, FONT_DISPLAY, MUTED_TEXT } from "../styles/strataTokens";
+import { ArrowUpRight } from "lucide-react";
+import { type PointerEvent, useState } from "react";
+import {
+  BRAND,
+  CONTACT_CONTENT,
+  FOOTER_CONTENT,
+  NAV_ITEMS,
+} from "../data/a3flowContent";
+import { handleAnchorClick, useReducedMotion } from "../lib/motion";
 
-interface FooterProps {
-  brand: string;
-  note?: string;
-}
-
-export function Footer({ brand, note }: FooterProps) {
+export function Footer() {
+  const [spot, setSpot] = useState({ x: 52, y: 38 });
   const reducedMotion = useReducedMotion();
-  const footerRef = useRef<HTMLElement>(null);
-  const wordmarkRef = useRef<HTMLDivElement>(null);
-  const progressRef = useRef(0);
 
-  useIntersectionRaf(
-    footerRef,
-    (_elapsed, dt) => {
-      const footer = footerRef.current;
-      const wordmark = wordmarkRef.current;
-      if (!footer || !wordmark) return;
-
-      const rect = footer.getBoundingClientRect();
-      const target = clamp((window.innerHeight - rect.top) / rect.height);
-      progressRef.current = damp(progressRef.current, target, 7, dt);
-      wordmark.style.transform = `rotateX(${(1 - progressRef.current) * 78}deg)`;
-    },
-    !reducedMotion,
-  );
+  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
+    if (reducedMotion) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
+    setSpot({ x, y });
+  };
 
   return (
     <footer
-      ref={footerRef}
-      className="relative z-[1] overflow-clip border-t border-solid border-[color:var(--st-line)] pt-6"
+      onPointerMove={handlePointerMove}
+      className="relative overflow-hidden bg-[var(--a3-footer-bg)] px-[5vw] pb-10 pt-14 text-[var(--a3-footer-ink)] sm:pt-20"
     >
-      <div className={`flex flex-col justify-between gap-2 sm:flex-row ${CONTAINER_X}`}>
-        <p className={`m-0 ${MUTED_TEXT}`}>
-          © {new Date().getFullYear()} {brand}
-        </p>
-        {note && <p className={`m-0 ${MUTED_TEXT}`}>{note}</p>}
-      </div>
-
+      {/* Cursor-Reactive Monochrome Ambient Studio Spotlight */}
       <div
         aria-hidden="true"
-        className={`mt-8 select-none pb-6 [perspective:900px] sm:pb-8 ${CONTAINER_X}`}
+        className="pointer-events-none absolute inset-0 overflow-hidden"
       >
         <div
-          ref={wordmarkRef}
-          className={`origin-bottom text-center text-[27vw] font-semibold leading-[0.8] tracking-[-0.055em] text-[color:var(--st-ink)] ${FONT_DISPLAY}`}
-        >
-          {brand}
+          style={{
+            background: `radial-gradient(ellipse 46% 58% at ${spot.x}% ${spot.y}%, rgba(242, 241, 236, 0.14) 0%, rgba(168, 167, 161, 0.05) 45%, transparent 74%)`,
+            transition: reducedMotion ? "none" : "background 220ms ease-out",
+          }}
+          className="absolute inset-0"
+        />
+        <div
+          style={{
+            background:
+              "radial-gradient(ellipse 55% 45% at 18% 95%, rgba(242, 241, 236, 0.07) 0%, transparent 72%)",
+          }}
+          className="absolute inset-0"
+        />
+      </div>
+
+      <div className="relative z-10 flex flex-col gap-16 lg:gap-24">
+        {/* Monumental Edge-to-Edge Wordmark */}
+        <div className="-mx-[1vw] select-none overflow-hidden">
+          <div
+            aria-hidden="true"
+            className="text-center font-display text-[20vw] font-bold leading-[0.84] tracking-[-0.048em] text-[var(--a3-footer-ink)] sm:text-[18.5vw] lg:text-[17.5vw]"
+          >
+            A3Flow
+            <span className="ml-[0.04em] inline-block align-top text-[0.34em] font-medium leading-[1.35]">
+              ®
+            </span>
+          </div>
+        </div>
+
+        {/* Clean 3-Column Footer Grid */}
+        <div className="grid grid-cols-1 gap-12 border-t border-[var(--a3-footer-line)] pt-10 md:grid-cols-12">
+          <div className="flex flex-col gap-3 md:col-span-5">
+            <h3 className="m-0 text-xs font-medium text-[var(--a3-footer-mute)]">
+              About
+            </h3>
+            <p className="m-0 max-w-sm text-sm leading-[1.68] text-[var(--a3-footer-soft)]">
+              {FOOTER_CONTENT.description}
+            </p>
+            <p className="m-0 pt-1 font-display text-sm font-medium text-[var(--a3-footer-ink)]">
+              {FOOTER_CONTENT.statement}
+            </p>
+          </div>
+
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-col gap-3 md:col-span-3 md:col-start-7"
+          >
+            <h3 className="m-0 text-xs font-medium text-[var(--a3-footer-mute)]">
+              Studio
+            </h3>
+            <ul className="m-0 flex list-none flex-col gap-2.5 p-0 text-sm">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    onClick={handleAnchorClick}
+                    className="text-[var(--a3-footer-soft)] transition-colors hover:text-[var(--a3-footer-ink)]"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+              <li>
+                <a
+                  href="#contact"
+                  onClick={handleAnchorClick}
+                  className="text-[var(--a3-footer-soft)] transition-colors hover:text-[var(--a3-footer-ink)]"
+                >
+                  Contact
+                </a>
+              </li>
+            </ul>
+          </nav>
+
+          <div className="flex flex-col gap-3 md:col-span-3">
+            <h3 className="m-0 text-xs font-medium text-[var(--a3-footer-mute)]">
+              Commission
+            </h3>
+            <div className="flex flex-col items-start gap-2.5 text-sm">
+              <a
+                href={CONTACT_CONTENT.fiverrUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 font-medium text-[var(--a3-footer-ink)] transition-opacity hover:opacity-75"
+              >
+                <span>Commission via Fiverr</span>
+                <ArrowUpRight aria-hidden="true" className="size-3.5" />
+              </a>
+              <a
+                href={`mailto:${FOOTER_CONTENT.email}`}
+                className="text-[var(--a3-footer-soft)] transition-colors hover:text-[var(--a3-footer-ink)]"
+              >
+                {FOOTER_CONTENT.email}
+              </a>
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                {FOOTER_CONTENT.channels
+                  .filter((c) => c.label !== "Fiverr")
+                  .map((channel) => (
+                    <a
+                      key={channel.label}
+                      href={channel.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs text-[var(--a3-footer-mute)] transition-colors hover:text-[var(--a3-footer-ink)]"
+                    >
+                      {channel.label}
+                    </a>
+                  ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Copyright Rule */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--a3-footer-line)] pt-6 text-xs text-[var(--a3-footer-mute)]">
+          <span>{FOOTER_CONTENT.copyright}</span>
+          <span>
+            {BRAND.category} · {FOOTER_CONTENT.location}
+          </span>
         </div>
       </div>
     </footer>

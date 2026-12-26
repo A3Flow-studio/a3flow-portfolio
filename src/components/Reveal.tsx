@@ -1,5 +1,4 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { EASE_OUT_EXPO } from "../styles/strataTokens";
 
 interface RevealProps {
   children: ReactNode;
@@ -15,15 +14,12 @@ export function Reveal({
   className = "",
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
+  const [shown, setShown] = useState(immediate);
 
   useEffect(() => {
+    if (immediate) return;
     const element = ref.current;
     if (!element) return;
-    if (immediate) {
-      setShown(true);
-      return;
-    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -32,7 +28,7 @@ export function Reveal({
           observer.disconnect();
         }
       },
-      { rootMargin: "0px 0px -8% 0px" },
+      { rootMargin: "0px 0px -6% 0px" },
     );
 
     observer.observe(element);
@@ -44,7 +40,7 @@ export function Reveal({
       ref={ref}
       data-in={shown}
       style={{ transitionDelay: `${delay}ms` }}
-      className={`origin-[50%_100%] transition-[opacity,transform] duration-[900ms] ${EASE_OUT_EXPO} data-[in=false]:opacity-0 data-[in=false]:[transform:perspective(900px)_translateY(28px)_rotateX(16deg)] motion-reduce:duration-300 motion-reduce:data-[in=false]:[transform:none] ${className}`}
+      className={`transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] data-[in=false]:translate-y-4 data-[in=false]:opacity-0 motion-reduce:transition-opacity motion-reduce:duration-200 motion-reduce:data-[in=false]:translate-y-0 ${className}`}
     >
       {children}
     </div>

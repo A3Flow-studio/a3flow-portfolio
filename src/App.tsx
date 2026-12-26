@@ -1,7 +1,7 @@
-import { StrataPage } from "./components/StrataPage";
+import { A3FlowPage } from "./components/A3FlowPage";
 
 export function App() {
-  return <StrataPage />;
+  return <A3FlowPage />;
 }
 
 export default App;

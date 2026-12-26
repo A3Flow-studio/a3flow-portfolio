@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A3Flow — Modular Pattern System</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Helvetica Neue', 'Arial', 'sans-serif'],
+          },
+          colors: {
+            a3black: '#111111',
+            a3offwhite: '#F2F1EC',
+            a3white: '#FFFFFF',
+            a3grey: '#777777',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Monochrome Design Tokens — Light & Dark Modes */
+    :root {
+      --bg-page: #F2F1EC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EAE9E3;
+      --fg-primary: #111111;
+      --fg-muted: #777777;
+      --border-hairline: rgba(17, 17, 17, 0.14);
+      --border-strong: rgba(17, 17, 17, 0.32);
+      --grid-line: rgba(17, 17, 17, 0.14);
+      --seam-line: rgba(119, 119, 119, 0.7);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #111111;
+      --bg-surface: #181818;
+      --bg-subtle: #1D1D1D;
+      --fg-primary: #F2F1EC;
+      --fg-muted: #777777;
+      --border-hairline: rgba(242, 241, 236, 0.14);
+      --border-strong: rgba(242, 241, 236, 0.32);
+      --grid-line: rgba(242, 241, 236, 0.13);
+      --seam-line: rgba(119, 119, 119, 0.75);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-page);
+      color: var(--fg-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--fg-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .hairline-t { border-top: 1px solid var(--border-hairline); }
+    .hairline-b { border-bottom: 1px solid var(--border-hairline); }
+    .hairline-l { border-left: 1px solid var(--border-hairline); }
+    .hairline-r { border-right: 1px solid var(--border-hairline); }
+    .hairline-all { border: 1px solid var(--border-hairline); }
+
+    .text-muted { color: var(--fg-muted); }
+
+    /* Swiss pill / segmented button styling — strictly flat monochrome */
+    .ctrl-btn {
+      border: 1px solid var(--border-hairline);
+      color: var(--fg-primary);
+      background: transparent;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .ctrl-btn:hover {
+      border-color: var(--fg-primary);
+    }
+    .ctrl-btn.active {
+      background-color: var(--fg-primary);
+      color: var(--bg-page);
+      border-color: var(--fg-primary);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Toast notification */
+    #toast {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-a3black selection:text-a3offwhite">
+
+  <!-- Sticky Editorial Header -->
+  <header class="sticky top-0 z-40 hairline-b backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg-page) 88%, transparent);">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Identity Mark + System Title -->
+      <div class="flex items-center gap-3.5 min-w-0">
+        <!-- Faithful Vector Recreation of A3Flow Mark -->
+        <svg class="w-6 h-6 shrink-0" viewBox="0 0 100 100" fill="none" aria-label="A3Flow Mark">
+          <path d="M 18 82 L 37 32 Q 41 22 52 22 L 84 22" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 41 82 L 51 54 Q 55 45 64 45 L 84 45" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 64 82 L 68 72 Q 70 67 75 67 L 84 67" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="flex items-baseline gap-2.5 truncate">
+          <span class="font-medium tracking-tight text-sm sm:text-base">A3Flow</span>
+          <span class="hidden sm:inline text-xs text-muted tracking-wide uppercase">Modular Pattern System</span>
+        </div>
+      </div>
+
+      <!-- Navigation Anchors (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-7 text-xs tracking-wide uppercase text-muted">
+        <a href="#modules" class="hover:text-current transition-colors">01 Modules</a>
+        <a href="#compositions" class="hover:text-current transition-colors">02 Compositions</a>
+        <a href="#seamless" class="hover:text-current transition-colors">03 Seamless Tile</a>
+        <a href="#applications" class="hover:text-current transition-colors">04 Applications</a>
+      </nav>
+
+      <!-- Theme Switcher (Off White / Near Black) -->
+      <div class="flex items-center gap-1.5">
+        <button id="btn-light" type="button" onclick="setTheme('light')" class="ctrl-btn active rounded-md px-3 py-1.5 text-xs font-medium tracking-wide cursor-pointer">
+          Light
+        </button>
+        <button id="btn-dark" type="button" onclick="setTheme('dark')" class="ctrl-btn rounded-md px-3 py-1.5 text-xs font-medium tracking-wide cursor-pointer">
+          Dark
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Specimen Sheet -->
+  <main class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16 lg:py-24 space-y-24 sm:space-y-32">
+
+    <!-- HERO / SPECIMEN COVER -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end pb-12 sm:pb-16 hairline-b">
+      <div class="lg:col-span-8 space-y-6">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs uppercase tracking-widest text-muted tabular-nums">
+          <span>SYS. A3F — 01</span>
+          <span>/</span>
+          <span>VISUAL IDENTITY EXPLORATION</span>
+          <span>/</span>
+          <span>MONOCHROME EDITION</span>
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight leading-[1.06]">
+          Modular Pattern System<br />Development
+        </h1>
+        <p class="max-w-2xl text-sm sm:text-base leading-relaxed text-muted">
+          A disciplined geometric identity system built from six interlocking triple-line modules. Engineered with a strict 1:1 stroke-to-gap ratio, concentric 90° arcs, and controlled 45° diagonal transitions to communicate continuity, movement, and collaborative flow.
+        </p>
+      </div>
+
+      <!-- Color & Geometric Invariants Summary -->
+      <div class="lg:col-span-4 space-y-4">
+        <div class="text-[11px] uppercase tracking-widest text-muted">Monochrome Palette</div>
+        <div class="grid grid-cols-4 gap-2">
+          <div class="space-y-1.5">
+            <div class="h-10 rounded-md bg-[#111111] hairline-all"></div>
+            <div class="text-[10px] tabular-nums leading-tight">
+              <div class="font-medium">Near Black</div>
+              <div class="text-muted">#111111</div>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="h-10 rounded-md bg-[#F2F1EC] hairline-all"></div>
+            <div class="text-[10px] tabular-nums leading-tight">
+              <div class="font-medium">Off White</div>
+              <div class="text-muted">#F2F1EC</div>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="h-10 rounded-md bg-[#FFFFFF] hairline-all"></div>
+            <div class="text-[10px] tabular-nums leading-tight">
+              <div class="font-medium">White</div>
+              <div class="text-muted">#FFFFFF</div>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="h-10 rounded-md bg-[#777777] hairline-all"></div>
+            <div class="text-[10px] tabular-nums leading-tight">
+              <div class="font-medium">Neutral</div>
+              <div class="text-muted">#777777</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION A: ORIGINAL MODULE REFINEMENT                                 -->
+    <!-- ===================================================================== -->
+    <section id="modules" class="scroll-mt-24 space-y-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div class="space-y-2.5 max-w-2xl">
+          <div class="text-xs uppercase tracking-widest text-muted tabular-nums">Section 01 — Deliverable A</div>
+          <h2 class="text-2xl sm:text-3xl font-normal tracking-tight">Original Module Refinement</h2>
+          <p class="text-sm text-muted leading-relaxed">
+            The six foundational modules refined onto a unified <span class="tabular-nums">100 × 100</span> unit coordinate matrix. Every module shares identical orthogonal entry ports at <span class="tabular-nums">40, 50, and 60 u</span>, guaranteeing exact tangent alignment in any orthogonal or rotated pairing.
+          </p>
+        </div>
+
+        <!-- Interactive Construction Grid Toggle -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btn-grid-toggle" type="button" onclick="toggleConstructionGrid()" class="ctrl-btn active rounded-md px-3.5 py-2 text-xs font-medium tracking-wide cursor-pointer">
+            Construction Grid: On
+          </button>
+        </div>
+      </div>
+
+      <!-- Technical Invariants Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px hairline-all rounded-lg overflow-hidden" style="background-color: var(--border-hairline);">
+        <div class="p-4" style="background-color: var(--bg-surface);">
+          <div class="text-[10px] uppercase tracking-widest text-muted">Grid Unit</div>
+          <div class="mt-1 text-sm font-medium tabular-nums">100 × 100 u</div>
+        </div>
+        <div class="p-4" style="background-color: var(--bg-surface);">
+          <div class="text-[10px] uppercase tracking-widest text-muted">Stroke Weight</div>
+          <div class="mt-1 text-sm font-medium tabular-nums">5.0 u</div>
+        </div>
+        <div class="p-4" style="background-color: var(--bg-surface);">
+          <div class="text-[10px] uppercase tracking-widest text-muted">Parallel Gap</div>
+          <div class="mt-1 text-sm font-medium tabular-nums">5.0 u (1:1)</div>
+        </div>
+        <div class="p-4" style="background-color: var(--bg-surface);">
+          <div class="text-[10px] uppercase tracking-widest text-muted">Bundle Span</div>
+          <div class="mt-1 text-sm font-medium tabular-nums">25.0 u (1/4)</div>
+        </div>
+        <div class="p-4" style="background-color: var(--bg-surface);">
+          <div class="text-[10px] uppercase tracking-widest text-muted">Arc Radii</div>
+          <div class="mt-1 text-sm font-medium tabular-nums">40 / 50 / 60 u</div>
+        </div>
+        <div class="p-4" style="background-color: var(--bg-surface);">
+          <div class="text-[10px] uppercase tracking-widest text-muted">Chamfer Radii</div>
+          <div class="mt-1 text-sm font-medium tabular-nums">14 / 24 / 34 u</div>
+        </div>
+      </div>
+
+      <!-- 3×2 Grid of Refined Modules -->
+      <div id="module-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Populated via JS with crisp vector SVG -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION B: MODULAR PATTERN COMPOSITIONS                               -->
+    <!-- ===================================================================== -->
+    <section id="compositions" class="scroll-mt-24 space-y-12 pt-12 hairline-t">
+      <div class="space-y-2.5 max-w-2xl">
+        <div class="text-xs uppercase tracking-widest text-muted tabular-nums">Section 02 — Deliverable B</div>
+        <h2 class="text-2xl sm:text-3xl font-normal tracking-tight">Modular Pattern Compositions</h2>
+        <p class="text-sm text-muted leading-relaxed">
+          Four art-directed compositions demonstrating structural range—from disciplined rhythmic fields and woven architectural matrices to monumental cropped supergraphics and sparse editorial layouts.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Composition 01: Structured Repetition -->
+        <article class="surface-card rounded-xl overflow-hidden flex flex-col">
+          <div class="p-6 sm:p-8 flex-1 flex items-center justify-center" style="background-color: var(--bg-page);">
+            <div id="comp-01" class="w-full"></div>
+          </div>
+          <div class="p-6 hairline-t space-y-2">
+            <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-muted tabular-nums">
+              <span>COMP. 01 — STRUCTURED REPETITION</span>
+              <span>8 × 4 MATRIX</span>
+            </div>
+            <h3 class="text-base font-medium tracking-tight">Harmonic Flow Cadence</h3>
+            <p class="text-xs text-muted leading-relaxed">
+              Alternating columns of circular turns (<span class="tabular-nums">M-03, M-04</span>) and diagonal chamfers (<span class="tabular-nums">M-05, M-06</span>) establish a continuous horizontal wave rhythm with controlled angular tension.
+            </p>
+          </div>
+        </article>
+
+        <!-- Composition 02: Interlocking Line Arrangements -->
+        <article class="surface-card rounded-xl overflow-hidden flex flex-col">
+          <div class="p-6 sm:p-8 flex-1 flex items-center justify-center" style="background-color: var(--bg-page);">
+            <div id="comp-02" class="w-full"></div>
+          </div>
+          <div class="p-6 hairline-t space-y-2">
+            <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-muted tabular-nums">
+              <span>COMP. 02 — INTERLOCKING WEAVE</span>
+              <span>6 × 4 MATRIX</span>
+            </div>
+            <h3 class="text-base font-medium tracking-tight">Architectural Overpass System</h3>
+            <p class="text-xs text-muted leading-relaxed">
+              Pairs horizontal and vertical overpasses (<span class="tabular-nums">M-01, M-02</span>) with perimeter quadrant arcs to form closed, multi-layered loops that weave cleanly without visual collisions.
+            </p>
+          </div>
+        </article>
+
+        <!-- Composition 03: Large-Scale Cropped Composition -->
+        <article class="surface-card rounded-xl overflow-hidden flex flex-col">
+          <div class="flex-1 flex items-center justify-center overflow-hidden" style="background-color: #111111;">
+            <div id="comp-03" class="w-full"></div>
+          </div>
+          <div class="p-6 hairline-t space-y-2">
+            <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-muted tabular-nums">
+              <span>COMP. 03 — LARGE-SCALE CROPPED</span>
+              <span>MACRO DETAIL</span>
+            </div>
+            <h3 class="text-base font-medium tracking-tight">Monumental Supergraphic</h3>
+            <p class="text-xs text-muted leading-relaxed">
+              An asymmetric crop across a <span class="tabular-nums">3 × 2</span> junction elevates the triple-line geometry into bold architectural form—ideal for environmental signage, keynotes, and hero surfaces.
+            </p>
+          </div>
+        </article>
+
+        <!-- Composition 04: Sparse Editorial Composition -->
+        <article class="surface-card rounded-xl overflow-hidden flex flex-col">
+          <div class="p-6 sm:p-8 flex-1 flex items-center justify-center" style="background-color: var(--bg-page);">
+            <div id="comp-04" class="w-full"></div>
+          </div>
+          <div class="p-6 hairline-t space-y-2">
+            <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-muted tabular-nums">
+              <span>COMP. 04 — SPARSE EDITORIAL</span>
+              <span>ASYMMETRIC GRID</span>
+            </div>
+            <h3 class="text-base font-medium tracking-tight">Negative Space &amp; Restraint</h3>
+            <p class="text-xs text-muted leading-relaxed">
+              Selective placement across an <span class="tabular-nums">8 × 4</span> grid leaves over half the field open, allowing the rounded line terminals and deliberate pauses to carry Swiss typographic poise.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION C: SEAMLESS PATTERN EXPLORATION                               -->
+    <!-- ===================================================================== -->
+    <section id="seamless" class="scroll-mt-24 space-y-10 pt-12 hairline-t">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="space-y-2.5 max-w-2xl">
+          <div class="text-xs uppercase tracking-widest text-muted tabular-nums">Section 03 — Deliverable C</div>
+          <h2 class="text-2xl sm:text-3xl font-normal tracking-tight">Seamless Pattern Exploration</h2>
+          <p class="text-sm text-muted leading-relaxed">
+            A genuinely seamless <span class="tabular-nums">400 × 400 u</span> repeating macro-tile engineered from all six modules. Every boundary port wraps continuously across both axes (<span class="tabular-nums">Top ↔ Bottom</span> and <span class="tabular-nums">Left ↔ Right</span>) without boxed repetition or interrupted paths.
+          </p>
+        </div>
+
+        <!-- Interactive Seamless Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center rounded-md overflow-hidden hairline-all">
+            <button type="button" onclick="setSeamlessScale(120, this)" class="scale-btn ctrl-btn border-0 px-3 py-1.5 text-xs font-medium cursor-pointer">Dense</button>
+            <button type="button" onclick="setSeamlessScale(180, this)" class="scale-btn ctrl-btn active border-0 px-3 py-1.5 text-xs font-medium cursor-pointer">Standard</button>
+            <button type="button" onclick="setSeamlessScale(260, this)" class="scale-btn ctrl-btn border-0 px-3 py-1.5 text-xs font-medium cursor-pointer">Large</button>
+          </div>
+          <button id="btn-seam-toggle" type="button" onclick="toggleSeamGuides()" class="ctrl-btn rounded-md px-3.5 py-1.5 text-xs font-medium cursor-pointer">
+            Seam Guides: Off
+          </button>
+          <button type="button" onclick="downloadSeamlessSVG()" class="ctrl-btn rounded-md px-3.5 py-1.5 text-xs font-medium cursor-pointer">
+            Export Tile SVG
+          </button>
+        </div>
+      </div>
+
+      <!-- Two-Column Display: Isolated Base Tile + Live Infinite Field -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Isolated 4x4 Seamless Base Tile -->
+        <div class="lg:col-span-5 surface-card rounded-xl p-6 flex flex-col justify-between gap-6">
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-muted tabular-nums">
+            <span>BASE MACRO-TILE (1×1)</span>
+            <span>400 × 400 U</span>
+          </div>
+          <div class="flex items-center justify-center py-2">
+            <div id="seamless-base-tile" class="w-full max-w-[320px]"></div>
+          </div>
+          <div class="hairline-t pt-4 grid grid-cols-2 gap-4 text-xs text-muted">
+            <div>
+              <span class="block text-[10px] uppercase tracking-widest mb-0.5">Horizontal Wrap</span>
+              <span class="text-current font-medium">4/4 Ports Continuous</span>
+            </div>
+            <div>
+              <span class="block text-[10px] uppercase tracking-widest mb-0.5">Vertical Wrap</span>
+              <span class="text-current font-medium">4/4 Ports Continuous</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Infinite Repeating Field -->
+        <div class="lg:col-span-7 surface-card rounded-xl overflow-hidden flex flex-col">
+          <div class="px-6 py-4 hairline-b flex items-center justify-between text-[11px] uppercase tracking-widest text-muted tabular-nums">
+            <span>INFINITE SEAMLESS FIELD — LIVE SVG PATTERN</span>
+            <span id="seamless-scale-label">TILE SIZE: 180 PX</span>
+          </div>
+          <div id="seamless-field-container" class="flex-1 min-h-[340px] sm:min-h-[420px] relative" style="background-color: var(--bg-page);">
+            <!-- Populated via JS with SVG <pattern> -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION D: BRAND APPLICATION                                          -->
+    <!-- ===================================================================== -->
+    <section id="applications" class="scroll-mt-24 space-y-12 pt-12 hairline-t">
+      <div class="space-y-2.5 max-w-2xl">
+        <div class="text-xs uppercase tracking-widest text-muted tabular-nums">Section 04 — Deliverable D</div>
+        <h2 class="text-2xl sm:text-3xl font-normal tracking-tight">Brand Application</h2>
+        <p class="text-sm text-muted leading-relaxed">
+          System integration across digital interfaces, editorial publications, presentation decks, social communications, and restrained architectural details.
+        </p>
+      </div>
+
+      <!-- 1. WEBSITE SECTION BACKGROUND -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-muted tabular-nums">
+          <span>APP. 01 — WEBSITE SECTION BACKGROUND</span>
+          <span>DESKTOP VIEWPORT / DARK SURFACE</span>
+        </div>
+        <div class="rounded-xl overflow-hidden hairline-all bg-[#111111] text-[#F2F1EC]">
+          <!-- Minimal Browser Chrome -->
+          <div class="px-5 py-3 flex items-center justify-between border-b border-white/10 text-[11px] text-[#777777]">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full border border-white/25"></span>
+              <span class="w-2.5 h-2.5 rounded-full border border-white/25"></span>
+              <span class="w-2.5 h-2.5 rounded-full border border-white/25"></span>
+            </div>
+            <span class="tabular-nums tracking-wide">a3flow.studio / architecture</span>
+            <span class="w-10"></span>
+          </div>
+
+          <!-- Website Section Content -->
+          <div class="relative overflow-hidden">
+            <!-- Subtle Background Pattern anchored right -->
+            <div id="app-web-bg" class="absolute inset-0 pointer-events-none opacity-[0.14]"></div>
+
+            <div class="relative z-10 px-6 sm:px-10 lg:px-14 py-10 sm:py-16">
+              <!-- Mini Nav -->
+              <div class="flex items-center justify-between pb-12 sm:pb-16 border-b border-white/10">
+                <div class="flex items-center gap-2.5">
+                  <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none">
+                    <path d="M 18 82 L 37 32 Q 41 22 52 22 L 84 22" stroke="#F2F1EC" stroke-width="11" stroke-linecap="round"/>
+                    <path d="M 41 82 L 51 54 Q 55 45 64 45 L 84 45" stroke="#F2F1EC" stroke-width="11" stroke-linecap="round"/>
+                    <path d="M 64 82 L 68 72 Q 70 67 75 67 L 84 67" stroke="#F2F1EC" stroke-width="11" stroke-linecap="round"/>
+                  </svg>
+                  <span class="text-sm font-medium tracking-tight">A3Flow</span>
+                </div>
+                <div class="hidden sm:flex items-center gap-6 text-xs text-[#777777]">
+                  <span class="text-[#F2F1EC]">Systems</span>
+                  <span>Work</span>
+                  <span>Research</span>
+                  <span>Contact</span>
+                </div>
+              </div>
+
+              <!-- Hero Grid -->
+              <div class="pt-12 sm:pt-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+                <div class="lg:col-span-7 space-y-5">
+                  <div class="text-[11px] uppercase tracking-widest text-[#777777] tabular-nums">01 / Creative Technology Studio</div>
+                  <h3 class="text-3xl sm:text-4xl lg:text-[42px] font-normal tracking-tight leading-[1.08]">
+                    Design systems built for continuous motion.
+                  </h3>
+                  <p class="text-sm text-[#999999] max-w-lg leading-relaxed">
+                    We partner with technical founders and design-led institutions to build modular digital architectures, coherent brand languages, and precision software interfaces.
+                  </p>
+                </div>
+                <div class="lg:col-span-5 flex lg:justify-end">
+                  <div class="inline-flex items-center gap-3 px-5 py-3 rounded-md bg-[#F2F1EC] text-[#111111] text-xs font-medium tracking-wide">
+                    <span>Explore Capabilities</span>
+                    <span>→</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. EDITORIAL LAYOUT & 3. PROJECT PRESENTATION COVER -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Editorial Spread -->
+        <div class="lg:col-span-6 space-y-3 flex flex-col">
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-muted tabular-nums">
+            <span>APP. 02 — EDITORIAL LAYOUT</span>
+            <span>PUBLICATION SPREAD</span>
+          </div>
+          <div class="flex-1 rounded-xl overflow-hidden hairline-all bg-[#F2F1EC] text-[#111111] grid grid-cols-2 min-h-[340px]">
+            <!-- Left Page -->
+            <div class="p-6 sm:p-8 border-r border-[#111111]/15 flex flex-col justify-between">
+              <div class="flex justify-between text-[9px] uppercase tracking-widest text-[#777777] tabular-nums">
+                <span>A3FLOW MONOGRAPH</span>
+                <span>014</span>
+              </div>
+              <div class="my-6 space-y-3">
+                <h4 class="text-lg sm:text-xl font-normal tracking-tight leading-snug">
+                  Parallel Continuity in Modular Systems
+                </h4>
+                <p class="text-[11px] leading-relaxed text-[#555555]">
+                  When three parallel paths maintain constant radial and linear spacing through every turn, the eye perceives structured velocity rather than static ornament.
+                </p>
+              </div>
+              <div class="text-[9px] uppercase tracking-widest text-[#777777]">FIG. 2.4 — RHYTHMIC COLUMN</div>
+            </div>
+            <!-- Right Page: Vertical Pattern Band -->
+            <div class="p-6 sm:p-8 flex flex-col justify-between bg-[#FFFFFF]">
+              <div class="flex justify-between text-[9px] uppercase tracking-widest text-[#777777] tabular-nums">
+                <span>SECTION IV</span>
+                <span>015</span>
+              </div>
+              <div id="app-editorial-pattern" class="my-4 flex-1 flex items-center justify-center"></div>
+              <div class="text-[9px] text-[#777777] leading-normal">
+                Modules M-03, M-05, and M-02 aligned on a 2×4 vertical editorial spine.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Project Presentation Cover (16:9) -->
+        <div class="lg:col-span-6 space-y-3 flex flex-col">
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-muted tabular-nums">
+            <span>APP. 03 — PRESENTATION COVER</span>
+            <span>16:9 KEYNOTE DECK</span>
+          </div>
+          <div class="flex-1 rounded-xl overflow-hidden hairline-all bg-[#FFFFFF] text-[#111111] flex flex-col justify-between min-h-[340px]">
+            <!-- Top Editorial Header -->
+            <div class="p-6 sm:p-8 pb-4 flex items-start justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="text-[10px] uppercase tracking-widest text-[#777777] tabular-nums">CLIENT PROPOSAL / Q4</div>
+                <h4 class="text-xl sm:text-2xl font-normal tracking-tight">Modular Design Architecture</h4>
+              </div>
+              <svg class="w-6 h-6 shrink-0 mt-1" viewBox="0 0 100 100" fill="none">
+                <path d="M 18 82 L 37 32 Q 41 22 52 22 L 84 22" stroke="#111111" stroke-width="11" stroke-linecap="round"/>
+                <path d="M 41 82 L 51 54 Q 55 45 64 45 L 84 45" stroke="#111111" stroke-width="11" stroke-linecap="round"/>
+                <path d="M 64 82 L 68 72 Q 70 67 75 67 L 84 67" stroke="#111111" stroke-width="11" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <!-- Cropped Pattern Band -->
+            <div id="app-deck-pattern" class="w-full overflow-hidden border-t border-b border-[#111111]/12 bg-[#F2F1EC]"></div>
+            <!-- Bottom Slide Footer -->
+            <div class="px-6 sm:px-8 py-3.5 flex items-center justify-between text-[10px] uppercase tracking-widest text-[#777777] tabular-nums">
+              <span>A3FLOW STUDIO</span>
+              <span>CONFIDENTIAL — 01 / 28</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. SOCIAL MEDIA GRAPHICS & 5. SUBTLE DECORATIVE DETAILS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Social Media Graphics (2 Square Cards) -->
+        <div class="lg:col-span-7 space-y-3">
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-muted tabular-nums">
+            <span>APP. 04 — SOCIAL MEDIA GRAPHICS</span>
+            <span>1:1 FEED FORMATS</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <!-- Social Card Dark -->
+            <div class="aspect-square rounded-xl overflow-hidden hairline-all bg-[#111111] text-[#F2F1EC] p-6 flex flex-col justify-between relative">
+              <div class="flex items-center justify-between text-[10px] uppercase tracking-widest text-[#777777] tabular-nums z-10">
+                <span>A3FLOW</span>
+                <span>RELEASE 04</span>
+              </div>
+              <div id="app-social-dark" class="my-auto py-3 z-10"></div>
+              <div class="space-y-1 z-10">
+                <div class="text-sm font-medium tracking-tight">System Precision.</div>
+                <div class="text-[11px] text-[#777777]">Six modules. Infinite continuity.</div>
+              </div>
+            </div>
+
+            <!-- Social Card Light -->
+            <div class="aspect-square rounded-xl overflow-hidden hairline-all bg-[#F2F1EC] text-[#111111] flex flex-col justify-between">
+              <div class="p-6 pb-2 flex items-start justify-between">
+                <div class="space-y-1">
+                  <div class="text-[10px] uppercase tracking-widest text-[#777777] tabular-nums">ZÜRICH / REMOTE</div>
+                  <div class="text-base font-medium tracking-tight leading-tight">Creative Systems<br/>Symposium</div>
+                </div>
+                <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none">
+                  <path d="M 18 82 L 37 32 Q 41 22 52 22 L 84 22" stroke="#111111" stroke-width="11" stroke-linecap="round"/>
+                  <path d="M 41 82 L 51 54 Q 55 45 64 45 L 84 45" stroke="#111111" stroke-width="11" stroke-linecap="round"/>
+                  <path d="M 64 82 L 68 72 Q 70 67 75 67 L 84 67" stroke="#111111" stroke-width="11" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div id="app-social-light" class="w-full overflow-hidden border-t border-[#111111]/12"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtle Decorative Details (Stationery / Divider / Card) -->
+        <div class="lg:col-span-5 space-y-3 flex flex-col">
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-muted tabular-nums">
+            <span>APP. 05 — SUBTLE DETAILS</span>
+            <span>DIVIDERS &amp; STATIONERY</span>
+          </div>
+          <div class="flex-1 surface-card rounded-xl p-6 flex flex-col justify-between gap-6">
+            <!-- Studio Access / Business Card Mockup -->
+            <div class="space-y-2">
+              <div class="text-[10px] uppercase tracking-widest text-muted">Studio Card — Edge Trim</div>
+              <div class="rounded-lg overflow-hidden hairline-all bg-[#111111] text-[#F2F1EC] grid grid-cols-12 min-h-[124px]">
+                <div class="col-span-8 p-4 flex flex-col justify-between">
+                  <div class="text-[10px] uppercase tracking-widest text-[#777777]">A3Flow Studio</div>
+                  <div>
+                    <div class="text-xs font-medium">Elena Vance</div>
+                    <div class="text-[10px] text-[#777777]">Principal Systems Designer</div>
+                  </div>
+                </div>
+                <div id="app-detail-card" class="col-span-4 border-l border-white/10 overflow-hidden flex items-center justify-center"></div>
+              </div>
+            </div>
+
+            <!-- Horizontal Architectural Divider Ribbon -->
+            <div class="space-y-2">
+              <div class="text-[10px] uppercase tracking-widest text-muted">Editorial Section Divider Ribbon</div>
+              <div class="rounded-lg p-3 hairline-all" style="background-color: var(--bg-page);">
+                <div id="app-detail-ribbon" class="w-full"></div>
+              </div>
+            </div>
+
+            <p class="text-xs text-muted leading-relaxed">
+              At micro scale, single-row sequences of the triple-line modules serve as disciplined typographic dividers, packaging trims, and subtle document headers.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Restrained Swiss Footer -->
+  <footer class="hairline-t mt-12">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted tabular-nums">
+      <div class="flex items-center gap-3">
+        <span class="font-medium text-current">A3Flow</span>
+        <span>/</span>
+        <span>Modular Pattern System Specification</span>
+      </div>
+      <div>Strict Monochrome · 6 Modules · 100u Matrix</div>
+    </div>
+  </footer>
+
+  <!-- Subtle Notification Toast (No alert()) -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 px-4 py-2.5 rounded-md text-xs font-medium tracking-wide hairline-all" style="background-color: var(--fg-primary); color: var(--bg-page);">
+    Seamless SVG tile exported.
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- PRECISION GEOMETRY ENGINE (PURE VECTOR SVG GENERATION)                  -->
+  <!-- ======================================================================= -->
+  <script>
+    /**
+     * A3Flow Modular Geometry Engine
+     * ------------------------------
+     * Coordinate System: 100 x 100 units per module.
+     * Ports on all 4 edges: 40, 50, 60 (bundle width = 25u, stroke = 5u, gap = 5u).
+     * All curves maintain mathematically exact parallel spacing (d = 10u center-to-center).
+     */
+
+    const STROKE_W = 5;
+    const LINES = [40, 50, 60];
+
+    // Chamfer geometry invariants for M-05 and M-06:
+    // Shared arc centers C1 = (cx, cy) and C2 = (cy, cx) guarantee exact concentric
+    // 45-degree arcs (R = 14, 24, 34) and strictly parallel 45-degree diagonal segments.
+    const CHAMFER_CX = 8;
+    const CHAMFER_CY = 26;
+    const SQRT2_HALF = Math.SQRT1_2;
+
+    /**
+     * Generates the SVG path string for a single concentric chamfered corner
+     * connecting Left edge (0, p) to Top edge (p, 0) where p in {40, 50, 60}.
+     */
+    function buildNWChamferPath(p) {
+      const r = p - CHAMFER_CY; // 14, 24, 34
+      const x1 = CHAMFER_CX;
+      const y1 = p;
+      const x2 = CHAMFER_CX + r * SQRT2_HALF;
+      const y2 = CHAMFER_CY + r * SQRT2_HALF;
+      const x3 = CHAMFER_CY + r * SQRT2_HALF;
+      const y3 = CHAMFER_CX + r * SQRT2_HALF;
+      const x4 = p;
+      const y4 = CHAMFER_CX;
+
+      // M(0,p) -> L(x1,y1) -> 45deg CCW arc to (x2,y2) -> L(x3,y3) -> 45deg CCW arc to (x4,y4) -> L(p,0)
+      return `M 0 ${p} L ${x1.toFixed(3)} ${y1.toFixed(3)} A ${r} ${r} 0 0 0 ${x2.toFixed(3)} ${y2.toFixed(3)} L ${x3.toFixed(3)} ${y3.toFixed(3)} A ${r} ${r} 0 0 0 ${x4.toFixed(3)} ${y4.toFixed(3)} L ${p} 0`;
+    }
+
+    /**
+     * Returns inner SVG markup for one of the 6 official A3Flow modules (id: 1..6)
+     * in a 0..100 coordinate space.
+     */
+    function getModulePaths(id, strokeColor = 'currentColor') {
+      const common = `fill="none" stroke="${strokeColor}" stroke-width="${STROKE_W}" stroke-linecap="round" stroke-linejoin="round"`;
+      let out = '';
+
+      if (id === 1) {
+        // M-01: Horizontal Overpass (Continuous H, Interrupted V)
+        LINES.forEach(p => {
+          out += `<line x1="0" y1="${p}" x2="100" y2="${p}" ${common} />`;
+          out += `<line x1="${p}" y1="0" x2="${p}" y2="28" ${common} />`;
+          out += `<line x1="${p}" y1="72" x2="${p}" y2="100" ${common} />`;
+        });
+      } else if (id === 2) {
+        // M-02: Vertical Overpass (Continuous V, Interrupted H)
+        LINES.forEach(p => {
+          out += `<line x1="${p}" y1="0" x2="${p}" y2="100" ${common} />`;
+          out += `<line x1="0" y1="${p}" x2="28" y2="${p}" ${common} />`;
+          out += `<line x1="72" y1="${p}" x2="100" y2="${p}" ${common} />`;
+        });
+      } else if (id === 3) {
+        // M-03: Concentric 90° Arcs — NW & SE
+        LINES.forEach(r => {
+          // NW corner centered at (0,0)
+          out += `<path d="M 0 ${r} A ${r} ${r} 0 0 0 ${r} 0" ${common} />`;
+          // SE corner centered at (100,100)
+          out += `<path d="M ${100 - r} 100 A ${r} ${r} 0 0 1 100 ${100 - r}" ${common} />`;
+        });
+      } else if (id === 4) {
+        // M-04: Concentric 90° Arcs — NE & SW
+        LINES.forEach(r => {
+          // NE corner centered at (100,0)
+          out += `<path d="M ${100 - r} 0 A ${r} ${r} 0 0 0 100 ${r}" ${common} />`;
+          // SW corner centered at (0,100)
+          out += `<path d="M 0 ${100 - r} A ${r} ${r} 0 0 1 ${r} 100" ${common} />`;
+        });
+      } else if (id === 5) {
+        // M-05: Concentric 45° Diagonal Chamfers — NW & SE
+        LINES.forEach(p => {
+          const d = buildNWChamferPath(p);
+          out += `<path d="${d}" ${common} />`;
+          out += `<path d="${d}" transform="rotate(180 50 50)" ${common} />`;
+        });
+      } else if (id === 6) {
+        // M-06: Concentric 45° Diagonal Chamfers — NE & SW
+        LINES.forEach(p => {
+          const d = buildNWChamferPath(p);
+          out += `<path d="${d}" transform="rotate(90 50 50)" ${common} />`;
+          out += `<path d="${d}" transform="rotate(270 50 50)" ${common} />`;
+        });
+      }
+      return out;
+    }
+
+    /**
+     * Construction grid overlay for Section A (matches reference geometry guides).
+     */
+    function getConstructionGridSVG() {
+      return `
+        <g class="construction-grid" stroke="var(--grid-line)" stroke-width="0.65" fill="none">
+          <rect x="0" y="0" width="100" height="100" />
+          <circle cx="50" cy="50" r="50" />
+          <line x1="0" y1="0" x2="100" y2="100" />
+          <line x1="100" y1="0" x2="0" y2="100" />
+          <line x1="50" y1="0" x2="50" y2="100" />
+          <line x1="0" y1="50" x2="100" y2="50" />
+        </g>
+      `;
+    }
+
+    /**
+     * Renders a matrix of modules into a crisp SVG string.
+     * `matrix`: 2D array of module IDs (1..6, or 0 for empty negative space).
+     */
+    function buildMatrixSVG(matrix, options = {}) {
+      const rows = matrix.length;
+      const cols = matrix[0].length;
+      const pad = options.pad ?? 6;
+      const strokeColor = options.strokeColor || 'currentColor';
+      const crop = options.crop || null; // { x, y, w, h }
+      const showCellGrid = options.showCellGrid || false;
+
+      const vbX = crop ? crop.x : -pad;
+      const vbY = crop ? crop.y : -pad;
+      const vbW = crop ? crop.w : cols * 100 + pad * 2;
+      const vbH = crop ? crop.h : rows * 100 + pad * 2;
+
+      let content = '';
+
+      if (showCellGrid) {
+        content += `<g stroke="var(--grid-line)" stroke-width="0.7" fill="none">`;
+        for (let r = 0; r <= rows; r++) {
+          content += `<line x1="0" y1="${r * 100}" x2="${cols * 100}" y2="${r * 100}" />`;
+        }
+        for (let c = 0; c <= cols; c++) {
+          content += `<line x1="${c * 100}" y1="0" x2="${c * 100}" y2="${rows * 100}" />`;
+        }
+        content += `</g>`;
+      }
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const id = matrix[r][c];
+          if (id >= 1 && id <= 6) {
+            content += `<g transform="translate(${c * 100}, ${r * 100})">${getModulePaths(id, strokeColor)}</g>`;
+          }
+        }
+      }
+
+      const preserve = options.preserveAspectRatio || 'xMidYMid meet';
+      const extraClass = options.className || 'w-full h-auto block';
+
+      return `<svg viewBox="${vbX} ${vbY} ${vbW} ${vbH}" preserveAspectRatio="${preserve}" class="${extraClass}" xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
+    }
+
+    // =========================================================================
+    // 1. RENDER SECTION A: ORIGINAL MODULE REFINEMENT
+    // =========================================================================
+    const MODULE_SPECS = [
+      { id: 1, code: 'M-01', name: 'Overpass H', desc: 'Horizontal continuity · vertical underpass' },
+      { id: 2, code: 'M-02', name: 'Overpass V', desc: 'Vertical continuity · horizontal underpass' },
+      { id: 3, code: 'M-03', name: 'Arc 90° A', desc: 'Concentric quadrant turn (NW / SE)' },
+      { id: 4, code: 'M-04', name: 'Arc 90° B', desc: 'Concentric quadrant turn (NE / SW)' },
+      { id: 5, code: 'M-05', name: 'Chamfer 45° A', desc: 'Controlled diagonal transition (NW / SE)' },
+      { id: 6, code: 'M-06', name: 'Chamfer 45° B', desc: 'Controlled diagonal transition (NE / SW)' },
+    ];
+
+    let showConstructionGrid = true;
+
+    function renderModules() {
+      const container = document.getElementById('module-grid');
+      container.innerHTML = MODULE_SPECS.map(m => `
+        <div class="surface-card rounded-xl p-6 flex flex-col gap-5">
+          <div class="flex items-center justify-between text-[11px] uppercase tracking-widest text-muted tabular-nums">
+            <span>${m.code}</span>
+            <span>100 × 100 U</span>
+          </div>
+          <div class="aspect-square flex items-center justify-center p-3">
+            <svg viewBox="-8 -8 116 116" class="w-full h-full max-w-[230px]" xmlns="http://www.w3.org/2000/svg">
+              ${showConstructionGrid ? getConstructionGridSVG() : ''}
+              ${getModulePaths(m.id)}
+            </svg>
+          </div>
+          <div class="hairline-t pt-4">
+            <div class="text-sm font-medium tracking-tight">${m.name}</div>
+            <div class="text-xs text-muted mt-0.5">${m.desc}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleConstructionGrid() {
+      showConstructionGrid = !showConstructionGrid;
+      const btn = document.getElementById('btn-grid-toggle');
+      btn.textContent = `Construction Grid: ${showConstructionGrid ? 'On' : 'Off'}`;
+      btn.classList.toggle('active', showConstructionGrid);
+      renderModules();
+    }
+
+    // =========================================================================
+    // 2. RENDER SECTION B: FOUR MODULAR PATTERN COMPOSITIONS
+    // =========================================================================
+    function renderCompositions() {
+      // Comp 01: Structured Repetition (8x4 alternating circular arcs & diagonal chamfers)
+      const comp01Matrix = [
+        [3, 4, 5, 6, 3, 4, 5, 6],
+        [4, 3, 6, 5, 4, 3, 6, 5],
+        [5, 6, 3, 4, 5, 6, 3, 4],
+        [6, 5, 4, 3, 6, 5, 4, 3],
+      ];
+      document.getElementById('comp-01').innerHTML = buildMatrixSVG(comp01Matrix, { pad: 8 });
+
+      // Comp 02: Interlocking Weave (6x4 woven architectural loops)
+      const comp02Matrix = [
+        [4, 1, 2, 1, 2, 3],
+        [2, 3, 1, 2, 4, 1],
+        [1, 4, 2, 1, 3, 2],
+        [3, 2, 1, 2, 1, 4],
+      ];
+      document.getElementById('comp-02').innerHTML = buildMatrixSVG(comp02Matrix, { pad: 8 });
+
+      // Comp 03: Large-Scale Cropped Composition (Monumental macro crop)
+      const comp03Matrix = [
+        [5, 2, 4],
+        [3, 6, 1],
+      ];
+      document.getElementById('comp-03').innerHTML = buildMatrixSVG(comp03Matrix, {
+        strokeColor: '#F2F1EC',
+        crop: { x: 28, y: 18, w: 224, h: 150 },
+        className: 'w-full h-full block'
+      });
+
+      // Comp 04: Sparse Editorial Composition (8x4 asymmetric grid with generous negative space)
+      const comp04Matrix = [
+        [0, 3, 5, 0, 0, 0, 4, 0],
+        [0, 6, 2, 1, 0, 0, 0, 0],
+        [0, 0, 0, 0, 5, 1, 3, 0],
+        [0, 0, 4, 0, 0, 6, 2, 0],
+      ];
+      document.getElementById('comp-04').innerHTML = buildMatrixSVG(comp04Matrix, {
+        pad: 12,
+        showCellGrid: true
+      });
+    }
+
+    // =========================================================================
+    // 3. RENDER SECTION C: GENUINELY SEAMLESS 4x4 MACRO-TILE
+    // =========================================================================
+    // Carefully choreographed 4x4 matrix: mixes weaves, arcs, and 45° chamfers
+    // with balanced density and zero orthogonal duplicates; all 16 boundary ports
+    // align identically across Top<->Bottom and Left<->Right.
+    const SEAMLESS_MATRIX = [
+      [3, 5, 1, 4],
+      [6, 2, 3, 5],
+      [1, 4, 6, 2],
+      [5, 3, 4, 6],
+    ];
+
+    let seamlessTilePx = 180;
+    let showSeamGuides = false;
+
+    function buildSeamlessTileInner(strokeColor = 'currentColor') {
+      let inner = '';
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          inner += `<g transform="translate(${c * 100}, ${r * 100})">${getModulePaths(SEAMLESS_MATRIX[r][c], strokeColor)}</g>`;
+        }
+      }
+      return inner;
+    }
+
+    function renderSeamlessSection() {
+      // 1. Base Tile Preview (with subtle edge port continuity ticks)
+      const portTicks = [40, 50, 60, 140, 150, 160, 240, 250, 260, 340, 350, 360];
+      let ticksSVG = '<g stroke="var(--fg-muted)" stroke-width="1.2" opacity="0.5">';
+      portTicks.forEach(p => {
+        ticksSVG += `<line x1="${p}" y1="-10" x2="${p}" y2="-4" />`;
+        ticksSVG += `<line x1="${p}" y1="404" x2="${p}" y2="410" />`;
+        ticksSVG += `<line x1="-10" y1="${p}" x2="-4" y2="${p}" />`;
+        ticksSVG += `<line x1="404" y1="${p}" x2="410" y2="${p}" />`;
+      });
+      ticksSVG += '</g>';
+
+      document.getElementById('seamless-base-tile').innerHTML = `
+        <svg viewBox="-16 -16 432 432" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="base-tile-clip">
+              <rect x="0" y="0" width="400" height="400" />
+            </clipPath>
+          </defs>
+          ${ticksSVG}
+          <g clip-path="url(#base-tile-clip)">
+            ${buildSeamlessTileInner('currentColor')}
+          </g>
+          <rect x="0" y="0" width="400" height="400" fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="4 4" />
+        </svg>
+      `;
+
+      // 2. Live Infinite Repeating Field using native SVG <pattern>
+      const seamRect = showSeamGuides
+        ? `<rect x="0" y="0" width="400" height="400" fill="none" stroke="var(--seam-line)" stroke-width="2.5" stroke-dasharray="10 8" />`
+        : '';
+
+      document.getElementById('seamless-field-container').innerHTML = `
+        <svg width="100%" height="100%" class="absolute inset-0 w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="a3flow-seamless-pattern" width="${seamlessTilePx}" height="${seamlessTilePx}" patternUnits="userSpaceOnUse" viewBox="0 0 400 400">
+              ${buildSeamlessTileInner('currentColor')}
+              ${seamRect}
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#a3flow-seamless-pattern)" />
+        </svg>
+      `;
+
+      document.getElementById('seamless-scale-label').textContent = `TILE SIZE: ${seamlessTilePx} PX`;
+    }
+
+    function setSeamlessScale(px, btnEl) {
+      seamlessTilePx = px;
+      document.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderSeamlessSection();
+    }
+
+    function toggleSeamGuides() {
+      showSeamGuides = !showSeamGuides;
+      const btn = document.getElementById('btn-seam-toggle');
+      btn.textContent = `Seam Guides: ${showSeamGuides ? 'On' : 'Off'}`;
+      btn.classList.toggle('active', showSeamGuides);
+      renderSeamlessSection();
+    }
+
+    /**
+     * Generates and downloads a clean, standalone 400x400 seamless SVG tile.
+     */
+    function downloadSeamlessSVG() {
+      try {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const stroke = isDark ? '#F2F1EC' : '#111111';
+        const svgSource = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <defs>
+    <clipPath id="a3flow-tile-clip">
+      <rect x="0" y="0" width="400" height="400" />
+    </clipPath>
+  </defs>
+  <g clip-path="url(#a3flow-tile-clip)">
+    ${buildSeamlessTileInner(stroke)}
+  </g>
+</svg>`;
+        const blob = new Blob([svgSource], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `a3flow-seamless-tile-${isDark ? 'dark' : 'light'}.svg`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Seamless 400×400 SVG tile exported.');
+      } catch (err) {
+        showToast('Unable to export SVG in this environment.');
+      }
+    }
+
+    // =========================================================================
+    // 4. RENDER SECTION D: BRAND APPLICATIONS
+    // =========================================================================
+    function renderApplications() {
+      // App 01: Website Section Background (subtle seamless pattern on dark)
+      document.getElementById('app-web-bg').innerHTML = `
+        <svg width="100%" height="100%" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="web-bg-pattern" width="240" height="240" patternUnits="userSpaceOnUse" viewBox="0 0 400 400">
+              ${buildSeamlessTileInner('#F2F1EC')}
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#web-bg-pattern)" />
+        </svg>
+      `;
+
+      // App 02: Editorial Spread (2x4 rhythmic vertical spine)
+      const editorialMatrix = [
+        [3, 5],
+        [6, 2],
+        [1, 4],
+        [5, 3],
+      ];
+      document.getElementById('app-editorial-pattern').innerHTML = buildMatrixSVG(editorialMatrix, {
+        strokeColor: '#111111',
+        pad: 6,
+        className: 'w-full max-w-[140px] h-auto block'
+      });
+
+      // App 03: Presentation Deck Cover (cropped 5x2 architectural band)
+      const deckMatrix = [
+        [5, 2, 4, 6, 3],
+        [3, 6, 1, 5, 4],
+      ];
+      document.getElementById('app-deck-pattern').innerHTML = buildMatrixSVG(deckMatrix, {
+        strokeColor: '#111111',
+        crop: { x: 20, y: 15, w: 460, h: 170 },
+        className: 'w-full h-auto block'
+      });
+
+      // App 04a: Social Card Dark (3x2 interlocking weave focal block)
+      const socialDarkMatrix = [
+        [4, 1, 3],
+        [3, 2, 4],
+      ];
+      document.getElementById('app-social-dark').innerHTML = buildMatrixSVG(socialDarkMatrix, {
+        strokeColor: '#F2F1EC',
+        pad: 6,
+        className: 'w-full h-auto block'
+      });
+
+      // App 04b: Social Card Light (cropped diagonal wave at bottom)
+      const socialLightMatrix = [
+        [5, 6, 3],
+        [4, 5, 6],
+      ];
+      document.getElementById('app-social-light').innerHTML = buildMatrixSVG(socialLightMatrix, {
+        strokeColor: '#111111',
+        crop: { x: 10, y: 20, w: 280, h: 165 },
+        className: 'w-full h-auto block'
+      });
+
+      // App 05a: Business Card Edge Trim (1x2 cropped vertical)
+      const cardTrimMatrix = [
+        [5],
+        [3],
+      ];
+      document.getElementById('app-detail-card').innerHTML = buildMatrixSVG(cardTrimMatrix, {
+        strokeColor: '#F2F1EC',
+        crop: { x: 8, y: 0, w: 84, h: 185 },
+        className: 'w-full h-full block'
+      });
+
+      // App 05b: Editorial Horizontal Divider Ribbon (8x1 continuous wave)
+      const ribbonMatrix = [[3, 4, 5, 6, 1, 3, 4, 5]];
+      document.getElementById('app-detail-ribbon').innerHTML = buildMatrixSVG(ribbonMatrix, {
+        pad: 6,
+        className: 'w-full h-auto block'
+      });
+    }
+
+    // =========================================================================
+    // THEME & UI UTILITIES
+    // =========================================================================
+    function setTheme(mode) {
+      if (mode === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.getElementById('btn-dark').classList.add('active');
+        document.getElementById('btn-light').classList.remove('active');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+        document.getElementById('btn-light').classList.add('active');
+        document.getElementById('btn-dark').classList.remove('active');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('visible');
+      }, 2800);
+    }
+
+    // Initialize all vector sections on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderModules();
+      renderCompositions();
+      renderSeamlessSection();
+      renderApplications();
+    });
+  </script>
+</body>
+</html>
