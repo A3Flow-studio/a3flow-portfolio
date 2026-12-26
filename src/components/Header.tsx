@@ -15,6 +15,7 @@ import { useSmoothScroll } from "./SmoothScrollProvider";
 interface HeaderProps {
   theme: A3Theme;
   ready?: boolean;
+  hidden?: boolean;
   onToggleTheme: () => void;
 }
 
@@ -27,7 +28,12 @@ const OVERLAY_LINKS = [
   { label: "Contact", href: "#contact", index: "06" },
 ] as const;
 
-export function Header({ theme, ready = true, onToggleTheme }: HeaderProps) {
+export function Header({
+  theme,
+  ready = true,
+  hidden = false,
+  onToggleTheme,
+}: HeaderProps) {
   const { handleAnchor, stop, start } = useSmoothScroll();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -58,14 +64,22 @@ export function Header({ theme, ready = true, onToggleTheme }: HeaderProps) {
 
   const nextThemeLabel =
     theme === "light" ? "Switch to dark mode" : "Switch to light mode";
+  const isVisible = ready && (!hidden || menuOpen);
 
   return (
     <>
       <motion.header
         initial={{ opacity: 0, y: -12 }}
-        animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
-        transition={{ duration: 0.6, delay: 0.08, ease: STUDIO_EASE }}
+        animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: -20 }}
+        transition={{
+          duration: 0.4,
+          delay: !isVisible || scrolled ? 0 : 0.08,
+          ease: STUDIO_EASE,
+        }}
+        aria-hidden={!isVisible || undefined}
         className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-300 ${
+          !isVisible ? "pointer-events-none" : ""
+        } ${
           scrolled
             ? "border-b border-[var(--a3-line)] bg-[var(--a3-bg)]/85 backdrop-blur-md"
             : "border-b border-transparent bg-transparent"

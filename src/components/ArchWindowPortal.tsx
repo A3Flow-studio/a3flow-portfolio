@@ -57,6 +57,187 @@ function buildPlasterReveal(dx: number, dy: number) {
   return { outer, inner, revealRing, sill, imgX, imgY };
 }
 
+export interface ArchPortalWallSvgProps {
+  springX: MotionValue<number>;
+  springY: MotionValue<number>;
+  reducedMotion?: boolean;
+}
+
+/**
+ * Full-screen carved limewash plaster wall apron with the outer Roman arch
+ * punched out (`fillRule="evenodd"`), designed to scale outward via GPU
+ * transform during the Hero scroll-driven portal zoom while keeping the
+ * underlying exterior photographs razor-sharp at native resolution.
+ */
+export function ArchPortalWallSvg({
+  springX,
+  springY,
+  reducedMotion = false,
+}: ArchPortalWallSvgProps) {
+  const rawId = useId();
+  const idPrefix = rawId.replace(/[^a-zA-Z0-9_-]/g, "");
+  const clipRingId = `${idPrefix}-wall-ring-clip`;
+  const noiseId = `${idPrefix}-wall-limewash`;
+  const skylightId = `${idPrefix}-wall-skylight`;
+
+  const ringClipRef = useRef<SVGPathElement>(null);
+  const ringBaseRef = useRef<SVGPathElement>(null);
+  const ringSideRef = useRef<SVGPathElement>(null);
+  const ringVaultRef = useRef<SVGPathElement>(null);
+  const sillRef = useRef<SVGPathElement>(null);
+  const innerLipRef = useRef<SVGPathElement>(null);
+
+  useEffect(() => {
+    const apply = (nx: number, ny: number) => {
+      const dx = reducedMotion ? 0 : -nx * 7.5;
+      const dy = reducedMotion ? 0 : -ny * 5.2;
+      const g = buildPlasterReveal(dx, dy);
+
+      ringClipRef.current?.setAttribute("d", g.revealRing);
+      ringBaseRef.current?.setAttribute("d", g.revealRing);
+      ringSideRef.current?.setAttribute("d", g.revealRing);
+      ringVaultRef.current?.setAttribute("d", g.revealRing);
+      sillRef.current?.setAttribute("d", g.sill);
+      innerLipRef.current?.setAttribute("d", g.inner);
+    };
+
+    apply(0, 0);
+    if (reducedMotion) return;
+
+    let latestX = 0;
+    let latestY = 0;
+    const unsubX = springX.on("change", (v) => {
+      latestX = v;
+      apply(latestX, latestY);
+    });
+    const unsubY = springY.on("change", (v) => {
+      latestY = v;
+      apply(latestX, latestY);
+    });
+
+    return () => {
+      unsubX();
+      unsubY();
+    };
+  }, [springX, springY, reducedMotion]);
+
+  const initial = buildPlasterReveal(0, 0);
+  const wallPath = `M -3600 -2400 H 3900 V 2830 H -3600 Z ${initial.outer}`;
+
+  return (
+    <svg
+      viewBox={`0 0 ${VB_W} ${VB_H}`}
+      fill="none"
+      aria-hidden="true"
+      className="pointer-events-none size-full overflow-visible"
+    >
+      <defs>
+        {/* Soft overhead Option 3 skylight wash painted onto the plaster wall apron */}
+        <radialGradient
+          id={skylightId}
+          gradientUnits="userSpaceOnUse"
+          cx="150"
+          cy="115"
+          r="460"
+        >
+          <stop offset="0%" stopColor="var(--a3-quiet-glow)" stopOpacity="1" />
+          <stop offset="58%" stopColor="var(--a3-quiet-glow)" stopOpacity="0" />
+          <stop offset="100%" stopColor="var(--a3-quiet-edge)" stopOpacity="1" />
+        </radialGradient>
+
+        {/* Left-to-right ambient plaster shading across the continuous reveal */}
+        <linearGradient id={`${idPrefix}-wall-side`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="var(--a3-plaster-left)" />
+          <stop offset="48%" stopColor="var(--a3-plaster-vault)" stopOpacity="0.45" />
+          <stop offset="100%" stopColor="var(--a3-plaster-right)" />
+        </linearGradient>
+
+        {/* Deeper shaded curved vault underside receding smoothly into opening */}
+        <linearGradient id={`${idPrefix}-wall-vault`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--a3-plaster-vault)" stopOpacity="0.92" />
+          <stop offset="38%" stopColor="var(--a3-plaster-vault)" stopOpacity="0.42" />
+          <stop offset="100%" stopColor="var(--a3-plaster-vault)" stopOpacity="0" />
+        </linearGradient>
+
+        {/* Sunlit upward-facing trapezoidal sill (brighter than front wall) */}
+        <linearGradient id={`${idPrefix}-wall-sill`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--a3-plaster-sill-back)" />
+          <stop offset="100%" stopColor="var(--a3-plaster-sill-front)" />
+        </linearGradient>
+
+        {/* Whisper-fine mineral limewash plaster grain clipped strictly to arch reveal */}
+        <filter id={noiseId} x="0%" y="0%" width="100%" height="100%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.95"
+            numOctaves="3"
+            stitchTiles="stitch"
+            result="grain"
+          />
+          <feColorMatrix
+            type="saturate"
+            values="0"
+            in="grain"
+            result="monoGrain"
+          />
+        </filter>
+
+        <clipPath id={clipRingId}>
+          <path ref={ringClipRef} d={initial.revealRing} clipRule="evenodd" />
+        </clipPath>
+      </defs>
+
+      {/* Full-viewport quiet plaster wall apron with outer arch cutout */}
+      <path d={wallPath} fill="var(--a3-bg)" fillRule="evenodd" />
+      <path d={wallPath} fill={`url(#${skylightId})`} fillRule="evenodd" />
+
+      {/* Continuous seamless carved limewash plaster ring */}
+      <path
+        ref={ringBaseRef}
+        d={initial.revealRing}
+        fill="var(--a3-plaster-left)"
+        fillRule="evenodd"
+      />
+      <path
+        ref={ringSideRef}
+        d={initial.revealRing}
+        fill={`url(#${idPrefix}-wall-side)`}
+        fillRule="evenodd"
+      />
+      <path
+        ref={ringVaultRef}
+        d={initial.revealRing}
+        fill={`url(#${idPrefix}-wall-vault)`}
+        fillRule="evenodd"
+      />
+
+      {/* Tactile mineral limewash texture strictly bounded to reveal ring */}
+      <rect
+        x="0"
+        y="0"
+        width={VB_W}
+        height={VB_H}
+        filter={`url(#${noiseId})`}
+        opacity="0.045"
+        clipPath={`url(#${clipRingId})`}
+        style={{ mixBlendMode: "multiply" }}
+      />
+
+      {/* Bright upward-facing trapezoidal sill creating crisp natural miter corners */}
+      <path ref={sillRef} d={initial.sill} fill={`url(#${idPrefix}-wall-sill)`} />
+
+      {/* Ultra-soft recessed contact lip separating glass depth from inner plaster edge */}
+      <path
+        ref={innerLipRef}
+        d={initial.inner}
+        stroke="var(--a3-plaster-lip)"
+        strokeWidth="0.9"
+        fill="none"
+      />
+    </svg>
+  );
+}
+
 export function ArchWindowPortal({
   activeCard,
   total,

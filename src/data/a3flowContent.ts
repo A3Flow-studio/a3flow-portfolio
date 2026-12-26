@@ -70,6 +70,14 @@ export const HERO_DECK_CARDS: readonly HeroDeckCard[] = [
   },
 ];
 
+export const HERO_PAVILION_SCENE = {
+  image: "/images/hero-pavilion-panorama.jpg",
+  imageAlt:
+    "Serene curved architectural concrete pavilion with three horizontal shadow grooves overlooking a calm mirror-still reflection pool under soft overcast daylight",
+  label: "Architectural Pavilion",
+  caption: "Scroll to enter",
+} as const;
+
 export const HERO_CONTENT = {
   descriptor: "A3Flow® — Creative Technology Studio",
   headline: "Ideas in Motion.",

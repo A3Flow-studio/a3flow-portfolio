@@ -221,7 +221,7 @@ export function StudioCursor() {
 /* -------------------------------------------------------------------------- */
 /* ScrollConvergenceSpine — Subtle right-edge 3-stroke scroll indicator       */
 /* -------------------------------------------------------------------------- */
-export function ScrollConvergenceSpine() {
+export function ScrollConvergenceSpine({ ready = true }: { ready?: boolean }) {
   const reducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
@@ -237,8 +237,11 @@ export function ScrollConvergenceSpine() {
   if (reducedMotion) return null;
 
   return (
-    <div
+    <motion.div
       aria-hidden="true"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: ready ? 1 : 0 }}
+      transition={{ duration: 0.5, ease: STUDIO_EASE }}
       className="pointer-events-none fixed right-[2vw] top-1/2 z-40 hidden -translate-y-1/2 flex-col items-center gap-2 xl:flex"
     >
       <div className="flex items-stretch gap-1.5">
@@ -261,6 +264,6 @@ export function ScrollConvergenceSpine() {
           />
         </span>
       </div>
-    </div>
+    </motion.div>
   );
 }

@@ -13,7 +13,6 @@ import { IntroChoreography } from "./IntroChoreography";
 import { ScrollConvergenceSpine, StudioCursor } from "./MotionPrimitives";
 import { PeopleSection } from "./PeopleSection";
 import { SmoothScrollProvider } from "./SmoothScrollProvider";
-import { StudioReelSection } from "./StudioReelSection";
 import { StudioSection } from "./StudioSection";
 import { WorksSection } from "./WorksSection";
 
@@ -27,8 +26,12 @@ export function A3FlowPage({
   onContactSubmit,
 }: A3FlowPageProps) {
   const reducedMotion = useReducedMotion();
+  const initialSkipIntro =
+    reducedMotion || (typeof window !== "undefined" && window.scrollY > 40);
+
   const [theme, setTheme] = useState<A3Theme>(defaultTheme);
-  const [introDone, setIntroDone] = useState(false);
+  const [introDone, setIntroDone] = useState(initialSkipIntro);
+  const [navHiddenByPortal, setNavHiddenByPortal] = useState(false);
 
   const handleIntroComplete = useCallback(() => {
     setIntroDone(true);
@@ -62,11 +65,12 @@ export function A3FlowPage({
 
           <IntroChoreography onComplete={handleIntroComplete} />
           <StudioCursor />
-          <ScrollConvergenceSpine />
+          <ScrollConvergenceSpine ready={introDone} />
 
           <Header
             theme={theme}
             ready={introDone}
+            hidden={navHiddenByPortal}
             onToggleTheme={() =>
               setTheme((prev) => (prev === "light" ? "dark" : "light"))
             }
@@ -76,8 +80,10 @@ export function A3FlowPage({
             id="a3-main"
             className="relative z-10 bg-[var(--a3-bg)] shadow-[0_28px_70px_-28px_rgba(0,0,0,0.28)]"
           >
-            <HeroSection ready={introDone} />
-            <StudioReelSection />
+            <HeroSection
+              ready={introDone}
+              onPortalZoomChange={setNavHiddenByPortal}
+            />
             <StudioSection />
             <WorksSection />
             <ApproachSection />
