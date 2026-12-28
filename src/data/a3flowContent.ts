@@ -211,18 +211,20 @@ export const EXPERTISE_CONTENT = {
 
 export type WorkCategory =
   | "All"
-  | "Design"
-  | "Technology"
-  | "Product"
-  | "Interactive";
+  | "Web"
+  | "Mobile App"
+  | "Atlassian App"
+  | "Game Web";
 
 export const WORK_CATEGORIES: readonly WorkCategory[] = [
   "All",
-  "Design",
-  "Technology",
-  "Product",
-  "Interactive",
+  "Web",
+  "Mobile App",
+  "Atlassian App",
+  "Game Web",
 ];
+
+export type WorkPreviewTone = "alabaster" | "obsidian" | "stone";
 
 export interface WorkProject {
   id: string;
@@ -231,7 +233,9 @@ export interface WorkProject {
   category: Exclude<WorkCategory, "All">;
   tags: readonly Exclude<WorkCategory, "All">[];
   industry: string;
-  year: string;
+  year?: string;
+  featured: boolean;
+  previewTone: WorkPreviewTone;
   shortDescription: string;
   challenge: string;
   approach: string;
@@ -246,107 +250,193 @@ export const WORKS_CONTENT = {
   label: "Selected Works",
   headline: "Work shaped for the real world.",
   description:
-    "A curated selection of digital products, brand platforms, and interactive builds. Each project reflects a direct collaboration between design, engineering, and product thinking.",
-  archiveNote: "Case archive · Full project details available on request",
+    "A curated selection of web platforms, mobile applications, enterprise tooling, and interactive web experiences built by A3Flow.",
+  archiveNote: "04 Featured · 09 Archive",
+  featuredNote: "04 Featured · 09 Archive",
+  viewAllLabel: "View All 09 Works",
   emptyMessage:
     "No projects match this filter yet — explore all works or request a private walkthrough.",
   cta: "Inspect Case Study",
   projects: [
     {
-      id: "project-01",
+      id: "pmw-inbis",
       index: "01",
-      name: "[Project Title 01]",
-      category: "Design",
-      tags: ["Design", "Interactive"],
+      name: "PMW Inbis",
+      category: "Web",
+      tags: ["Web"],
       industry: "[Industry / Sector]",
-      year: "2026",
+      featured: true,
+      previewTone: "obsidian",
       shortDescription:
-        "[One concise sentence describing what was designed and engineered, and who it serves.]",
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor.",
       challenge:
-        "[Plain-language summary of the core problem, friction, or opportunity the client needed to solve.]",
+        "[Plain-language summary of the core problem, friction, or opportunity addressed.]",
       approach:
-        "[How A3Flow combined visual system design, interaction architecture, and product decisions to resolve the challenge.]",
+        "[How A3Flow combined interface design, engineering, and product thinking to deliver the platform.]",
       outcome:
-        "[Observable deliverable or qualitative result once verified — placeholder ready for your real case data.]",
-      disciplines: ["Visual Identity", "UI/UX Design", "Interaction Design"],
+        "[Verified deliverable or qualitative result — placeholder ready for real project data.]",
+      disciplines: ["UI/UX Design", "Web Development", "Product Strategy"],
       matrixIndex: 0,
-      image: "/images/hero-card-1.jpg",
-      imageAlt:
-        "Sculptural brushed dark anodized aluminum triple-ribbon object on a warm alabaster stone plinth",
     },
     {
-      id: "project-02",
+      id: "terava",
       index: "02",
-      name: "[Project Title 02]",
-      category: "Technology",
-      tags: ["Technology", "Interactive"],
+      name: "Terava",
+      category: "Mobile App",
+      tags: ["Mobile App"],
       industry: "[Industry / Sector]",
-      year: "2026",
+      featured: true,
+      previewTone: "alabaster",
       shortDescription:
-        "[One concise sentence summarizing the web platform, application, or creative frontend shipped.]",
+        "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.",
       challenge:
-        "[Technical constraint, performance bottleneck, or experience gap that motivated the build.]",
+        "[Key usability, workflow, or mobile product challenge Terava needed to solve.]",
       approach:
-        "[How A3Flow architected clean, responsive code and motion systems while honoring the visual direction.]",
+        "[How A3Flow designed and structured intuitive mobile interactions and resilient architecture.]",
       outcome:
-        "[Verified shipped artifact or operational outcome — ready to replace with real project details.]",
-      disciplines: [
-        "Web Development",
-        "Creative Development",
-        "Technical Implementation",
-      ],
+        "[Verified deliverable or qualitative result — placeholder ready for real project data.]",
+      disciplines: ["Mobile UI/UX", "Application Development", "Interaction Design"],
       matrixIndex: 1,
-      image: "/images/hero-card-2.jpg",
-      imageAlt:
-        "Minimalist curved architectural concrete facade with three parallel shadow grooves in warm sunlight",
     },
     {
-      id: "project-03",
+      id: "axentra",
       index: "03",
-      name: "[Project Title 03]",
-      category: "Product",
-      tags: ["Product", "Design"],
+      name: "Axentra",
+      category: "Atlassian App",
+      tags: ["Atlassian App"],
       industry: "[Industry / Sector]",
-      year: "2025",
+      featured: true,
+      previewTone: "obsidian",
       shortDescription:
-        "[One concise sentence capturing the digital product concept, prototype, or launch platform.]",
+        "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.",
       challenge:
-        "[Early-stage ambiguity, user journey friction, or positioning question the product needed to answer.]",
+        "[Team workflow gap or tooling constraint inside Atlassian products that motivated Axentra.]",
       approach:
-        "[How A3Flow aligned strategy, rapid prototyping, and interface execution into a clear direction.]",
+        "[How A3Flow translated complex workspace logic into a clear, dependable Atlassian app.]",
       outcome:
-        "[Confirmed deliverable or product milestone — placeholder reserved for verified facts.]",
-      disciplines: ["Product Strategy", "Prototyping", "UI/UX Design"],
+        "[Verified deliverable or qualitative result — placeholder ready for real project data.]",
+      disciplines: ["Product Design", "Atlassian Development", "Technical Implementation"],
       matrixIndex: 2,
-      image: "/images/hero-card-3.jpg",
-      imageAlt:
-        "Overhead view of a serene minimalist creative technology studio desk with prototype hardware and sketchbook",
     },
     {
-      id: "project-04",
+      id: "fishingpedia",
       index: "04",
-      name: "[Project Title 04]",
-      category: "Interactive",
-      tags: ["Interactive", "Technology", "Design"],
+      name: "FishingPedia",
+      category: "Game Web",
+      tags: ["Game Web"],
       industry: "[Industry / Sector]",
-      year: "2025",
+      featured: true,
+      previewTone: "stone",
       shortDescription:
-        "[One concise sentence describing the interactive digital experience or modular brand system.]",
+        "Excepteur sint occaecat cupidatat non proident sunt in culpa qui officia deserunt.",
       challenge:
-        "[How to translate a complex brand or technical story into an engaging, fast browser experience.]",
+        "[How to make a browser-based game feel responsive, engaging, and cohesive across devices.]",
       approach:
-        "[Combining restrained Swiss typography, procedural geometry, and responsive engineering.]",
+        "[How A3Flow balanced visual identity, interactive feedback loops, and fast web engineering.]",
       outcome:
-        "[Live shipped deliverable — ready to be updated with your completed project record.]",
-      disciplines: [
-        "Digital Experience Design",
-        "Creative Development",
-        "Interaction Design",
-      ],
+        "[Verified deliverable or qualitative result — placeholder ready for real project data.]",
+      disciplines: ["Creative Development", "Interaction Design", "Digital Experience"],
       matrixIndex: 3,
-      image: "/images/hero-card-4.jpg",
-      imageAlt:
-        "Macro photograph of a dark smoked optical glass prism refracting soft monochrome daylight caustics",
+    },
+    {
+      id: "oopedia",
+      index: "05",
+      name: "OOPedia",
+      category: "Web",
+      tags: ["Web"],
+      industry: "[Industry / Sector]",
+      featured: false,
+      previewTone: "alabaster",
+      shortDescription:
+        "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque.",
+      challenge:
+        "[Core problem or clarity gap OOPedia aimed to solve on the web.]",
+      approach:
+        "[How A3Flow organized information hierarchy, visual clarity, and frontend performance.]",
+      outcome:
+        "[Verified deliverable or qualitative result — placeholder ready for real project data.]",
+      disciplines: ["UI/UX Design", "Web Development", "Concept Development"],
+      matrixIndex: 0,
+    },
+    {
+      id: "bankku",
+      index: "06",
+      name: "BankKu",
+      category: "Web",
+      tags: ["Web"],
+      industry: "[Industry / Sector]",
+      featured: false,
+      previewTone: "obsidian",
+      shortDescription:
+        "Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.",
+      challenge:
+        "[Key trust, usability, or workflow challenge behind BankKu.]",
+      approach:
+        "[How A3Flow crafted clear interfaces and structured technical flows for confident everyday use.]",
+      outcome:
+        "[Verified deliverable or qualitative result — placeholder ready for real project data.]",
+      disciplines: ["UI/UX Design", "Web Development", "Product Thinking"],
+      matrixIndex: 1,
+    },
+    {
+      id: "plainly",
+      index: "07",
+      name: "Plainly",
+      category: "Mobile App",
+      tags: ["Mobile App"],
+      industry: "[Industry / Sector]",
+      featured: false,
+      previewTone: "stone",
+      shortDescription:
+        "Neque porro quisquam est qui dolorem ipsum quia dolor sit amet consectetur.",
+      challenge:
+        "[Mobile experience challenge or friction point Plainly was created to simplify.]",
+      approach:
+        "[How A3Flow stripped unnecessary complexity down to clean, focused mobile screens.]",
+      outcome:
+        "[Verified deliverable or qualitative result — placeholder ready for real project data.]",
+      disciplines: ["Mobile UI/UX", "Application Development", "Prototyping"],
+      matrixIndex: 2,
+    },
+    {
+      id: "memora",
+      index: "08",
+      name: "Memora",
+      category: "Web",
+      tags: ["Web"],
+      industry: "[Industry / Sector]",
+      featured: false,
+      previewTone: "alabaster",
+      shortDescription:
+        "Quis autem vel eum iure reprehenderit qui in ea voluptate velit esse quam.",
+      challenge:
+        "[Core challenge or opportunity Memora set out to address.]",
+      approach:
+        "[How A3Flow paired calm editorial interface design with responsive web engineering.]",
+      outcome:
+        "[Verified deliverable or qualitative result — placeholder ready for real project data.]",
+      disciplines: ["Visual Identity", "Web Development", "UI/UX Design"],
+      matrixIndex: 3,
+    },
+    {
+      id: "basement-ready",
+      index: "09",
+      name: "Basement Ready",
+      category: "Web",
+      tags: ["Web"],
+      industry: "[Industry / Sector]",
+      featured: false,
+      previewTone: "obsidian",
+      shortDescription:
+        "At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis.",
+      challenge:
+        "[Key communication, layout, or conversion challenge Basement Ready needed resolved.]",
+      approach:
+        "[How A3Flow designed and built a structured, trustworthy digital presence.]",
+      outcome:
+        "[Verified deliverable or qualitative result — placeholder ready for real project data.]",
+      disciplines: ["UI/UX Design", "Web Development", "Digital Experience"],
+      matrixIndex: 0,
     },
   ] as readonly WorkProject[],
 };

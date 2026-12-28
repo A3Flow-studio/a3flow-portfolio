@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { type MouseEvent, useEffect, useState } from "react";
 import {
   type A3Theme,
   BRAND,
@@ -16,6 +16,8 @@ interface HeaderProps {
   theme: A3Theme;
   ready?: boolean;
   hidden?: boolean;
+  currentRoute?: "/" | "/works";
+  onNavigate?: (path: "/" | "/works", hash?: string) => void;
   onToggleTheme: () => void;
 }
 
@@ -32,6 +34,8 @@ export function Header({
   theme,
   ready = true,
   hidden = false,
+  currentRoute = "/",
+  onNavigate,
   onToggleTheme,
 }: HeaderProps) {
   const { handleAnchor, stop, start } = useSmoothScroll();
@@ -66,6 +70,24 @@ export function Header({
     theme === "light" ? "Switch to dark mode" : "Switch to light mode";
   const isVisible = ready && (!hidden || menuOpen);
 
+  const handleLinkClick = (
+    event: MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    if (currentRoute === "/works" && onNavigate) {
+      event.preventDefault();
+      if (href === "#works") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else if (href === "#top") {
+        onNavigate("/");
+      } else {
+        onNavigate("/", href);
+      }
+      return;
+    }
+    handleAnchor(event);
+  };
+
   return (
     <>
       <motion.header
@@ -88,8 +110,8 @@ export function Header({
         <div className="relative flex items-center justify-between gap-4 px-[5vw] py-4 sm:py-5">
           {/* Left Wordmark */}
           <a
-            href="#top"
-            onClick={handleAnchor}
+            href={currentRoute === "/works" ? "/" : "#top"}
+            onClick={(event) => handleLinkClick(event, "#top")}
             className="inline-flex shrink-0 items-center gap-2.5 text-[var(--a3-ink)] transition-opacity hover:opacity-75"
           >
             <A3FlowMark className="size-5 shrink-0" strokeWidth={12} />
@@ -105,30 +127,43 @@ export function Header({
             onMouseLeave={() => setHoveredNav(null)}
           >
             <ul className="m-0 flex list-none items-center gap-0.5 rounded-full bg-[var(--a3-ink)] px-2 py-1.5 text-[var(--a3-on-ink)] shadow-[0_12px_30px_-14px_rgba(0,0,0,0.35)]">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.href} className="relative">
-                  <a
-                    href={item.href}
-                    onClick={handleAnchor}
-                    onMouseEnter={() => setHoveredNav(item.href)}
-                    onFocus={() => setHoveredNav(item.href)}
-                    className="relative z-10 inline-flex items-center rounded-full px-4 py-1.5 text-[0.8125rem] font-medium tracking-[-0.01em] text-[var(--a3-on-ink)]/82 transition-colors hover:text-[var(--a3-on-ink)]"
-                  >
-                    {hoveredNav === item.href ? (
-                      <motion.span
-                        layoutId="header-nav-pill"
-                        transition={{
-                          type: "spring",
-                          stiffness: 420,
-                          damping: 32,
-                        }}
-                        className="absolute inset-0 -z-10 rounded-full bg-[var(--a3-on-ink)]/14"
-                      />
-                    ) : null}
-                    {item.label}
-                  </a>
-                </li>
-              ))}
+              {NAV_ITEMS.map((item) => {
+                const isRouteActive =
+                  currentRoute === "/works" && item.href === "#works";
+                return (
+                  <li key={item.href} className="relative">
+                    <a
+                      href={
+                        currentRoute === "/works" && item.href === "#works"
+                          ? "/works"
+                          : item.href
+                      }
+                      onClick={(event) => handleLinkClick(event, item.href)}
+                      onMouseEnter={() => setHoveredNav(item.href)}
+                      onFocus={() => setHoveredNav(item.href)}
+                      className={`relative z-10 inline-flex items-center rounded-full px-4 py-1.5 text-[0.8125rem] font-medium tracking-[-0.01em] transition-colors hover:text-[var(--a3-on-ink)] ${
+                        isRouteActive
+                          ? "text-[var(--a3-on-ink)]"
+                          : "text-[var(--a3-on-ink)]/82"
+                      }`}
+                    >
+                      {hoveredNav === item.href ||
+                      (hoveredNav === null && isRouteActive) ? (
+                        <motion.span
+                          layoutId="header-nav-pill"
+                          transition={{
+                            type: "spring",
+                            stiffness: 420,
+                            damping: 32,
+                          }}
+                          className="absolute inset-0 -z-10 rounded-full bg-[var(--a3-on-ink)]/14"
+                        />
+                      ) : null}
+                      {item.label}
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </nav>
 
@@ -150,7 +185,7 @@ export function Header({
             <MagneticButton className="hidden sm:inline-flex" strength={0.18}>
               <a
                 href={NAV_CTA.href}
-                onClick={handleAnchor}
+                onClick={(event) => handleLinkClick(event, NAV_CTA.href)}
                 className="inline-flex items-center gap-2.5 rounded-full bg-[var(--a3-ink)] py-1.5 pl-4 pr-1.5 text-[0.8125rem] font-medium text-[var(--a3-on-ink)] transition-opacity hover:opacity-88"
               >
                 <span>{NAV_CTA.label}</span>
@@ -191,10 +226,10 @@ export function Header({
           >
             <div className="flex items-center justify-between gap-4">
               <a
-                href="#top"
+                href={currentRoute === "/works" ? "/" : "#top"}
                 onClick={(event) => {
                   setMenuOpen(false);
-                  handleAnchor(event);
+                  handleLinkClick(event, "#top");
                 }}
                 className="inline-flex items-center gap-2.5 text-[var(--a3-footer-ink)]"
               >
@@ -231,7 +266,7 @@ export function Header({
                       href={item.href}
                       onClick={(event) => {
                         setMenuOpen(false);
-                        handleAnchor(event);
+                        handleLinkClick(event, item.href);
                       }}
                       className="group flex items-baseline justify-between gap-4 py-4 font-display text-[clamp(2rem,8.5vw,3.5rem)] font-medium tracking-[-0.03em] text-[var(--a3-footer-ink)] transition-opacity hover:opacity-75"
                     >
