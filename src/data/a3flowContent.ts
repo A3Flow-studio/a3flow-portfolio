@@ -371,8 +371,7 @@ export interface ApproachStage {
 export const APPROACH_CONTENT = {
   label: "Our Approach",
   headline: "Structured enough to trust. Flexible enough to explore.",
-  description:
-    "Four deliberate stages that keep momentum high and decisions transparent from first conversation to final handoff.",
+  description: "Four deliberate stages, each building on the last.",
   note: "Async-friendly workflow across time zones",
   cta: { label: "Start a project with us", href: "#contact" },
   stages: [
