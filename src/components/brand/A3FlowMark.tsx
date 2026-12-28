@@ -1,8 +1,6 @@
 interface A3FlowMarkProps {
   className?: string;
   strokeWidth?: number;
-  /** Highlights one of the three parallel strokes (0 = outer/Design, 1 = mid/Tech, 2 = inner/Product). */
-  activeStroke?: 0 | 1 | 2;
   "aria-label"?: string;
 }
 
@@ -15,7 +13,6 @@ const MARK_PATHS = [
 export function A3FlowMark({
   className = "size-6",
   strokeWidth = 11,
-  activeStroke,
   "aria-label": ariaLabel,
 }: A3FlowMarkProps) {
   const isDecorative = !ariaLabel;
@@ -29,20 +26,16 @@ export function A3FlowMark({
       aria-label={ariaLabel}
       role={isDecorative ? undefined : "img"}
     >
-      {MARK_PATHS.map((d, index) => {
-        const dimmed = activeStroke !== undefined && activeStroke !== index;
-        return (
-          <path
-            key={d}
-            d={d}
-            stroke="currentColor"
-            strokeWidth={strokeWidth}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            opacity={dimmed ? 0.24 : 1}
-          />
-        );
-      })}
+      {MARK_PATHS.map((d) => (
+        <path
+          key={d}
+          d={d}
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ))}
     </svg>
   );
 }

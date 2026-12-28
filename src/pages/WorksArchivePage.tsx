@@ -209,6 +209,7 @@ export function WorksArchivePage({ onNavigate }: WorksArchivePageProps) {
                     <article className="flex flex-col gap-3.5">
                       <a
                         href={`/works/${project.id}`}
+                        aria-label={`View ${project.name}`}
                         onClick={(event) =>
                           handleLink(event, `/works/${project.id}`)
                         }

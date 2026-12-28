@@ -38,7 +38,7 @@ export function Header({
   onNavigate,
   onToggleTheme,
 }: HeaderProps) {
-  const { handleAnchor, stop, start } = useSmoothScroll();
+  const { handleAnchor, scrollToHash, stop, start } = useSmoothScroll();
   const [scrolled, setScrolled] = useState(false);
   const [isScrolling, setIsScrolling] = useState(false);
   const [isInteracting, setIsInteracting] = useState(false);
@@ -452,6 +452,16 @@ export function Header({
                         aria-current={isCurrent ? "page" : undefined}
                         onClick={(event) => {
                           setMenuOpen(false);
+                          start();
+                          if (item.href.startsWith("#")) {
+                            event.preventDefault();
+                            window.requestAnimationFrame(() => {
+                              window.requestAnimationFrame(() => {
+                                scrollToHash(item.href);
+                              });
+                            });
+                            return;
+                          }
                           handleLinkClick(event, item.href);
                         }}
                         className={`group flex items-baseline justify-between gap-4 py-4 font-display text-[clamp(2rem,8.5vw,3.5rem)] font-medium tracking-[-0.03em] text-[var(--a3-footer-ink)] transition-opacity ${

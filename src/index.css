@@ -16,7 +16,6 @@
   --a3-on-ink: #f2f1ec;
   --a3-line: rgba(17, 17, 17, 0.12);
   --a3-line-strong: rgba(17, 17, 17, 0.28);
-  --a3-grid: rgba(17, 17, 17, 0.1);
 
   /* Photorealistic carved limewash plaster reveal tokens (zero black outlines) */
   --a3-plaster-vault: #c6c2b7;
@@ -52,7 +51,6 @@
   --a3-on-ink: #0b0b0d;
   --a3-line: rgba(242, 241, 236, 0.13);
   --a3-line-strong: rgba(242, 241, 236, 0.28);
-  --a3-grid: rgba(242, 241, 236, 0.11);
 
   --a3-plaster-vault: #040406;
   --a3-plaster-left: #121216;

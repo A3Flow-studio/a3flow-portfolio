@@ -12,14 +12,22 @@ import { useReducedMotion } from "../../lib/motion";
 
 interface SmoothScrollContextValue {
   scrollToHash: (hash: string) => void;
+  scrollToTopImmediate: () => void;
   handleAnchor: (event: MouseEvent<HTMLAnchorElement>) => void;
   stop: () => void;
   start: () => void;
 }
 
 const SmoothScrollContext = createContext<SmoothScrollContextValue | null>(
-  null,
+  null
 );
+
+function focusAnchorTarget(target: HTMLElement) {
+  if (!target.hasAttribute("tabindex") && target.tabIndex < 0) {
+    target.setAttribute("tabindex", "-1");
+  }
+  target.focus({ preventScroll: true });
+}
 
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const reducedMotion = useReducedMotion();
@@ -65,10 +73,18 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       } else {
         target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
       }
+      focusAnchorTarget(target);
       history.replaceState(null, "", hash);
     },
-    [reducedMotion],
+    [reducedMotion]
   );
+
+  const scrollToTopImmediate = useCallback(() => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true, force: true });
+    }
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, []);
 
   const handleAnchor = useCallback(
     (event: MouseEvent<HTMLAnchorElement>) => {
@@ -88,7 +104,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       event.preventDefault();
       scrollToHash(href);
     },
-    [scrollToHash],
+    [scrollToHash]
   );
 
   const stop = useCallback(() => {
@@ -101,7 +117,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
 
   return (
     <SmoothScrollContext.Provider
-      value={{ scrollToHash, handleAnchor, stop, start }}
+      value={{ scrollToHash, scrollToTopImmediate, handleAnchor, stop, start }}
     >
       {children}
     </SmoothScrollContext.Provider>
@@ -118,7 +134,11 @@ export function useSmoothScroll(): SmoothScrollContextValue {
       const target = document.getElementById(hash.slice(1));
       if (!target) return;
       target.scrollIntoView({ behavior: "smooth" });
+      focusAnchorTarget(target);
       history.replaceState(null, "", hash);
+    },
+    scrollToTopImmediate: () => {
+      window.scrollTo({ top: 0, behavior: "auto" });
     },
     handleAnchor: (event: MouseEvent<HTMLAnchorElement>) => {
       if (
@@ -136,6 +156,7 @@ export function useSmoothScroll(): SmoothScrollContextValue {
       if (!target) return;
       event.preventDefault();
       target.scrollIntoView({ behavior: "smooth" });
+      focusAnchorTarget(target);
       history.replaceState(null, "", href);
     },
     stop: () => {},

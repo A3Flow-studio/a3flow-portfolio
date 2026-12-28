@@ -8,8 +8,6 @@ export interface NavItem {
 export const BRAND = {
   name: "A3Flow®",
   category: "Creative Technology Studio",
-  tagline: "Ideas in Motion.",
-  statement: "Built by Three. Shipped as One.",
 } as const;
 
 export const NAV_ITEMS: readonly NavItem[] = [
@@ -43,18 +41,11 @@ export const HERO_PAVILION_SCENE = {
 } as const;
 
 export const HERO_CONTENT = {
-  descriptor: "A3Flow® | Creative Technology Studio",
-  headline: "Ideas in Motion.",
-  statement: "Built by Three. Shipped as One.",
   introPrefix: "A3Flow®",
   introBody:
     " is a creative technology studio uniting design, engineering, and product thinking. Built by three, shipped as one.",
-  description:
-    "We unite design, engineering, and product thinking to shape concepts into distinctive digital experiences, built with precision, tested through experimentation, and ready for real-world use.",
-  primaryCta: { label: "Explore Selected Works", href: "#works" },
   secondaryCta: { label: "Commission via Fiverr", href: "https://www.fiverr.com/" },
   availability: "Open for Commissions · Worldwide",
-  scrollHint: "Scroll to explore",
 } as const;
 
 export const STUDIO_CONTENT = {
@@ -115,13 +106,11 @@ export interface ServicePillar {
 export interface ServiceItem {
   id: string;
   pillarId: ServicePillarId;
-  pillarIndex: string;
   title: string;
   description: string;
 }
 
 export const SERVICES_CONTENT = {
-  label: "Our Services",
   defaultSummary:
     "Seven specialized disciplines united across three core pillars, shaped directly by our three founders.",
   pillars: [
@@ -160,7 +149,6 @@ export const SERVICES_CONTENT = {
     {
       id: "brand-strategy",
       pillarId: "brand",
-      pillarIndex: "01",
       title: "Brand Strategy",
       description:
         "Positioning, narrative architecture, and competitive clarity that give your brand an unmistakable place in the market.",
@@ -168,7 +156,6 @@ export const SERVICES_CONTENT = {
     {
       id: "brand-identity",
       pillarId: "brand",
-      pillarIndex: "01",
       title: "Brand Identity",
       description:
         "Cohesive visual systems, typography, and art direction crafted to stay recognizable across every touchpoint.",
@@ -176,7 +163,6 @@ export const SERVICES_CONTENT = {
     {
       id: "content-campaigns",
       pillarId: "brand",
-      pillarIndex: "01",
       title: "Content & Campaigns",
       description:
         "Editorial direction, launch visuals, and campaign assets built to earn attention and move audiences.",
@@ -184,7 +170,6 @@ export const SERVICES_CONTENT = {
     {
       id: "web",
       pillarId: "digital",
-      pillarIndex: "02",
       title: "Web",
       description:
         "Bespoke websites and digital platforms engineered for speed, tactile interaction, and lasting presence.",
@@ -192,7 +177,6 @@ export const SERVICES_CONTENT = {
     {
       id: "mobile-app",
       pillarId: "digital",
-      pillarIndex: "02",
       title: "Mobile App",
       description:
         "Intuitive iOS and Android product experiences designed around clarity, fluid motion, and everyday utility.",
@@ -200,7 +184,6 @@ export const SERVICES_CONTENT = {
     {
       id: "motion",
       pillarId: "motion-3d",
-      pillarIndex: "03",
       title: "Motion",
       description:
         "Purposeful kinetic typography, interface choreography, and brand motion that bring stillness into focus.",
@@ -208,7 +191,6 @@ export const SERVICES_CONTENT = {
     {
       id: "3d-design",
       pillarId: "motion-3d",
-      pillarIndex: "03",
       title: "3D Design",
       description:
         "Architectural spatial visuals, product renders, and interactive 3D elements crafted with material restraint.",
@@ -247,7 +229,6 @@ export interface WorkProject {
 }
 
 export const WORKS_CONTENT = {
-  label: "Selected Works",
   description:
     "A curated selection of web platforms, mobile applications, enterprise tooling, and interactive web experiences built by A3Flow.",
   viewAllLabel: "View All 09 Works",
@@ -359,11 +340,8 @@ export interface ApproachStage {
 }
 
 export const APPROACH_CONTENT = {
-  label: "Our Approach",
-  headline: "Structured enough to trust. Flexible enough to explore.",
   description: "Four deliberate stages, each building on the last.",
   note: "Async-friendly workflow across time zones",
-  cta: { label: "Start a project with us", href: "#contact" },
   stages: [
     {
       index: "01",
@@ -424,42 +402,19 @@ export interface ContactSubmission {
 }
 
 export const CONTACT_CONTENT = {
-  label: "Contact",
-  headline: "Have an idea? Let's move it.",
-  description:
-    "Tell us what you are shaping, whether it is a new product, a brand platform, or an interactive experiment. You will hear directly from our team within one working day.",
-  inquiryIntro: "Share a brief overview of your project, timeline, and goals.",
   email: "hello@a3flow.studio",
   fiverrLabel: "Commission via Fiverr",
-  fiverrPrompt: "Prefer working through Fiverr?",
   fiverrUrl: "https://www.fiverr.com/",
   socials: [
     { label: "Instagram", href: "https://www.instagram.com/" },
     { label: "LinkedIn", href: "https://www.linkedin.com/" },
   ],
-  scopes: ["Design", "Technology", "Product", "Full Build"] as const,
-  nameLabel: "Your Name",
-  namePlaceholder: "Jane Doe",
-  emailLabel: "Email Address",
-  emailPlaceholder: "jane@company.com",
-  scopeLabel: "Focus Area",
-  messageLabel: "What are you building?",
-  messagePlaceholder:
-    "Tell us about your project, goals, and ideal timeline.",
-  submitLabel: "Send Inquiry",
-  sendingLabel: "Sending…",
-  successMessage:
-    "Inquiry received. One of our founders will respond within 24 hours.",
-  errorMessage:
-    "Something interrupted the submission. Please try again, or reach us directly by email or Fiverr.",
-  slaNote: "Typical response under 24 hours · Remote worldwide",
 } as const;
 
 export const FOOTER_CONTENT = {
   statement: "Built by Three. Shipped as One.",
   description:
     "A3Flow® is an independent creative technology studio uniting design, engineering, and product thinking.",
-  location: "[City, Indonesia / Working Worldwide]",
   email: "hello@a3flow.studio",
   copyright: "© 2026 A3Flow®. All rights reserved.",
   channels: [

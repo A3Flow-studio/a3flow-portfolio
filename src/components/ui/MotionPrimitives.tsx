@@ -1,16 +1,11 @@
-import {
-  motion,
-  useInView,
-  useMotionValue,
-  useSpring,
-} from "motion/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { motion, useInView, useMotionValue, useSpring } from "motion/react";
+import { type ReactNode, useRef } from "react";
 import { useMediaQuery, useReducedMotion } from "../../lib/motion";
 
 export const STUDIO_EASE = [0.22, 1, 0.36, 1] as const;
 
 /* -------------------------------------------------------------------------- */
-/* MaskedLineReveal — Clip-masked vertical line entrance                      */
+/* MaskedLineReveal: Clip-masked vertical line entrance                       */
 /* -------------------------------------------------------------------------- */
 interface MaskedLineRevealProps {
   children: ReactNode;
@@ -36,9 +31,7 @@ export function MaskedLineReveal({
         className="block"
         initial={{ y: "105%", opacity: 0.01 }}
         animate={
-          shouldShow
-            ? { y: "0%", opacity: 1 }
-            : { y: "105%", opacity: 0.01 }
+          shouldShow ? { y: "0%", opacity: 1 } : { y: "105%", opacity: 0.01 }
         }
         transition={{
           duration: 0.78,
@@ -53,7 +46,7 @@ export function MaskedLineReveal({
 }
 
 /* -------------------------------------------------------------------------- */
-/* HairlineDraw — Scroll-triggered horizontal divider                         */
+/* HairlineDraw: Scroll-triggered horizontal divider                          */
 /* -------------------------------------------------------------------------- */
 interface HairlineDrawProps {
   className?: string;
@@ -77,7 +70,7 @@ export function HairlineDraw({
 }
 
 /* -------------------------------------------------------------------------- */
-/* MagneticButton — Subtle spring-driven pointer pull for primary CTAs        */
+/* MagneticButton: Subtle spring-driven pointer pull for primary CTAs         */
 /* -------------------------------------------------------------------------- */
 interface MagneticButtonProps {
   children: ReactNode;
@@ -120,67 +113,6 @@ export function MagneticButton({
       className={className}
     >
       {children}
-    </motion.div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* StudioCursor — Desktop-only contextual floating pill reading data-cursor   */
-/* -------------------------------------------------------------------------- */
-export function StudioCursor() {
-  const isFinePointer = useMediaQuery("(pointer: fine)");
-  const reducedMotion = useReducedMotion();
-  const [label, setLabel] = useState<string | null>(null);
-  const [displayLabel, setDisplayLabel] = useState<string>("");
-
-  const mouseX = useMotionValue(-120);
-  const mouseY = useMotionValue(-120);
-  const springX = useSpring(mouseX, { stiffness: 420, damping: 32, mass: 0.3 });
-  const springY = useSpring(mouseY, { stiffness: 420, damping: 32, mass: 0.3 });
-
-  useEffect(() => {
-    if (!isFinePointer || reducedMotion) return;
-
-    const handleMove = (event: PointerEvent) => {
-      mouseX.set(event.clientX);
-      mouseY.set(event.clientY);
-
-      const target = event.target as HTMLElement | null;
-      const cursorHost = target?.closest<HTMLElement>("[data-cursor]");
-      const nextLabel = cursorHost?.getAttribute("data-cursor") ?? null;
-      if (nextLabel) {
-        setDisplayLabel((prev) => (prev === nextLabel ? prev : nextLabel));
-      }
-      setLabel((prev) => (prev === nextLabel ? prev : nextLabel));
-    };
-
-    const handleLeave = () => setLabel(null);
-
-    window.addEventListener("pointermove", handleMove, { passive: true });
-    document.addEventListener("pointerleave", handleLeave);
-    return () => {
-      window.removeEventListener("pointermove", handleMove);
-      document.removeEventListener("pointerleave", handleLeave);
-    };
-  }, [isFinePointer, reducedMotion, mouseX, mouseY]);
-
-  if (!isFinePointer || reducedMotion) return null;
-
-  return (
-    <motion.div
-      aria-hidden="true"
-      style={{ x: springX, y: springY }}
-      initial={false}
-      animate={{
-        opacity: label ? 1 : 0,
-        scale: label ? 1 : 0.72,
-      }}
-      transition={{ duration: 0.2, ease: STUDIO_EASE }}
-      className="pointer-events-none fixed left-0 top-0 z-[85] -translate-x-1/2 -translate-y-1/2 select-none"
-    >
-      <div className="whitespace-nowrap rounded-full bg-[var(--a3-ink)] px-3.5 py-1.5 text-xs font-medium text-[var(--a3-on-ink)] shadow-[0_12px_30px_-10px_rgba(0,0,0,0.45)]">
-        {displayLabel}
-      </div>
     </motion.div>
   );
 }

@@ -209,6 +209,9 @@ export function Footer({ onNavigate }: FooterProps) {
           </span>
         </span>
       </button>
+      <span role="status" aria-live="polite" className="sr-only">
+        {copied ? "Email address copied to clipboard." : ""}
+      </span>
 
       {/* Bottom Legal & Live Time Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4 px-[5vw] py-6 text-xs text-[var(--a3-footer-mute)]">

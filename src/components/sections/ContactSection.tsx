@@ -136,6 +136,13 @@ export function ContactSection({ onSubmit }: ContactSectionProps) {
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
+  const successHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (status === "success") {
+      successHeadingRef.current?.focus();
+    }
+  }, [status]);
 
   const toggleScope = useCallback((pillar: string) => {
     setSelectedScopes((prev) => {
@@ -289,7 +296,11 @@ export function ContactSection({ onSubmit }: ContactSectionProps) {
               <span className="mx-auto mb-5 inline-flex size-10 items-center justify-center bg-[var(--a3-ink)] text-[var(--a3-on-ink)]">
                 <Check aria-hidden="true" className="size-5" />
               </span>
-              <h3 className="m-0 font-display text-2xl font-medium tracking-[-0.02em] text-[var(--a3-ink)]">
+              <h3
+                ref={successHeadingRef}
+                tabIndex={-1}
+                className="m-0 font-display text-2xl font-medium tracking-[-0.02em] text-[var(--a3-ink)] focus:outline-none"
+              >
                 Note sent.
               </h3>
               <p className="mx-auto mt-2 max-w-md text-sm leading-[1.65] text-[var(--a3-soft)]">
@@ -581,6 +592,14 @@ export function ContactSection({ onSubmit }: ContactSectionProps) {
               ))}
             </div>
           </div>
+        </div>
+        {/* Bottom Live Region for Screen-Reader Confirmations */}
+        <div role="status" aria-live="polite" className="sr-only">
+          {status === "success"
+            ? "Note sent. One of our three founders will respond within 24 hours."
+            : copied
+              ? "Email address copied to clipboard."
+              : ""}
         </div>
       </div>
     </section>

@@ -12,7 +12,7 @@ import {
   type ServiceItem,
   type ServicePillarId,
 } from "../../data/a3flowContent";
-import { useReducedMotion } from "../../lib/motion";
+import { useMediaQuery, useReducedMotion } from "../../lib/motion";
 import { useSmoothScroll } from "../layout/SmoothScrollProvider";
 import { STUDIO_EASE } from "../ui/MotionPrimitives";
 
@@ -33,6 +33,10 @@ function lerp3(p: number, v0: number, v1: number, v2: number): number {
 export function ServicesSection() {
   const { handleAnchor } = useSmoothScroll();
   const reducedMotion = useReducedMotion();
+  const isCinemaViewport = useMediaQuery(
+    "(min-width: 768px) and (min-height: 680px)"
+  );
+  const useCinemaStage = isCinemaViewport && !reducedMotion;
   const runwayRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState<0 | 1 | 2>(0);
   const [hoveredServiceId, setHoveredServiceId] = useState<string | null>(null);
@@ -85,7 +89,8 @@ export function ServicesSection() {
     const el = runwayRef.current;
     if (!el) return;
     const scrollable = Math.max(0, el.offsetHeight - window.innerHeight);
-    const targetTop = el.offsetTop + JUMP_STOPS[idx] * scrollable;
+    const runwayTop = el.getBoundingClientRect().top + window.scrollY;
+    const targetTop = runwayTop + JUMP_STOPS[idx] * scrollable;
     window.scrollTo({ top: targetTop, behavior: "smooth" });
   }, []);
 
@@ -100,14 +105,14 @@ export function ServicesSection() {
     <section
       id="services"
       aria-labelledby={
-        reducedMotion ? "services-heading-mobile" : "services-heading"
+        useCinemaStage ? "services-heading" : "services-heading-mobile"
       }
       className="relative bg-[var(--a3-bg)] text-[var(--a3-ink)]"
     >
       {/* Opening Quiet Centered Header Band */}
       <div className="border-t border-[var(--a3-line)] px-[5vw] pb-10 pt-24 text-center lg:pb-12 lg:pt-32">
         <h2
-          id={reducedMotion ? undefined : "services-heading"}
+          id={useCinemaStage ? "services-heading" : undefined}
           className="m-0 font-display text-[clamp(2.75rem,5.2vw,4.75rem)] font-medium leading-[0.96] tracking-[-0.036em] text-[var(--a3-ink)]"
         >
           Our <span className="font-light text-[var(--a3-mute)]">Services</span>
@@ -118,9 +123,9 @@ export function ServicesSection() {
         </p>
       </div>
 
-      {/* Desktop Sticky Symmetrical Cinema Stage */}
-      {!reducedMotion ? (
-        <div ref={runwayRef} className="relative hidden h-[310svh] md:block">
+      {/* Desktop Sticky Symmetrical Cinema Stage (requires sufficient height) */}
+      {useCinemaStage ? (
+        <div ref={runwayRef} className="relative h-[310svh]">
           <div className="sticky top-0 flex h-svh min-h-[680px] w-full flex-col justify-between overflow-hidden px-[5vw] py-10 lg:py-14">
             <div className="grid flex-1 grid-cols-12 items-center gap-6">
               {/* Left Margin: Live Counter + Vertical Chapter Rail */}
@@ -263,8 +268,9 @@ export function ServicesSection() {
         </div>
       ) : null}
 
-      {/* Mobile & Reduced-Motion Clean Stack */}
-      <div className={reducedMotion ? "block" : "md:hidden"}>
+      {/* Mobile, Short-Viewport & Reduced-Motion Clean Stack */}
+      {!useCinemaStage ? (
+      <div>
         {SERVICES_CONTENT.pillars.map((pillar, pIdx) => {
           const items = getServicesByPillar(pillar.id);
 
@@ -287,7 +293,7 @@ export function ServicesSection() {
                   <span className="text-xs tracking-[0.04em] text-[var(--a3-mute)] tabular-nums">
                     {pillar.index} / 03
                   </span>
-                  {pIdx === 0 && reducedMotion ? (
+                  {pIdx === 0 ? (
                     <h2
                       id="services-heading-mobile"
                       className="m-0 font-display text-[clamp(2.1rem,8vw,3.1rem)] font-light leading-[1] tracking-[-0.032em] text-[var(--a3-ink)]"
@@ -348,6 +354,7 @@ export function ServicesSection() {
           );
         })}
       </div>
+      ) : null}
     </section>
   );
 }

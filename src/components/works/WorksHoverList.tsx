@@ -58,6 +58,7 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
 
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const activeIndexRef = useRef<number | null>(null);
+  const focusedIndexRef = useRef<number | null>(null);
   const lastActiveIndexRef = useRef(0);
   const lastPointerXRef = useRef<number | null>(null);
   const pointerClientRef = useRef<{ x: number; y: number } | null>(null);
@@ -97,6 +98,8 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
     }
 
     const onScroll = () => {
+      if (focusedIndexRef.current !== null) return;
+
       const pointer = pointerClientRef.current;
       const listEl = listRef.current;
 
@@ -177,6 +180,7 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
     index: number,
     event: FocusEvent<HTMLElement>
   ) => {
+    focusedIndexRef.current = index;
     setActiveIndex(index);
     if (!useFloatingReel) return;
 
@@ -192,6 +196,24 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
       rawY.set(y);
       rawTilt.set(0);
     }
+  };
+
+  const handleRowBlur = (index: number) => {
+    if (focusedIndexRef.current === index) {
+      focusedIndexRef.current = null;
+    }
+    const pointer = pointerClientRef.current;
+    const listEl = listRef.current;
+    if (pointer && listEl) {
+      const rect = listEl.getBoundingClientRect();
+      const stillInside =
+        pointer.x >= rect.left &&
+        pointer.x <= rect.right &&
+        pointer.y >= rect.top &&
+        pointer.y <= rect.bottom;
+      if (stillInside) return;
+    }
+    setActiveIndex(null);
   };
 
   const reelIndex = activeIndex ?? lastActiveIndexRef.current;
@@ -276,7 +298,7 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
                       activateRowAtPointer(idx, event.clientX, event.clientY)
                     }
                     onFocus={(event) => handleRowFocus(idx, event)}
-                    onBlur={() => setActiveIndex(null)}
+                    onBlur={() => handleRowBlur(idx)}
                     onClick={() => onSelect(project)}
                     style={{ opacity: isDimmed ? 0.3 : 1 }}
                     className={rowClasses}
@@ -293,7 +315,7 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
                       activateRowAtPointer(idx, event.clientX, event.clientY)
                     }
                     onFocus={(event) => handleRowFocus(idx, event)}
-                    onBlur={() => setActiveIndex(null)}
+                    onBlur={() => handleRowBlur(idx)}
                     style={{ opacity: isDimmed ? 0.3 : 1 }}
                     className={rowClasses}
                   >

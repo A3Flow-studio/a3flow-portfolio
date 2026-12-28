@@ -45,6 +45,7 @@ export function IntroChoreography({ onComplete }: IntroChoreographyProps) {
   };
 
   useEffect(() => {
+    if (completedRef.current) return;
     if (shouldBypass()) {
       clearTimers();
       setVisible(false);

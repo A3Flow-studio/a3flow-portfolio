@@ -1,5 +1,5 @@
 import { MotionConfig } from "motion/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { A3Theme, ContactSubmission } from "../data/a3flowContent";
 import { useReducedMotion } from "../lib/motion";
 import { getPageTitle, type ResolvedRoute, resolveRoute } from "../lib/routes";
@@ -10,14 +10,37 @@ import { Footer } from "../components/layout/Footer";
 import { Header } from "../components/layout/Header";
 import { HeroSection } from "../components/hero/HeroSection";
 import { IntroChoreography } from "../components/layout/IntroChoreography";
-import { StudioCursor } from "../components/ui/MotionPrimitives";
-import { SmoothScrollProvider } from "../components/layout/SmoothScrollProvider";
+import {
+  SmoothScrollProvider,
+  useSmoothScroll,
+} from "../components/layout/SmoothScrollProvider";
 import { StudioSection } from "../components/sections/StudioSection";
 import { AboutPage } from "./AboutPage";
 import { ServicesPage } from "./ServicesPage";
 import { WorkDetailPage } from "./WorkDetailPage";
 import { WorksArchivePage } from "./WorksArchivePage";
 import { WorksSection } from "../components/works/WorksSection";
+
+function RouteScrollSync({ routePath }: { routePath: string }) {
+  const { scrollToTopImmediate, scrollToHash } = useSmoothScroll();
+  const prevPathRef = useRef(routePath);
+
+  useEffect(() => {
+    if (prevPathRef.current === routePath) return;
+    prevPathRef.current = routePath;
+
+    const hash = window.location.hash;
+    if (hash && hash.length > 1) {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => scrollToHash(hash));
+      });
+    } else {
+      scrollToTopImmediate();
+    }
+  }, [routePath, scrollToHash, scrollToTopImmediate]);
+
+  return null;
+}
 
 interface A3FlowPageProps {
   defaultTheme?: A3Theme;
@@ -69,7 +92,7 @@ export function A3FlowPage({
       setIntroDone(true);
       setNavHiddenByPortal(false);
 
-      if (cleanHash) {
+      if (cleanHash && nextRoute.path === route.path) {
         window.requestAnimationFrame(() => {
           window.requestAnimationFrame(() => {
             const el = document.getElementById(cleanHash.slice(1));
@@ -77,16 +100,12 @@ export function A3FlowPage({
               el.scrollIntoView({
                 behavior: reducedMotion ? "instant" : "smooth",
               });
-            } else {
-              window.scrollTo({ top: 0, behavior: "auto" });
             }
           });
         });
-      } else {
-        window.scrollTo({ top: 0, behavior: "auto" });
       }
     },
-    [reducedMotion]
+    [reducedMotion, route.path]
   );
 
   useEffect(() => {
@@ -96,7 +115,6 @@ export function A3FlowPage({
       setNavHiddenByPortal(false);
       if (nextRoute.kind !== "home") {
         setIntroDone(true);
-        window.scrollTo({ top: 0, behavior: "auto" });
       }
     };
     window.addEventListener("popstate", handlePopState);
@@ -125,6 +143,7 @@ export function A3FlowPage({
   return (
     <MotionConfig reducedMotion="user">
       <SmoothScrollProvider>
+        <RouteScrollSync routePath={route.path} />
         <div className="min-h-screen bg-[var(--a3-bg)] text-[var(--a3-ink)]">
           <a
             href="#a3-main"
@@ -136,7 +155,6 @@ export function A3FlowPage({
           {route.kind === "home" && !introDone ? (
             <IntroChoreography onComplete={handleIntroComplete} />
           ) : null}
-          <StudioCursor />
 
           <Header
             theme={theme}
