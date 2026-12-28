@@ -40,17 +40,56 @@ export function Header({
 }: HeaderProps) {
   const { handleAnchor, stop, start } = useSmoothScroll();
   const [scrolled, setScrolled] = useState(false);
+  const [isScrolling, setIsScrolling] = useState(false);
+  const [isInteracting, setIsInteracting] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
+  const lastScrollYRef = useRef(0);
+  const scrollIdleTimerRef = useRef<number | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
-    onScroll();
+    lastScrollYRef.current = window.scrollY;
+    setScrolled(window.scrollY > 36);
+
+    const onScroll = () => {
+      const currentY = window.scrollY;
+      setScrolled(currentY > 36);
+
+      if (currentY <= 36) {
+        if (scrollIdleTimerRef.current !== null) {
+          window.clearTimeout(scrollIdleTimerRef.current);
+          scrollIdleTimerRef.current = null;
+        }
+        setIsScrolling(false);
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      if (Math.abs(currentY - lastScrollYRef.current) >= 4) {
+        setIsScrolling(true);
+        if (scrollIdleTimerRef.current !== null) {
+          window.clearTimeout(scrollIdleTimerRef.current);
+        }
+        scrollIdleTimerRef.current = window.setTimeout(() => {
+          setIsScrolling(false);
+          scrollIdleTimerRef.current = null;
+        }, 420);
+      }
+
+      lastScrollYRef.current = currentY;
+    };
+
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (scrollIdleTimerRef.current !== null) {
+        window.clearTimeout(scrollIdleTimerRef.current);
+        scrollIdleTimerRef.current = null;
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -99,7 +138,8 @@ export function Header({
 
   const nextThemeLabel =
     theme === "light" ? "Switch to dark mode" : "Switch to light mode";
-  const isVisible = ready && (!hidden || menuOpen);
+  const isVisible =
+    ready && (!hidden || menuOpen) && (!isScrolling || isInteracting || menuOpen);
 
   const handleLinkClick = (
     event: MouseEvent<HTMLAnchorElement>,
@@ -132,11 +172,19 @@ export function Header({
     <>
       <motion.header
         initial={{ opacity: 0, y: -12 }}
-        animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: -20 }}
+        animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: "-100%" }}
         transition={{
-          duration: 0.4,
+          duration: 0.36,
           delay: !isVisible || scrolled ? 0 : 0.08,
           ease: STUDIO_EASE,
+        }}
+        onMouseEnter={() => setIsInteracting(true)}
+        onMouseLeave={() => setIsInteracting(false)}
+        onFocusCapture={() => setIsInteracting(true)}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setIsInteracting(false);
+          }
         }}
         aria-hidden={!isVisible || undefined}
         inert={!isVisible}

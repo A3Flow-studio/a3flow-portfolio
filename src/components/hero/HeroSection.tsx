@@ -184,7 +184,7 @@ export function HeroSection({
   return (
     <section
       id="top"
-      aria-label={`${BRAND.name} — ${BRAND.category}`}
+      aria-label={`${BRAND.name} | ${BRAND.category}`}
       className="relative bg-[var(--a3-bg)]"
     >
       {/* Desktop Sticky Continuous Exterior Portal Zoom (Option 1B-2) */}

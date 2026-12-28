@@ -35,14 +35,14 @@ export const HERO_PAVILION_SCENE = {
 } as const;
 
 export const HERO_CONTENT = {
-  descriptor: "A3Flow® — Creative Technology Studio",
+  descriptor: "A3Flow® | Creative Technology Studio",
   headline: "Ideas in Motion.",
   statement: "Built by Three. Shipped as One.",
   introPrefix: "A3Flow®",
   introBody:
-    " is a creative technology studio uniting design, engineering, and product thinking — built by three, shipped as one.",
+    " is a creative technology studio uniting design, engineering, and product thinking. Built by three, shipped as one.",
   description:
-    "We unite design, engineering, and product thinking to shape concepts into distinctive digital experiences — built with precision, tested through experimentation, and ready for real-world use.",
+    "We unite design, engineering, and product thinking to shape concepts into distinctive digital experiences, built with precision, tested through experimentation, and ready for real-world use.",
   primaryCta: { label: "Explore Selected Works", href: "#works" },
   secondaryCta: { label: "Commission via Fiverr", href: "https://www.fiverr.com/" },
   availability: "Open for Commissions · Worldwide",
@@ -54,7 +54,7 @@ export const STUDIO_CONTENT = {
   meta: "Design × Technology × Product",
   headline: "Where design clarity meets technical ambition.",
   intro:
-    "A3Flow sits at the intersection of craft, code, and product strategy. We do not treat aesthetics and engineering as separate phases — we build them together from the first sketch.",
+    "A3Flow sits at the intersection of craft, code, and product strategy. We do not treat aesthetics and engineering as separate phases. We build them together from the first sketch.",
   extended:
     "Most digital work loses momentum in translation: strategy becomes a deck, design becomes a static mockup, and engineering inherits the compromises. We work differently. As a compact creative technology studio, we explore new possibilities, question default patterns, and carry every decision all the way to a living product.",
   cta: { label: "How we think", href: "#approach" },
@@ -71,7 +71,7 @@ export const STUDIO_STANDARD: readonly StudioStandardItem[] = [
     index: "01",
     title: "Direct Founder Access",
     detail:
-      "Speak directly with the three minds shaping and building the work — never diluted through account layers.",
+      "Speak directly with the three minds shaping and building the work, never diluted through account layers.",
   },
   {
     index: "02",
@@ -89,7 +89,7 @@ export const STUDIO_STANDARD: readonly StudioStandardItem[] = [
     index: "04",
     title: "Direct or Fiverr Escrow",
     detail:
-      "Commission directly via invoice or securely through our Fiverr Studio profile — built for global trust.",
+      "Commission directly via invoice or securely through our Fiverr Studio profile, built for global trust.",
   },
 ];
 
@@ -109,13 +109,13 @@ export const EXPERTISE_CONTENT = {
   range: "01–03",
   headline: "Three disciplines. One continuous flow.",
   description:
-    "Every engagement draws from design, technology, and product thinking — calibrated to what your work actually needs to succeed.",
+    "Every engagement draws from design, technology, and product thinking, calibrated to what your work actually needs to succeed.",
   cta: { label: "Discuss your scope", href: "#contact" },
   disciplines: [
     {
       index: "01",
       title: "Design",
-      headline: "Interfaces people remember — and understand immediately.",
+      headline: "Interfaces people remember and understand immediately.",
       shortDescription:
         "Visual systems and interactive experiences crafted for clarity, character, and lasting brand equity.",
       detailedDescription:
@@ -136,7 +136,7 @@ export const EXPERTISE_CONTENT = {
       shortDescription:
         "Fast, resilient web platforms, applications, and interactive frontends built to perform in production.",
       detailedDescription:
-        "Ideas only matter when they run smoothly on real devices. We write clean, maintainable code across modern web architectures and creative frontends — translating ambitious motion, layout, and functionality into software that loads fast and scales cleanly.",
+        "Ideas only matter when they run smoothly on real devices. We write clean, maintainable code across modern web architectures and creative frontends, translating ambitious motion, layout, and functionality into software that loads fast and scales cleanly.",
       capabilities: [
         "Web Development",
         "Application Development",
@@ -153,7 +153,7 @@ export const EXPERTISE_CONTENT = {
       shortDescription:
         "Focused product strategy, rapid prototyping, and concept validation before heavy commitments.",
       detailedDescription:
-        "Building the right thing matters more than building quickly in the wrong direction. We help founders and teams sharpen positioning, map user flows, and test working prototypes early — so every engineering hour moves the product forward.",
+        "Building the right thing matters more than building quickly in the wrong direction. We help founders and teams sharpen positioning, map user flows, and test working prototypes early, so every engineering hour moves the product forward.",
       capabilities: [
         "Product Strategy",
         "Digital Product Development",
@@ -202,7 +202,7 @@ export const WORKS_CONTENT = {
     "A curated selection of web platforms, mobile applications, enterprise tooling, and interactive web experiences built by A3Flow.",
   viewAllLabel: "View All 09 Works",
   emptyMessage:
-    "No projects match this filter yet — explore all works or request a private walkthrough.",
+    "No projects match this filter yet. Explore all works or request a private walkthrough.",
   projects: [
     {
       id: "pmw-inbis",
@@ -308,8 +308,8 @@ export const LAB_CONTENT = {
   label: "Experimental Lab",
   headline: "Where we test what comes next.",
   description:
-    "Between client commissions, we run internal explorations to examine emerging tools, motion systems, and new interaction models. Experimentation is not side decoration — it is how we stay sharp and bring proven ideas into production work.",
-  playgroundLabel: "Live Study 01 — Modular Triple-Line Matrix",
+    "Between client commissions, we run internal explorations to examine emerging tools, motion systems, and new interaction models. Experimentation is not side decoration. It is how we stay sharp and bring proven ideas into production work.",
+  playgroundLabel: "Live Study 01: Modular Triple-Line Matrix",
   playgroundHint: "Click any tile to shift flow. Ports stay tangent aligned.",
   tracks: [
     {
@@ -317,7 +317,7 @@ export const LAB_CONTENT = {
       index: "01",
       title: "Artificial Intelligence",
       summary:
-        "Exploring calm, utility-first interfaces for AI workflows — where intelligence stays legible and human control remains intact.",
+        "Exploring calm, utility-first interfaces for AI workflows, where intelligence stays legible and human control remains intact.",
     },
     {
       id: "3d",
@@ -363,6 +363,9 @@ export interface ApproachStage {
   lead: string;
   description: string;
   microcopy: string;
+  milestone: string;
+  image: string;
+  imageAlt: string;
 }
 
 export const APPROACH_CONTENT = {
@@ -378,8 +381,12 @@ export const APPROACH_CONTENT = {
       title: "Discover",
       lead: "Listen closely. Question assumptions.",
       description:
-        "We immerse ourselves in your context, audience, and constraints to uncover the real problem worth solving — not just the surface symptom.",
+        "We immerse ourselves in your context, audience, and constraints to uncover the real problem worth solving, not just the surface symptom.",
       microcopy: "Context, clarity, and opportunity mapping",
+      milestone: "Strategy & Architecture Brief",
+      image: "/images/approach-01-discover.jpg",
+      imageAlt:
+        "Three A3Flow founders gathered around a pale travertine studio table reviewing sketches, notebooks, and architecture diagrams during discovery.",
     },
     {
       index: "02",
@@ -388,14 +395,22 @@ export const APPROACH_CONTENT = {
       description:
         "We align on positioning, architecture, and priorities so every design and technical decision serves a shared objective.",
       microcopy: "Strategy, scope, and system foundations",
+      milestone: "Approved Blueprint & System",
+      image: "/images/approach-02-define.jpg",
+      imageAlt:
+        "Three A3Flow founders aligning on monochrome grid layouts and structural wireframes pinned neatly to a warm limewash plaster wall.",
     },
     {
       index: "03",
       title: "Develop",
       lead: "Design and engineer in parallel.",
       description:
-        "Visuals, interaction prototypes, and production code evolve together — eliminating handoff friction and testing ideas in the browser early.",
+        "Visuals, interaction prototypes, and production code evolve together, eliminating handoff friction and testing ideas in the browser early.",
       microcopy: "Iterative craft, prototyping, and build",
+      milestone: "Live Interactive Staging Build",
+      image: "/images/approach-03-develop.jpg",
+      imageAlt:
+        "Three A3Flow founders collaborating along a pale oak workbench with matte-black laptops and a studio display while prototyping and engineering together.",
     },
     {
       index: "04",
@@ -404,6 +419,10 @@ export const APPROACH_CONTENT = {
       description:
         "We polish performance, responsiveness, and edge cases across devices, then hand over clean code and documentation built to last.",
       microcopy: "QA, launch readiness, and clean handover",
+      milestone: "Production Launch & Handover",
+      image: "/images/approach-04-deliver.jpg",
+      imageAlt:
+        "A3Flow founders inspecting a refined digital product side by side on a smartphone and laptop at a sunlit travertine desk before launch.",
     },
   ] satisfies ApproachStage[],
 } as const;
@@ -422,7 +441,7 @@ export const PEOPLE_CONTENT = {
   label: "The People",
   headline: "Three Perspectives. One Direction.",
   intro:
-    "A3Flow is built by three minds spanning design, technology, and product. When you work with us, you speak directly with the people thinking through your problem and shipping the final build — no account managers, no diluted handoffs.",
+    "A3Flow is built by three minds spanning design, technology, and product. When you work with us, you speak directly with the people thinking through your problem and shipping the final build, with no account managers or diluted handoffs.",
   closing:
     "Small by design. Senior in execution. Built by three, shipped as one.",
   microcopy: "Direct collaboration · Zero agency layers",
@@ -431,7 +450,7 @@ export const PEOPLE_CONTENT = {
     {
       index: "01",
       name: "[Founder Name 01]",
-      role: "Co-Founder — Design",
+      role: "Co-Founder, Design",
       discipline: "Design",
       bio: "[Short 1–2 sentence perspective on visual systems, interaction craft, and design clarity.]",
       focus: ["UI/UX", "Visual Identity", "Interaction"],
@@ -440,7 +459,7 @@ export const PEOPLE_CONTENT = {
     {
       index: "02",
       name: "[Founder Name 02]",
-      role: "Co-Founder — Technology",
+      role: "Co-Founder, Technology",
       discipline: "Technology",
       bio: "[Short 1–2 sentence perspective on engineering architecture, creative code, and performance.]",
       focus: ["Frontend", "Applications", "WebGL"],
@@ -449,7 +468,7 @@ export const PEOPLE_CONTENT = {
     {
       index: "03",
       name: "[Founder Name 03]",
-      role: "Co-Founder — Product",
+      role: "Co-Founder, Product",
       discipline: "Product",
       bio: "[Short 1–2 sentence perspective on product strategy, prototyping, and turning ideas into value.]",
       focus: ["Strategy", "Prototyping", "Direction"],
@@ -469,7 +488,7 @@ export const CONTACT_CONTENT = {
   label: "Contact",
   headline: "Have an idea? Let's move it.",
   description:
-    "Tell us what you are shaping — whether it is a new product, a brand platform, or an interactive experiment. You will hear directly from our team within one working day.",
+    "Tell us what you are shaping, whether it is a new product, a brand platform, or an interactive experiment. You will hear directly from our team within one working day.",
   inquiryIntro: "Share a brief overview of your project, timeline, and goals.",
   email: "hello@a3flow.studio",
   fiverrLabel: "Commission via Fiverr",
@@ -501,7 +520,7 @@ export const FOOTER_CONTENT = {
   statement: "Built by Three. Shipped as One.",
   description:
     "A3Flow® is an independent creative technology studio uniting design, engineering, and product thinking.",
-  location: "[City, Indonesia — Working Worldwide]",
+  location: "[City, Indonesia / Working Worldwide]",
   email: "hello@a3flow.studio",
   copyright: "© 2026 A3Flow®. All rights reserved.",
   channels: [

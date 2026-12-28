@@ -65,7 +65,7 @@ export function ExpertiseSection() {
               </motion.div>
               <div className="flex flex-col gap-1 text-xs text-[var(--a3-mute)]">
                 <span className="font-medium text-[var(--a3-ink)]">
-                  Stroke {EXPERTISE_CONTENT.disciplines[activeIndex].index} —{" "}
+                  Stroke {EXPERTISE_CONTENT.disciplines[activeIndex].index}:{" "}
                   {EXPERTISE_CONTENT.disciplines[activeIndex].title}
                 </span>
                 <span>

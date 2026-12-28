@@ -54,7 +54,7 @@ export function ContactSection({ onSubmit }: ContactSectionProps) {
     if (!onSubmit) {
       setStatus("error");
       setErrorText(
-        "Direct form submission is not yet connected — please email us or reach out via Fiverr."
+        "Direct form submission is not yet connected. Please email us or reach out via Fiverr."
       );
       return;
     }

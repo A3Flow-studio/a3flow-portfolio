@@ -100,8 +100,8 @@ export function A3FlowPage({
   useEffect(() => {
     document.title =
       route === "/works"
-        ? "A3Flow® — Selected Works"
-        : "A3Flow® — Creative Technology Studio";
+        ? "A3Flow® | Selected Works"
+        : "A3Flow® | Creative Technology Studio";
   }, [route]);
 
   useEffect(() => {

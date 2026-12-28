@@ -252,7 +252,7 @@ export function WorksArchivePage({ onBackHome }: WorksArchivePageProps) {
               Have an idea? Let’s move it.
             </h2>
             <p className="m-0 text-sm text-[var(--a3-soft)]">
-              Direct collaboration with our three founders — via email or Fiverr.
+              Direct collaboration with our three founders, via email or Fiverr.
             </p>
           </div>
 
