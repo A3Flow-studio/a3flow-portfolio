@@ -1,6 +1,6 @@
-import { ArrowLeft, ArrowUpRight, LayoutGrid, List } from "lucide-react";
+import { LayoutGrid, List } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useMemo, useState } from "react";
+import { type MouseEvent, useMemo, useState } from "react";
 import {
   WORK_CATEGORIES,
   WORKS_CONTENT,
@@ -8,7 +8,6 @@ import {
 } from "../data/a3flowContent";
 import {
   HairlineDraw,
-  MagneticButton,
   MaskedLineReveal,
   STUDIO_EASE,
 } from "../components/ui/MotionPrimitives";
@@ -16,12 +15,12 @@ import { WorkPreviewVisual } from "../components/works/WorkPreviewVisual";
 import { WorksHoverList } from "../components/works/WorksHoverList";
 
 interface WorksArchivePageProps {
-  onBackHome: (hash?: string) => void;
+  onNavigate: (path: string, hash?: string) => void;
 }
 
 type ArchiveViewMode = "list" | "grid";
 
-export function WorksArchivePage({ onBackHome }: WorksArchivePageProps) {
+export function WorksArchivePage({ onNavigate }: WorksArchivePageProps) {
   const [activeCategory, setActiveCategory] = useState<WorkCategory>("All");
   const [viewMode, setViewMode] = useState<ArchiveViewMode>("list");
 
@@ -50,36 +49,26 @@ export function WorksArchivePage({ onBackHome }: WorksArchivePageProps) {
     filteredProjects.length === 1 ? "Work" : "Works"
   }`;
 
+  const handleLink = (event: MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+    onNavigate(path);
+  };
+
   return (
     <section
       aria-labelledby="archive-heading"
       className="min-h-svh bg-[var(--a3-bg)] px-[5vw] pb-24 pt-32 lg:pb-32 lg:pt-40"
     >
       <div className="flex flex-col gap-10">
-        {/* Back Link */}
-        <div>
-          <a
-            href="/"
-            onClick={(event) => {
-              if (
-                event.metaKey ||
-                event.ctrlKey ||
-                event.shiftKey ||
-                event.altKey ||
-                event.button !== 0
-              ) {
-                return;
-              }
-              event.preventDefault();
-              onBackHome();
-            }}
-            className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.02em] text-[var(--a3-mute)] transition-colors hover:text-[var(--a3-ink)]"
-          >
-            <ArrowLeft aria-hidden="true" className="size-3.5" />
-            <span>Back to Studio</span>
-          </a>
-        </div>
-
         {/* Archive Header */}
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div className="flex flex-col gap-4">
@@ -188,7 +177,10 @@ export function WorksArchivePage({ onBackHome }: WorksArchivePageProps) {
             {WORKS_CONTENT.emptyMessage}
           </div>
         ) : viewMode === "list" ? (
-          <WorksHoverList projects={filteredProjects} />
+          <WorksHoverList
+            projects={filteredProjects}
+            onSelect={(project) => onNavigate(`/works/${project.id}`)}
+          />
         ) : (
           <motion.div
             layout
@@ -215,14 +207,28 @@ export function WorksArchivePage({ onBackHome }: WorksArchivePageProps) {
                     }}
                   >
                     <article className="flex flex-col gap-3.5">
-                      <div className="relative block aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[var(--a3-line)] bg-[var(--a3-subtle)]">
+                      <a
+                        href={`/works/${project.id}`}
+                        onClick={(event) =>
+                          handleLink(event, `/works/${project.id}`)
+                        }
+                        className="group relative block aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[var(--a3-line)] bg-[var(--a3-subtle)] transition-opacity hover:opacity-90"
+                      >
                         <WorkPreviewVisual project={project} />
-                      </div>
+                      </a>
 
                       <div className="flex items-start justify-between gap-4 pt-0.5">
                         <div className="flex flex-col gap-1">
                           <h3 className="m-0 font-display text-xl font-medium tracking-[-0.02em] text-[var(--a3-ink)] sm:text-2xl">
-                            {project.name}
+                            <a
+                              href={`/works/${project.id}`}
+                              onClick={(event) =>
+                                handleLink(event, `/works/${project.id}`)
+                              }
+                              className="text-inherit transition-opacity hover:opacity-70"
+                            >
+                              {project.name}
+                            </a>
                           </h3>
                           <span className="text-xs text-[var(--a3-mute)]">
                             {project.index} · {project.category}
@@ -244,41 +250,6 @@ export function WorksArchivePage({ onBackHome }: WorksArchivePageProps) {
             </AnimatePresence>
           </motion.div>
         )}
-
-        {/* Quiet Commission Prompt */}
-        <div className="mt-8 flex flex-col items-start justify-between gap-6 border-t border-[var(--a3-line)] pt-12 sm:flex-row sm:items-end">
-          <div className="flex flex-col gap-2">
-            <h2 className="m-0 font-display text-[clamp(1.65rem,3vw,2.5rem)] font-medium tracking-[-0.025em] text-[var(--a3-ink)]">
-              Have an idea? Let’s move it.
-            </h2>
-            <p className="m-0 text-sm text-[var(--a3-soft)]">
-              Direct collaboration with our three founders, via email or Fiverr.
-            </p>
-          </div>
-
-          <MagneticButton strength={0.18}>
-            <a
-              href="/#contact"
-              onClick={(event) => {
-                if (
-                  event.metaKey ||
-                  event.ctrlKey ||
-                  event.shiftKey ||
-                  event.altKey ||
-                  event.button !== 0
-                ) {
-                  return;
-                }
-                event.preventDefault();
-                onBackHome("#contact");
-              }}
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[var(--a3-ink)] px-6 py-3 text-sm font-medium text-[var(--a3-on-ink)] transition-opacity hover:opacity-85"
-            >
-              <span>Start a Conversation</span>
-              <ArrowUpRight aria-hidden="true" className="size-4" />
-            </a>
-          </MagneticButton>
-        </div>
       </div>
     </section>
   );

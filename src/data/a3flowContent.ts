@@ -13,17 +13,27 @@ export const BRAND = {
 } as const;
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { label: "Works", href: "#works" },
-  { label: "Services", href: "#services" },
-  { label: "Studio", href: "#studio" },
-  { label: "Lab", href: "#lab" },
-  { label: "Approach", href: "#approach" },
+  { label: "Works", href: "/works" },
+  { label: "Services", href: "/services" },
+  { label: "About", href: "/about" },
 ];
 
 export const NAV_CTA: NavItem = {
   label: "Let's Talk",
   href: "#contact",
 };
+
+export const STUDIO_DOMAINS = [
+  "AI",
+  "Game",
+  "SaaS",
+  "ERP",
+  "Brand Identity",
+  "Logo",
+  "Apparel & Cloth",
+  "Social & Promo Design",
+  "Web3",
+] as const;
 
 export const HERO_PAVILION_SCENE = {
   image: "/images/hero-pavilion-panorama.jpg",
@@ -337,66 +347,6 @@ export const WORKS_CONTENT = {
   ] as readonly WorkProject[],
 };
 
-export interface LabTrack {
-  id: string;
-  index: string;
-  title: string;
-  summary: string;
-}
-
-export const LAB_CONTENT = {
-  label: "Experimental Lab",
-  headline: "Where we test what comes next.",
-  description:
-    "Between client commissions, we run internal explorations to examine emerging tools, motion systems, and new interaction models. Experimentation is not side decoration. It is how we stay sharp and bring proven ideas into production work.",
-  playgroundLabel: "Live Study 01: Modular Triple-Line Matrix",
-  playgroundHint: "Click any tile to shift flow. Ports stay tangent aligned.",
-  tracks: [
-    {
-      id: "ai",
-      index: "01",
-      title: "Artificial Intelligence",
-      summary:
-        "Exploring calm, utility-first interfaces for AI workflows, where intelligence stays legible and human control remains intact.",
-    },
-    {
-      id: "3d",
-      index: "02",
-      title: "Three-Dimensional Experiences",
-      summary:
-        "Testing spatial depth, geometry, and real-time lighting as storytelling tools that serve comprehension rather than spectacle.",
-    },
-    {
-      id: "webgl",
-      index: "03",
-      title: "WebGL & Shaders",
-      summary:
-        "Building lightweight procedural graphics and GPU-driven motion that run smoothly without weighing down the browser.",
-    },
-    {
-      id: "interactive",
-      index: "04",
-      title: "Interactive Experiences",
-      summary:
-        "Prototyping tactile micro-interactions, responsive physics, and modular pattern systems that reward direct curiosity.",
-    },
-    {
-      id: "emerging",
-      index: "05",
-      title: "Emerging Technologies",
-      summary:
-        "Evaluating new web standards, spatial inputs, and runtime capabilities before they become industry defaults.",
-    },
-    {
-      id: "rd",
-      index: "06",
-      title: "Research & Development",
-      summary:
-        "Documenting small technical studies and architectural spikes that evolve directly into reusable studio systems.",
-    },
-  ] satisfies LabTrack[],
-} as const;
-
 export interface ApproachStage {
   index: string;
   title: string;
@@ -464,56 +414,6 @@ export const APPROACH_CONTENT = {
         "A3Flow founders inspecting a refined digital product side by side on a smartphone and laptop at a sunlit travertine desk before launch.",
     },
   ] satisfies ApproachStage[],
-} as const;
-
-export interface TeamMember {
-  index: string;
-  name: string;
-  role: string;
-  discipline: "Design" | "Technology" | "Product";
-  bio: string;
-  focus: readonly string[];
-  activeStroke: 0 | 1 | 2;
-}
-
-export const PEOPLE_CONTENT = {
-  label: "The People",
-  headline: "Three Perspectives. One Direction.",
-  intro:
-    "A3Flow is built by three minds spanning design, technology, and product. When you work with us, you speak directly with the people thinking through your problem and shipping the final build, with no account managers or diluted handoffs.",
-  closing:
-    "Small by design. Senior in execution. Built by three, shipped as one.",
-  microcopy: "Direct collaboration · Zero agency layers",
-  cta: { label: "Work directly with the founders", href: "#contact" },
-  members: [
-    {
-      index: "01",
-      name: "[Founder Name 01]",
-      role: "Co-Founder, Design",
-      discipline: "Design",
-      bio: "[Short 1–2 sentence perspective on visual systems, interaction craft, and design clarity.]",
-      focus: ["UI/UX", "Visual Identity", "Interaction"],
-      activeStroke: 0,
-    },
-    {
-      index: "02",
-      name: "[Founder Name 02]",
-      role: "Co-Founder, Technology",
-      discipline: "Technology",
-      bio: "[Short 1–2 sentence perspective on engineering architecture, creative code, and performance.]",
-      focus: ["Frontend", "Applications", "WebGL"],
-      activeStroke: 1,
-    },
-    {
-      index: "03",
-      name: "[Founder Name 03]",
-      role: "Co-Founder, Product",
-      discipline: "Product",
-      bio: "[Short 1–2 sentence perspective on product strategy, prototyping, and turning ideas into value.]",
-      focus: ["Strategy", "Prototyping", "Direction"],
-      activeStroke: 2,
-    },
-  ] satisfies TeamMember[],
 } as const;
 
 export interface ContactSubmission {

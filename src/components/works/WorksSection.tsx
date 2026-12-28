@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { useMemo } from "react";
-import { WORKS_CONTENT } from "../../data/a3flowContent";
+import { WORKS_CONTENT, type WorkProject } from "../../data/a3flowContent";
 import {
   HairlineDraw,
   MagneticButton,
@@ -10,9 +10,13 @@ import { WorksHoverList } from "./WorksHoverList";
 
 interface WorksSectionProps {
   onOpenArchive: () => void;
+  onOpenProject: (project: WorkProject) => void;
 }
 
-export function WorksSection({ onOpenArchive }: WorksSectionProps) {
+export function WorksSection({
+  onOpenArchive,
+  onOpenProject,
+}: WorksSectionProps) {
   const featuredProjects = useMemo(
     () =>
       WORKS_CONTENT.projects
@@ -50,10 +54,10 @@ export function WorksSection({ onOpenArchive }: WorksSectionProps) {
 
         <HairlineDraw />
 
-        {/* Option 01 — Cursor-Following Hover Reel (clicking opens /works) */}
+        {/* Option 01 Cursor-Following Hover Reel (clicking opens /works/:id) */}
         <WorksHoverList
           projects={featuredProjects}
-          onSelect={() => onOpenArchive()}
+          onSelect={onOpenProject}
         />
 
         {/* Bottom Studio Note & Archive CTA */}

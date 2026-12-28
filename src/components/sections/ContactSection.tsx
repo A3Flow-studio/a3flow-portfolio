@@ -1,77 +1,258 @@
-import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Copy } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { type FormEvent, useState } from "react";
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   CONTACT_CONTENT,
   type ContactSubmission,
 } from "../../data/a3flowContent";
-import {
-  HairlineDraw,
-  MagneticButton,
-  MaskedLineReveal,
-  STUDIO_EASE,
-} from "../ui/MotionPrimitives";
+import { STUDIO_EASE } from "../ui/MotionPrimitives";
 
 interface ContactSectionProps {
   onSubmit?: (submission: ContactSubmission) => Promise<void> | void;
 }
 
-const HORIZON_MONTHS = [
-  { label: "Jan", status: "Active", fill: 0.78 },
-  { label: "Feb", status: "Active", fill: 0.62 },
-  { label: "Mar", status: "Open", fill: 0.25 },
-  { label: "Apr", status: "Open", fill: 0.12 },
-  { label: "May", status: "Open", fill: 0.08 },
-  { label: "Jun", status: "Open", fill: 0.08 },
+const CONTACT_PILLARS = [
+  "Brand",
+  "Digital Products",
+  "Motion & 3D",
 ] as const;
 
+const ENGAGEMENT_PATHS = ["Direct Studio", "Fiverr Escrow"] as const;
+
+const TIMELINE_OPTIONS = [
+  "2 to 4 weeks",
+  "1 to 2 months",
+  "Flexible",
+] as const;
+
+type ContactField = "name" | "email" | "message";
+type ContactErrors = Partial<Record<ContactField, string>>;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function formatStudioTime(): string {
+  try {
+    const formatted = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Jakarta",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(new Date());
+    return `${formatted} WIB`;
+  } catch {
+    return "WIB";
+  }
+}
+
+function useStudioClock(): string {
+  const [time, setTime] = useState<string>(() => formatStudioTime());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setTime(formatStudioTime());
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return time;
+}
+
+function useCopyEmail(email: string) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const copyEmail = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      setCopied(true);
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+      timerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        timerRef.current = null;
+      }, 2200);
+    } catch {
+      setCopied(false);
+    }
+  }, [email]);
+
+  return { copied, copyEmail };
+}
+
+function validateContactField(
+  field: ContactField,
+  value: string
+): string | undefined {
+  const trimmed = value.trim();
+  if (field === "name") {
+    return trimmed ? undefined : "Enter your name so we know who to reply to.";
+  }
+  if (field === "email") {
+    if (!trimmed) {
+      return "Enter your email address so we can reply.";
+    }
+    return EMAIL_PATTERN.test(trimmed)
+      ? undefined
+      : "Enter a valid email address, such as name@company.com.";
+  }
+  return trimmed
+    ? undefined
+    : "Add a short summary of your goals, scope, or timeline.";
+}
+
 export function ContactSection({ onSubmit }: ContactSectionProps) {
+  const studioTime = useStudioClock();
+  const { copied, copyEmail } = useCopyEmail(CONTACT_CONTENT.email);
+
+  const [selectedScopes, setSelectedScopes] = useState<string[]>([
+    "Digital Products",
+  ]);
+  const [engagement, setEngagement] = useState<string>(ENGAGEMENT_PATHS[0]);
+  const [timeline, setTimeline] = useState<string>(TIMELINE_OPTIONS[1]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [scope, setScope] = useState<string>(CONTACT_CONTENT.scopes[0]);
   const [message, setMessage] = useState("");
+  const [errors, setErrors] = useState<ContactErrors>({});
   const [status, setStatus] = useState<
     "idle" | "submitting" | "success" | "error"
   >("idle");
-  const [errorText, setErrorText] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    if (!name.trim() || !email.trim() || !message.trim()) {
-      setStatus("error");
-      setErrorText("Please fill in your name, email, and project overview.");
-      return;
-    }
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
 
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      setStatus("error");
-      setErrorText("Please enter a valid email address.");
-      return;
-    }
+  const toggleScope = useCallback((pillar: string) => {
+    setSelectedScopes((prev) => {
+      if (prev.includes(pillar)) {
+        return prev.length > 1 ? prev.filter((item) => item !== pillar) : prev;
+      }
+      return [...prev, pillar];
+    });
+  }, []);
 
-    if (!onSubmit) {
-      setStatus("error");
-      setErrorText(
-        "Direct form submission is not yet connected. Please email us or reach out via Fiverr."
-      );
-      return;
-    }
+  const getValue = useCallback(
+    (field: ContactField) => {
+      if (field === "name") return name;
+      if (field === "email") return email;
+      return message;
+    },
+    [name, email, message]
+  );
 
-    setStatus("submitting");
-    setErrorText(null);
-    try {
-      await onSubmit({ name, email, scope, message });
-      setStatus("success");
-      setName("");
-      setEmail("");
-      setMessage("");
-    } catch {
-      setStatus("error");
-      setErrorText(CONTACT_CONTENT.errorMessage);
-    }
-  };
+  const handleChange = useCallback(
+    (field: ContactField, value: string) => {
+      if (field === "name") setName(value);
+      else if (field === "email") setEmail(value);
+      else setMessage(value);
+
+      setErrors((prev) => {
+        if (!prev[field]) return prev;
+        const nextErr = validateContactField(field, value);
+        if (nextErr === prev[field]) return prev;
+        const copy = { ...prev };
+        if (nextErr) copy[field] = nextErr;
+        else delete copy[field];
+        return copy;
+      });
+
+      if (status === "error") {
+        setSubmitError(null);
+        setStatus("idle");
+      }
+    },
+    [status]
+  );
+
+  const handleBlur = useCallback(
+    (field: ContactField) => {
+      const value = getValue(field);
+      if (!value.trim() && !errors[field]) {
+        return;
+      }
+      const nextErr = validateContactField(field, value);
+      setErrors((prev) => {
+        const copy = { ...prev };
+        if (nextErr) copy[field] = nextErr;
+        else delete copy[field];
+        return copy;
+      });
+    },
+    [errors, getValue]
+  );
+
+  const handleSubmit = useCallback(
+    async (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+
+      const nextErrors: ContactErrors = {};
+      const nameErr = validateContactField("name", name);
+      const emailErr = validateContactField("email", email);
+      const messageErr = validateContactField("message", message);
+      if (nameErr) nextErrors.name = nameErr;
+      if (emailErr) nextErrors.email = emailErr;
+      if (messageErr) nextErrors.message = messageErr;
+
+      if (Object.keys(nextErrors).length > 0) {
+        setErrors(nextErrors);
+        setSubmitError(null);
+        if (nextErrors.name) nameRef.current?.focus();
+        else if (nextErrors.email) emailRef.current?.focus();
+        else if (nextErrors.message) messageRef.current?.focus();
+        return;
+      }
+
+      if (!onSubmit) {
+        setStatus("error");
+        setSubmitError(
+          "Direct submission is not connected yet. Copy hello@a3flow.studio or open our Fiverr profile to start immediately."
+        );
+        return;
+      }
+
+      setStatus("submitting");
+      setSubmitError(null);
+      try {
+        await onSubmit({
+          name: name.trim(),
+          email: email.trim(),
+          scope: `${selectedScopes.join(", ")} | ${engagement} | ${timeline}`,
+          message: message.trim(),
+        });
+        setStatus("success");
+        setName("");
+        setEmail("");
+        setMessage("");
+        setErrors({});
+      } catch {
+        setStatus("error");
+        setSubmitError(
+          "Something interrupted the submission. Your details are still saved below. Try again, or reach us by email or Fiverr."
+        );
+      }
+    },
+    [email, engagement, message, name, onSubmit, selectedScopes, timeline]
+  );
+
+  const resetStatus = useCallback(() => {
+    setStatus("idle");
+    setSubmitError(null);
+  }, []);
 
   const isSubmitting = status === "submitting";
 
@@ -79,270 +260,326 @@ export function ContactSection({ onSubmit }: ContactSectionProps) {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="bg-[var(--a3-bg)] px-[5vw] py-24 lg:py-32"
+      className="border-t border-[var(--a3-line)] bg-[var(--a3-bg)] px-[5vw] py-24 lg:py-36"
     >
-      <div className="flex flex-col gap-12 lg:gap-16">
-        <HairlineDraw />
-
-        <div className="flex flex-col gap-4">
+      <div className="mx-auto max-w-4xl">
+        {/* Centered Quiet Header */}
+        <div className="text-center">
           <h2
             id="contact-heading"
-            className="m-0 max-w-4xl font-display text-[clamp(2.75rem,6vw,5.25rem)] font-medium leading-[0.95] tracking-[-0.04em] text-[var(--a3-ink)]"
+            className="m-0 font-display text-[clamp(2.5rem,5.4vw,4.75rem)] font-medium leading-[0.96] tracking-[-0.036em] text-[var(--a3-ink)]"
           >
-            <MaskedLineReveal>Have an idea?</MaskedLineReveal>
-            <MaskedLineReveal delay={0.08}>
-              <span className="font-light text-[var(--a3-mute)]">
-                Let’s move it.
-              </span>
-            </MaskedLineReveal>
+            Begin a Project
           </h2>
-          <p className="m-0 max-w-xl text-base leading-[1.65] text-[var(--a3-soft)]">
-            {CONTACT_CONTENT.description}
+          <p className="mx-auto mt-4 max-w-md text-[0.9375rem] leading-[1.6] text-[var(--a3-soft)]">
+            Three founders. Direct reply under 24 hours.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-x-12">
-          {/* Left: Availability Horizon & Direct Channels */}
-          <div className="flex flex-col justify-between gap-10 lg:col-span-7">
-            {/* Sequential Scroll-Triggered 6-Month Availability Horizon */}
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs">
-                <span className="font-medium text-[var(--a3-ink)]">
-                  Studio Availability Rhythm
+        <AnimatePresence mode="wait">
+          {status === "success" ? (
+            <motion.div
+              key="statement-success"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.32, ease: STUDIO_EASE }}
+              className="mt-16 border-y border-[var(--a3-line-strong)] py-14 text-center"
+            >
+              <span className="mx-auto mb-5 inline-flex size-10 items-center justify-center bg-[var(--a3-ink)] text-[var(--a3-on-ink)]">
+                <Check aria-hidden="true" className="size-5" />
+              </span>
+              <h3 className="m-0 font-display text-2xl font-medium tracking-[-0.02em] text-[var(--a3-ink)]">
+                Note sent.
+              </h3>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-[1.65] text-[var(--a3-soft)]">
+                One of our three founders will respond within 24 hours.
+              </p>
+              <button
+                type="button"
+                onClick={resetStatus}
+                className="mt-6 min-h-[44px] cursor-pointer border border-[var(--a3-line-strong)] bg-transparent px-6 text-xs font-medium text-[var(--a3-ink)] transition-colors hover:bg-[var(--a3-ink)] hover:text-[var(--a3-on-ink)]"
+              >
+                Send another note
+              </button>
+            </motion.div>
+          ) : (
+            <motion.form
+              key="statement-form"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              noValidate
+              onSubmit={handleSubmit}
+              className="mt-14 sm:mt-16"
+            >
+              {/* Conversational Monograph Statement */}
+              <div className="font-display text-[clamp(1.25rem,2.45vw,2rem)] font-light leading-[2] tracking-[-0.02em] text-[var(--a3-ink)]">
+                <span>Hello A3Flow, my name is </span>
+
+                <span className="inline-flex w-full max-w-[14rem] flex-col align-top sm:w-52">
+                  <input
+                    ref={nameRef}
+                    id="statement-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    disabled={isSubmitting}
+                    value={name}
+                    onChange={(e) => handleChange("name", e.target.value)}
+                    onBlur={() => handleBlur("name")}
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={
+                      errors.name ? "statement-name-error" : undefined
+                    }
+                    placeholder="Jane Doe"
+                    className="min-h-[44px] w-full border-0 border-b border-[var(--a3-line-strong)] bg-transparent px-1 pb-0.5 text-center font-display text-[1em] font-normal text-[var(--a3-ink)] placeholder:text-[var(--a3-mute)]/55 focus:border-[var(--a3-ink)] focus:outline-none disabled:opacity-50"
+                  />
+                  <label
+                    htmlFor="statement-name"
+                    className="mt-1 text-center font-sans text-xs font-normal tracking-normal text-[var(--a3-mute)]"
+                  >
+                    Name *
+                  </label>
                 </span>
-                <span className="text-[var(--a3-mute)]">
-                  Accepting select commissions · Worldwide
-                </span>
-              </div>
-              <ol className="m-0 grid list-none grid-cols-3 gap-2.5 p-0 sm:grid-cols-6">
-                {HORIZON_MONTHS.map((m, idx) => (
-                  <li key={m.label} className="flex flex-col gap-2">
-                    <div
-                      aria-hidden="true"
-                      className="relative flex h-20 items-end overflow-hidden rounded-xl border border-[var(--a3-line)] bg-[var(--a3-surface)] p-1"
-                    >
-                      <motion.div
-                        initial={{ scaleY: 0 }}
-                        whileInView={{ scaleY: 1 }}
-                        viewport={{ once: true, amount: "some" }}
-                        transition={{
-                          duration: 0.72,
-                          delay: idx * 0.07,
-                          ease: STUDIO_EASE,
-                        }}
-                        style={{ height: `${Math.round(m.fill * 100)}%` }}
-                        className={`w-full origin-bottom rounded-lg ${
-                          m.status === "Active"
-                            ? "bg-[var(--a3-ink)]"
-                            : "bg-[var(--a3-line-strong)]/45"
+
+                <span>. I am looking to build </span>
+
+                <span className="inline-flex flex-wrap items-center gap-1.5 align-baseline">
+                  {CONTACT_PILLARS.map((pillar) => {
+                    const active = selectedScopes.includes(pillar);
+                    return (
+                      <button
+                        key={pillar}
+                        type="button"
+                        disabled={isSubmitting}
+                        aria-pressed={active}
+                        onClick={() => toggleScope(pillar)}
+                        className={`inline-flex min-h-[44px] cursor-pointer items-center border px-3 font-sans text-sm font-medium transition-colors disabled:opacity-50 ${
+                          active
+                            ? "border-[var(--a3-ink)] bg-[var(--a3-ink)] text-[var(--a3-on-ink)]"
+                            : "border-[var(--a3-line-strong)] bg-transparent text-[var(--a3-ink)] hover:border-[var(--a3-ink)]"
                         }`}
-                      />
-                    </div>
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-medium text-[var(--a3-ink)]">
-                        {m.label}
-                      </span>
-                      <span className="text-[var(--a3-mute)]">{m.status}</span>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
+                      >
+                        {pillar}
+                      </button>
+                    );
+                  })}
+                </span>
 
-            {/* Fiverr & Direct Channels */}
-            <div className="flex flex-col gap-5 pt-2">
-              <HairlineDraw />
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <MagneticButton strength={0.2}>
-                  <a
-                    href={CONTACT_CONTENT.fiverrUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2.5 rounded-full bg-[var(--a3-ink)] py-2.5 pl-5 pr-2.5 text-sm font-medium text-[var(--a3-on-ink)] transition-opacity hover:opacity-88"
+                <span> via </span>
+
+                <span className="inline-flex flex-wrap items-center gap-1.5 align-baseline">
+                  {ENGAGEMENT_PATHS.map((path) => {
+                    const active = engagement === path;
+                    return (
+                      <button
+                        key={path}
+                        type="button"
+                        disabled={isSubmitting}
+                        aria-pressed={active}
+                        onClick={() => setEngagement(path)}
+                        className={`inline-flex min-h-[44px] cursor-pointer items-center border-0 border-b px-1 font-display text-[0.95em] transition-colors disabled:opacity-50 ${
+                          active
+                            ? "border-[var(--a3-ink)] font-medium text-[var(--a3-ink)]"
+                            : "border-[var(--a3-line)] font-light text-[var(--a3-mute)] hover:border-[var(--a3-ink)] hover:text-[var(--a3-ink)]"
+                        } bg-transparent`}
+                      >
+                        {path}
+                      </button>
+                    );
+                  })}
+                </span>
+
+                <span> on a </span>
+
+                <span className="inline-flex flex-wrap items-center gap-1.5 align-baseline">
+                  {TIMELINE_OPTIONS.map((option) => {
+                    const active = timeline === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        disabled={isSubmitting}
+                        aria-pressed={active}
+                        onClick={() => setTimeline(option)}
+                        className={`inline-flex min-h-[44px] cursor-pointer items-center border-0 border-b px-1 font-display text-[0.95em] transition-colors disabled:opacity-50 ${
+                          active
+                            ? "border-[var(--a3-ink)] font-medium text-[var(--a3-ink)]"
+                            : "border-[var(--a3-line)] font-light text-[var(--a3-mute)] hover:border-[var(--a3-ink)] hover:text-[var(--a3-ink)]"
+                        } bg-transparent`}
+                      >
+                        {option}
+                      </button>
+                    );
+                  })}
+                </span>
+
+                <span> schedule. Reach me at </span>
+
+                <span className="inline-flex w-full max-w-[18rem] flex-col align-top sm:w-64">
+                  <input
+                    ref={emailRef}
+                    id="statement-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    disabled={isSubmitting}
+                    value={email}
+                    onChange={(e) => handleChange("email", e.target.value)}
+                    onBlur={() => handleBlur("email")}
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={
+                      errors.email ? "statement-email-error" : undefined
+                    }
+                    placeholder="jane@company.com"
+                    className="min-h-[44px] w-full border-0 border-b border-[var(--a3-line-strong)] bg-transparent px-1 pb-0.5 text-center font-display text-[0.92em] font-normal text-[var(--a3-ink)] placeholder:text-[var(--a3-mute)]/55 focus:border-[var(--a3-ink)] focus:outline-none disabled:opacity-50"
+                  />
+                  <label
+                    htmlFor="statement-email"
+                    className="mt-1 text-center font-sans text-xs font-normal tracking-normal text-[var(--a3-mute)]"
                   >
-                    <span>{CONTACT_CONTENT.fiverrLabel}</span>
-                    <span className="inline-flex size-7 items-center justify-center rounded-full bg-[var(--a3-on-ink)] text-[var(--a3-ink)]">
-                      <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                    </span>
-                  </a>
-                </MagneticButton>
-                <a
-                  href={`mailto:${CONTACT_CONTENT.email}`}
-                  className="a3-link-line text-sm font-medium text-[var(--a3-ink)]"
-                >
-                  <span>{CONTACT_CONTENT.email}</span>
-                </a>
+                    Email *
+                  </label>
+                </span>
+
+                <span>.</span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[var(--a3-mute)]">
-                {CONTACT_CONTENT.socials.map((s) => (
-                  <a
-                    key={s.label}
-                    href={s.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[var(--a3-soft)] transition-colors hover:text-[var(--a3-ink)]"
-                  >
-                    <span>{s.label}</span>
-                    <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                  </a>
-                ))}
-                <span>·</span>
-                <span>{CONTACT_CONTENT.slaNote}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Sleek Underline Inquiry Form */}
-          <div className="lg:col-span-5">
-            <AnimatePresence mode="wait">
-              {status === "success" ? (
-                <motion.div
-                  key="contact-success"
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.35, ease: STUDIO_EASE }}
-                  className="flex flex-col items-start gap-4 rounded-2xl border border-[var(--a3-line)] bg-[var(--a3-surface)] p-8"
-                >
-                  <span className="inline-flex size-10 items-center justify-center rounded-full bg-[var(--a3-ink)] text-[var(--a3-on-ink)]">
-                    <Check aria-hidden="true" className="size-5" />
-                  </span>
-                  <p className="m-0 font-display text-xl font-medium text-[var(--a3-ink)]">
-                    Message sent.
-                  </p>
-                  <p className="m-0 text-sm leading-[1.65] text-[var(--a3-soft)]">
-                    {CONTACT_CONTENT.successMessage}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setStatus("idle")}
-                    className="mt-2 cursor-pointer border-0 bg-transparent p-0 text-sm font-medium text-[var(--a3-ink)] underline underline-offset-4"
-                  >
-                    Send another inquiry
-                  </button>
-                </motion.div>
-              ) : (
-                <motion.form
-                  key="contact-form"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.25 }}
-                  onSubmit={handleSubmit}
-                  className="flex flex-col gap-7"
-                >
-                  <div className="flex flex-col gap-2">
-                    <label
-                      htmlFor="contact-name"
-                      className="text-xs font-medium text-[var(--a3-mute)]"
-                    >
-                      {CONTACT_CONTENT.nameLabel}
-                    </label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      required
-                      disabled={isSubmitting}
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      placeholder={CONTACT_CONTENT.namePlaceholder}
-                      className="border-0 border-b border-[var(--a3-line-strong)] bg-transparent px-0 py-3 text-base text-[var(--a3-ink)] placeholder:text-[var(--a3-mute)]/60 focus:border-[var(--a3-ink)] focus:outline-none disabled:opacity-55"
-                    />
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-                    <label
-                      htmlFor="contact-email"
-                      className="text-xs font-medium text-[var(--a3-mute)]"
-                    >
-                      {CONTACT_CONTENT.emailLabel}
-                    </label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      required
-                      disabled={isSubmitting}
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      placeholder={CONTACT_CONTENT.emailPlaceholder}
-                      className="border-0 border-b border-[var(--a3-line-strong)] bg-transparent px-0 py-3 text-base text-[var(--a3-ink)] placeholder:text-[var(--a3-mute)]/60 focus:border-[var(--a3-ink)] focus:outline-none disabled:opacity-55"
-                    />
-                  </div>
-
-                  <div className="flex flex-col gap-3">
-                    <span className="text-xs font-medium text-[var(--a3-mute)]">
-                      {CONTACT_CONTENT.scopeLabel}
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      {CONTACT_CONTENT.scopes.map((option) => {
-                        const active = scope === option;
-                        return (
-                          <button
-                            key={option}
-                            type="button"
-                            disabled={isSubmitting}
-                            onClick={() => setScope(option)}
-                            aria-pressed={active}
-                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-55 ${
-                              active
-                                ? "bg-[var(--a3-ink)] text-[var(--a3-on-ink)]"
-                                : "border border-[var(--a3-line)] text-[var(--a3-soft)] hover:border-[var(--a3-ink)] hover:text-[var(--a3-ink)]"
-                            }`}
-                          >
-                            {option}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-2">
-                    <label
-                      htmlFor="contact-message"
-                      className="text-xs font-medium text-[var(--a3-mute)]"
-                    >
-                      {CONTACT_CONTENT.messageLabel}
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      required
-                      disabled={isSubmitting}
-                      rows={3}
-                      value={message}
-                      onChange={(event) => setMessage(event.target.value)}
-                      placeholder={CONTACT_CONTENT.messagePlaceholder}
-                      className="resize-none border-0 border-b border-[var(--a3-line-strong)] bg-transparent px-0 py-3 text-base leading-[1.6] text-[var(--a3-ink)] placeholder:text-[var(--a3-mute)]/60 focus:border-[var(--a3-ink)] focus:outline-none disabled:opacity-55"
-                    />
-                  </div>
-
-                  {errorText ? (
-                    <p role="alert" className="m-0 text-xs text-[var(--a3-ink)]">
-                      {errorText}
+              {/* Inline Errors for Statement Fields */}
+              {errors.name || errors.email ? (
+                <div className="mt-4 flex flex-col gap-1 text-xs text-[var(--a3-ink)]">
+                  {errors.name ? (
+                    <p id="statement-name-error" role="alert" className="m-0">
+                      {errors.name}
                     </p>
                   ) : null}
+                  {errors.email ? (
+                    <p id="statement-email-error" role="alert" className="m-0">
+                      {errors.email}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
 
-                  <div>
-                    <MagneticButton strength={0.2}>
-                      <button
-                        type="submit"
-                        disabled={status === "submitting"}
-                        className="inline-flex cursor-pointer items-center gap-3 rounded-full bg-[var(--a3-ink)] py-2.5 pl-6 pr-2.5 text-sm font-medium text-[var(--a3-on-ink)] transition-opacity hover:opacity-88 disabled:opacity-50"
-                      >
-                        <span>
-                          {status === "submitting"
-                            ? CONTACT_CONTENT.sendingLabel
-                            : CONTACT_CONTENT.submitLabel}
-                        </span>
-                        <span className="inline-flex size-7 items-center justify-center rounded-full bg-[var(--a3-on-ink)] text-[var(--a3-ink)]">
-                          <ArrowRight aria-hidden="true" className="size-3.5" />
-                        </span>
-                      </button>
-                    </MagneticButton>
-                  </div>
-                </motion.form>
+              {/* Project Notes Divider & Textarea */}
+              <div className="mt-10 border-t border-[var(--a3-line)] pt-8">
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="statement-message"
+                    className="text-xs font-medium text-[var(--a3-soft)]"
+                  >
+                    Project notes *
+                  </label>
+                  <textarea
+                    ref={messageRef}
+                    id="statement-message"
+                    name="message"
+                    required
+                    disabled={isSubmitting}
+                    rows={3}
+                    value={message}
+                    onChange={(e) => handleChange("message", e.target.value)}
+                    onBlur={() => handleBlur("message")}
+                    aria-invalid={Boolean(errors.message)}
+                    aria-describedby={
+                      errors.message ? "statement-message-error" : undefined
+                    }
+                    placeholder="Share context, references, or what success looks like for this build."
+                    className="min-h-[96px] resize-y border-0 border-b border-[var(--a3-line-strong)] bg-transparent px-0 py-2.5 text-base leading-[1.6] text-[var(--a3-ink)] placeholder:text-[var(--a3-mute)]/60 focus:border-[var(--a3-ink)] focus:outline-none disabled:opacity-50"
+                  />
+                  {errors.message ? (
+                    <p
+                      id="statement-message-error"
+                      role="alert"
+                      className="m-0 text-xs text-[var(--a3-ink)]"
+                    >
+                      {errors.message}
+                    </p>
+                  ) : null}
+                </div>
+
+                {submitError ? (
+                  <p
+                    role="alert"
+                    className="m-0 mt-6 border border-[var(--a3-ink)] bg-[var(--a3-surface)] p-4 text-xs leading-[1.6] text-[var(--a3-ink)]"
+                  >
+                    {submitError}
+                  </p>
+                ) : null}
+
+                <div className="mt-10 flex justify-center">
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="inline-flex min-h-[50px] cursor-pointer items-center gap-3 bg-[var(--a3-ink)] px-9 text-sm font-medium text-[var(--a3-on-ink)] transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <span>{isSubmitting ? "Sending note..." : "Send Note"}</span>
+                    <ArrowRight aria-hidden="true" className="size-4" />
+                  </button>
+                </div>
+              </div>
+            </motion.form>
+          )}
+        </AnimatePresence>
+
+        {/* Quiet 4-Column Bottom Directory */}
+        <div className="mt-16 grid grid-cols-2 gap-6 border-t border-[var(--a3-line)] pt-8 text-xs sm:grid-cols-4">
+          <div className="flex flex-col gap-2">
+            <span className="text-[var(--a3-mute)]">Email</span>
+            <button
+              type="button"
+              onClick={copyEmail}
+              className="inline-flex min-h-[44px] w-fit cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 text-left font-medium text-[var(--a3-ink)] transition-opacity hover:opacity-70"
+            >
+              {copied ? (
+                <Check aria-hidden="true" className="size-3.5" />
+              ) : (
+                <Copy aria-hidden="true" className="size-3.5" />
               )}
-            </AnimatePresence>
+              <span>{copied ? "Copied" : CONTACT_CONTENT.email}</span>
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-[var(--a3-mute)]">Escrow</span>
+            <a
+              href={CONTACT_CONTENT.fiverrUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[44px] w-fit items-center gap-1 font-medium text-[var(--a3-ink)] transition-opacity hover:opacity-70"
+            >
+              <span>Fiverr Studio</span>
+              <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            </a>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-[var(--a3-mute)]">Studio time</span>
+            <span className="inline-flex min-h-[44px] items-center font-medium text-[var(--a3-ink)] tabular-nums">
+              {studioTime}
+            </span>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <span className="text-[var(--a3-mute)]">Channels</span>
+            <div className="flex flex-wrap items-center gap-4">
+              {CONTACT_CONTENT.socials.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-1 font-medium text-[var(--a3-ink)] transition-opacity hover:opacity-70"
+                >
+                  <span>{s.label}</span>
+                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </div>

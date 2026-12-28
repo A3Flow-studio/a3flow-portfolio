@@ -11,11 +11,10 @@ import { useReducedMotion } from "../../lib/motion";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 
 interface FooterProps {
-  currentRoute?: "/" | "/works";
-  onNavigate?: (path: "/" | "/works", hash?: string) => void;
+  onNavigate: (path: string, hash?: string) => void;
 }
 
-export function Footer({ currentRoute = "/", onNavigate }: FooterProps) {
+export function Footer({ onNavigate }: FooterProps) {
   const { handleAnchor } = useSmoothScroll();
   const reducedMotion = useReducedMotion();
 
@@ -32,13 +31,9 @@ export function Footer({ currentRoute = "/", onNavigate }: FooterProps) {
     ) {
       return;
     }
-    if (currentRoute === "/works" && onNavigate) {
+    if (href.startsWith("/")) {
       event.preventDefault();
-      if (href === "#works") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        onNavigate("/", href);
-      }
+      onNavigate(href);
       return;
     }
     handleAnchor(event);
@@ -132,11 +127,7 @@ export function Footer({ currentRoute = "/", onNavigate }: FooterProps) {
               {NAV_ITEMS.map((item) => (
                 <li key={item.href}>
                   <a
-                    href={
-                      currentRoute === "/works" && item.href === "#works"
-                        ? "/works"
-                        : item.href
-                    }
+                    href={item.href}
                     onClick={(event) => handleFooterLink(event, item.href)}
                     className="text-[var(--a3-footer-soft)] transition-colors hover:text-[var(--a3-footer-ink)]"
                   >

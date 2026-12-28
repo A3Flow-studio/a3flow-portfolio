@@ -2,27 +2,22 @@ import { MotionConfig } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import type { A3Theme, ContactSubmission } from "../data/a3flowContent";
 import { useReducedMotion } from "../lib/motion";
+import { getPageTitle, type ResolvedRoute, resolveRoute } from "../lib/routes";
 import { ApproachSection } from "../components/sections/ApproachSection";
 import { ContactSection } from "../components/sections/ContactSection";
-import { ExperimentalLabSection } from "../components/sections/ExperimentalLabSection";
 import { ServicesSection } from "../components/sections/ServicesSection";
 import { Footer } from "../components/layout/Footer";
 import { Header } from "../components/layout/Header";
 import { HeroSection } from "../components/hero/HeroSection";
 import { IntroChoreography } from "../components/layout/IntroChoreography";
 import { StudioCursor } from "../components/ui/MotionPrimitives";
-import { PeopleSection } from "../components/sections/PeopleSection";
 import { SmoothScrollProvider } from "../components/layout/SmoothScrollProvider";
 import { StudioSection } from "../components/sections/StudioSection";
+import { AboutPage } from "./AboutPage";
+import { ServicesPage } from "./ServicesPage";
+import { WorkDetailPage } from "./WorkDetailPage";
 import { WorksArchivePage } from "./WorksArchivePage";
 import { WorksSection } from "../components/works/WorksSection";
-
-type AppRoute = "/" | "/works";
-
-function resolveRoute(pathname: string): AppRoute {
-  const normalized = pathname.toLowerCase().replace(/\/+$/, "") || "/";
-  return normalized === "/works" ? "/works" : "/";
-}
 
 interface A3FlowPageProps {
   defaultTheme?: A3Theme;
@@ -34,13 +29,15 @@ export function A3FlowPage({
   onContactSubmit,
 }: A3FlowPageProps) {
   const reducedMotion = useReducedMotion();
-  const [route, setRoute] = useState<AppRoute>(() =>
-    typeof window !== "undefined" ? resolveRoute(window.location.pathname) : "/"
+  const [route, setRoute] = useState<ResolvedRoute>(() =>
+    typeof window !== "undefined"
+      ? resolveRoute(window.location.pathname)
+      : { kind: "home", path: "/" }
   );
 
   const initialSkipIntro =
     reducedMotion ||
-    route === "/works" ||
+    route.kind !== "home" ||
     (typeof window !== "undefined" && window.scrollY > 40);
 
   const [theme, setTheme] = useState<A3Theme>(defaultTheme);
@@ -52,10 +49,14 @@ export function A3FlowPage({
   }, []);
 
   const navigateTo = useCallback(
-    (path: AppRoute, hash?: string) => {
+    (path: string, hash?: string) => {
+      const hashIndex = path.indexOf("#");
+      const rawPath = hashIndex >= 0 ? path.slice(0, hashIndex) || "/" : path;
+      const rawHash = hash ?? (hashIndex >= 0 ? path.slice(hashIndex) : "");
       const cleanHash =
-        hash && hash.startsWith("#") && hash.length > 1 ? hash : "";
-      const targetUrl = `${path}${cleanHash}`;
+        rawHash && rawHash.startsWith("#") && rawHash.length > 1 ? rawHash : "";
+      const nextRoute = resolveRoute(rawPath);
+      const targetUrl = `${nextRoute.path}${cleanHash}`;
 
       if (
         typeof window !== "undefined" &&
@@ -64,7 +65,7 @@ export function A3FlowPage({
         window.history.pushState(null, "", targetUrl);
       }
 
-      setRoute(path);
+      setRoute(nextRoute);
       setIntroDone(true);
       setNavHiddenByPortal(false);
 
@@ -93,7 +94,7 @@ export function A3FlowPage({
       const nextRoute = resolveRoute(window.location.pathname);
       setRoute(nextRoute);
       setNavHiddenByPortal(false);
-      if (nextRoute === "/works") {
+      if (nextRoute.kind !== "home") {
         setIntroDone(true);
         window.scrollTo({ top: 0, behavior: "auto" });
       }
@@ -103,17 +104,14 @@ export function A3FlowPage({
   }, []);
 
   useEffect(() => {
-    document.title =
-      route === "/works"
-        ? "A3Flow® | Selected Works"
-        : "A3Flow® | Creative Technology Studio";
+    document.title = getPageTitle(route);
   }, [route]);
 
   useEffect(() => {
-    if (reducedMotion || route === "/works") {
+    if (reducedMotion || route.kind !== "home") {
       setIntroDone(true);
     }
-  }, [reducedMotion, route]);
+  }, [reducedMotion, route.kind]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -135,7 +133,7 @@ export function A3FlowPage({
             Skip to content
           </a>
 
-          {route === "/" && !introDone ? (
+          {route.kind === "home" && !introDone ? (
             <IntroChoreography onComplete={handleIntroComplete} />
           ) : null}
           <StudioCursor />
@@ -143,7 +141,7 @@ export function A3FlowPage({
           <Header
             theme={theme}
             ready={introDone}
-            hidden={route === "/" && navHiddenByPortal}
+            hidden={route.kind === "home" && navHiddenByPortal}
             currentRoute={route}
             onNavigate={navigateTo}
             onToggleTheme={() =>
@@ -155,8 +153,17 @@ export function A3FlowPage({
             id="a3-main"
             className="relative z-10 bg-[var(--a3-bg)] shadow-[0_28px_70px_-28px_rgba(0,0,0,0.28)]"
           >
-            {route === "/works" ? (
-              <WorksArchivePage onBackHome={(hash) => navigateTo("/", hash)} />
+            {route.kind === "works" ? (
+              <WorksArchivePage onNavigate={navigateTo} />
+            ) : route.kind === "work-detail" ? (
+              <WorkDetailPage
+                project={route.project}
+                onNavigate={navigateTo}
+              />
+            ) : route.kind === "services" ? (
+              <ServicesPage />
+            ) : route.kind === "about" ? (
+              <AboutPage onNavigate={navigateTo} />
             ) : (
               <>
                 <HeroSection
@@ -164,17 +171,21 @@ export function A3FlowPage({
                   onPortalZoomChange={setNavHiddenByPortal}
                 />
                 <StudioSection />
-                <WorksSection onOpenArchive={() => navigateTo("/works")} />
+                <WorksSection
+                  onOpenArchive={() => navigateTo("/works")}
+                  onOpenProject={(project) =>
+                    navigateTo(`/works/${project.id}`)
+                  }
+                />
                 <ApproachSection />
                 <ServicesSection />
-                <ExperimentalLabSection />
-                <PeopleSection />
-                <ContactSection onSubmit={onContactSubmit} />
               </>
             )}
+
+            <ContactSection onSubmit={onContactSubmit} />
           </main>
 
-          <Footer currentRoute={route} onNavigate={navigateTo} />
+          <Footer onNavigate={navigateTo} />
         </div>
       </SmoothScrollProvider>
     </MotionConfig>
