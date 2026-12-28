@@ -11,9 +11,9 @@ import {
   MagneticButton,
   MaskedLineReveal,
   STUDIO_EASE,
-} from "./MotionPrimitives";
-import { WorkPreviewVisual } from "./WorkPreviewVisual";
-import { WorksHoverList } from "./WorksHoverList";
+} from "../components/ui/MotionPrimitives";
+import { WorkPreviewVisual } from "../components/works/WorkPreviewVisual";
+import { WorksHoverList } from "../components/works/WorksHoverList";
 
 interface WorksArchivePageProps {
   onBackHome: (hash?: string) => void;
@@ -61,6 +61,15 @@ export function WorksArchivePage({ onBackHome }: WorksArchivePageProps) {
           <a
             href="/"
             onClick={(event) => {
+              if (
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button !== 0
+              ) {
+                return;
+              }
               event.preventDefault();
               onBackHome();
             }}
@@ -251,6 +260,15 @@ export function WorksArchivePage({ onBackHome }: WorksArchivePageProps) {
             <a
               href="/#contact"
               onClick={(event) => {
+                if (
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey ||
+                  event.button !== 0
+                ) {
+                  return;
+                }
                 event.preventDefault();
                 onBackHome("#contact");
               }}

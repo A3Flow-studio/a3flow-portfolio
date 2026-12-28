@@ -4,13 +4,13 @@ import { type FormEvent, useState } from "react";
 import {
   CONTACT_CONTENT,
   type ContactSubmission,
-} from "../data/a3flowContent";
+} from "../../data/a3flowContent";
 import {
   HairlineDraw,
   MagneticButton,
   MaskedLineReveal,
   STUDIO_EASE,
-} from "./MotionPrimitives";
+} from "../ui/MotionPrimitives";
 
 interface ContactSectionProps {
   onSubmit?: (submission: ContactSubmission) => Promise<void> | void;
@@ -37,20 +37,32 @@ export function ContactSection({ onSubmit }: ContactSectionProps) {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
     if (!name.trim() || !email.trim() || !message.trim()) {
       setStatus("error");
       setErrorText("Please fill in your name, email, and project overview.");
       return;
     }
 
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      setStatus("error");
+      setErrorText("Please enter a valid email address.");
+      return;
+    }
+
+    if (!onSubmit) {
+      setStatus("error");
+      setErrorText(
+        "Direct form submission is not yet connected — please email us or reach out via Fiverr."
+      );
+      return;
+    }
+
     setStatus("submitting");
     setErrorText(null);
     try {
-      if (onSubmit) {
-        await onSubmit({ name, email, scope, message });
-      } else {
-        await new Promise((resolve) => window.setTimeout(resolve, 450));
-      }
+      await onSubmit({ name, email, scope, message });
       setStatus("success");
       setName("");
       setEmail("");
@@ -60,6 +72,8 @@ export function ContactSection({ onSubmit }: ContactSectionProps) {
       setErrorText(CONTACT_CONTENT.errorMessage);
     }
   };
+
+  const isSubmitting = status === "submitting";
 
   return (
     <section
@@ -216,7 +230,6 @@ export function ContactSection({ onSubmit }: ContactSectionProps) {
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.25 }}
                   onSubmit={handleSubmit}
-                  noValidate
                   className="flex flex-col gap-7"
                 >
                   <div className="flex flex-col gap-2">
@@ -230,10 +243,11 @@ export function ContactSection({ onSubmit }: ContactSectionProps) {
                       id="contact-name"
                       type="text"
                       required
+                      disabled={isSubmitting}
                       value={name}
                       onChange={(event) => setName(event.target.value)}
                       placeholder={CONTACT_CONTENT.namePlaceholder}
-                      className="border-0 border-b border-[var(--a3-line-strong)] bg-transparent px-0 py-3 text-base text-[var(--a3-ink)] placeholder:text-[var(--a3-mute)]/60 focus:border-[var(--a3-ink)] focus:outline-none"
+                      className="border-0 border-b border-[var(--a3-line-strong)] bg-transparent px-0 py-3 text-base text-[var(--a3-ink)] placeholder:text-[var(--a3-mute)]/60 focus:border-[var(--a3-ink)] focus:outline-none disabled:opacity-55"
                     />
                   </div>
 
@@ -248,10 +262,11 @@ export function ContactSection({ onSubmit }: ContactSectionProps) {
                       id="contact-email"
                       type="email"
                       required
+                      disabled={isSubmitting}
                       value={email}
                       onChange={(event) => setEmail(event.target.value)}
                       placeholder={CONTACT_CONTENT.emailPlaceholder}
-                      className="border-0 border-b border-[var(--a3-line-strong)] bg-transparent px-0 py-3 text-base text-[var(--a3-ink)] placeholder:text-[var(--a3-mute)]/60 focus:border-[var(--a3-ink)] focus:outline-none"
+                      className="border-0 border-b border-[var(--a3-line-strong)] bg-transparent px-0 py-3 text-base text-[var(--a3-ink)] placeholder:text-[var(--a3-mute)]/60 focus:border-[var(--a3-ink)] focus:outline-none disabled:opacity-55"
                     />
                   </div>
 
@@ -266,9 +281,10 @@ export function ContactSection({ onSubmit }: ContactSectionProps) {
                           <button
                             key={option}
                             type="button"
+                            disabled={isSubmitting}
                             onClick={() => setScope(option)}
                             aria-pressed={active}
-                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                            className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-55 ${
                               active
                                 ? "bg-[var(--a3-ink)] text-[var(--a3-on-ink)]"
                                 : "border border-[var(--a3-line)] text-[var(--a3-soft)] hover:border-[var(--a3-ink)] hover:text-[var(--a3-ink)]"
@@ -291,11 +307,12 @@ export function ContactSection({ onSubmit }: ContactSectionProps) {
                     <textarea
                       id="contact-message"
                       required
+                      disabled={isSubmitting}
                       rows={3}
                       value={message}
                       onChange={(event) => setMessage(event.target.value)}
                       placeholder={CONTACT_CONTENT.messagePlaceholder}
-                      className="resize-none border-0 border-b border-[var(--a3-line-strong)] bg-transparent px-0 py-3 text-base leading-[1.6] text-[var(--a3-ink)] placeholder:text-[var(--a3-mute)]/60 focus:border-[var(--a3-ink)] focus:outline-none"
+                      className="resize-none border-0 border-b border-[var(--a3-line-strong)] bg-transparent px-0 py-3 text-base leading-[1.6] text-[var(--a3-ink)] placeholder:text-[var(--a3-mute)]/60 focus:border-[var(--a3-ink)] focus:outline-none disabled:opacity-55"
                     />
                   </div>
 

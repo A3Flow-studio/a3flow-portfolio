@@ -5,7 +5,7 @@ import {
   useSpring,
 } from "motion/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { useMediaQuery, useReducedMotion } from "../lib/motion";
+import { useMediaQuery, useReducedMotion } from "../../lib/motion";
 
 export const STUDIO_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -73,37 +73,6 @@ export function HairlineDraw({
       transition={{ duration: 0.85, delay, ease: STUDIO_EASE }}
       className={`h-px w-full origin-left ${className}`}
     />
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* CurtainMedia — Clip-path + scale settle reveal for studio photography      */
-/* -------------------------------------------------------------------------- */
-interface CurtainMediaProps {
-  children: ReactNode;
-  className?: string;
-  delay?: number;
-}
-
-export function CurtainMedia({
-  children,
-  className = "",
-  delay = 0,
-}: CurtainMediaProps) {
-  return (
-    <motion.div
-      className={className}
-      initial={{ clipPath: "inset(100% 0% 0% 0%)", scale: 1.04 }}
-      whileInView={{ clipPath: "inset(0% 0% 0% 0%)", scale: 1 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{
-        duration: 0.92,
-        delay,
-        ease: [0.76, 0, 0.24, 1],
-      }}
-    >
-      {children}
-    </motion.div>
   );
 }
 

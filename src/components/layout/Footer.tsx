@@ -1,18 +1,48 @@
 import { ArrowUpRight } from "lucide-react";
 import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
-import type { PointerEvent } from "react";
+import type { MouseEvent, PointerEvent } from "react";
 import {
   BRAND,
   CONTACT_CONTENT,
   FOOTER_CONTENT,
   NAV_ITEMS,
-} from "../data/a3flowContent";
-import { useReducedMotion } from "../lib/motion";
+} from "../../data/a3flowContent";
+import { useReducedMotion } from "../../lib/motion";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 
-export function Footer() {
+interface FooterProps {
+  currentRoute?: "/" | "/works";
+  onNavigate?: (path: "/" | "/works", hash?: string) => void;
+}
+
+export function Footer({ currentRoute = "/", onNavigate }: FooterProps) {
   const { handleAnchor } = useSmoothScroll();
   const reducedMotion = useReducedMotion();
+
+  const handleFooterLink = (
+    event: MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    if (currentRoute === "/works" && onNavigate) {
+      event.preventDefault();
+      if (href === "#works") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        onNavigate("/", href);
+      }
+      return;
+    }
+    handleAnchor(event);
+  };
 
   const sx = useMotionValue(50);
   const sy = useMotionValue(35);
@@ -102,8 +132,12 @@ export function Footer() {
               {NAV_ITEMS.map((item) => (
                 <li key={item.href}>
                   <a
-                    href={item.href}
-                    onClick={handleAnchor}
+                    href={
+                      currentRoute === "/works" && item.href === "#works"
+                        ? "/works"
+                        : item.href
+                    }
+                    onClick={(event) => handleFooterLink(event, item.href)}
                     className="text-[var(--a3-footer-soft)] transition-colors hover:text-[var(--a3-footer-ink)]"
                   >
                     {item.label}
@@ -113,7 +147,7 @@ export function Footer() {
               <li>
                 <a
                   href="#contact"
-                  onClick={handleAnchor}
+                  onClick={(event) => handleFooterLink(event, "#contact")}
                   className="text-[var(--a3-footer-soft)] transition-colors hover:text-[var(--a3-footer-ink)]"
                 >
                   Contact

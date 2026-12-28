@@ -8,7 +8,7 @@ import {
   useEffect,
   useRef,
 } from "react";
-import { useReducedMotion } from "../lib/motion";
+import { useReducedMotion } from "../../lib/motion";
 
 interface SmoothScrollContextValue {
   scrollToHash: (hash: string) => void;
@@ -61,7 +61,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       if (!target) return;
 
       if (lenisRef.current) {
-        lenisRef.current.scrollTo(target, { offset: 0 });
+        lenisRef.current.scrollTo(target, { offset: 0, force: true });
       } else {
         target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
       }
@@ -72,6 +72,15 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
 
   const handleAnchor = useCallback(
     (event: MouseEvent<HTMLAnchorElement>) => {
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0
+      ) {
+        return;
+      }
       const href = event.currentTarget.getAttribute("href");
       if (!href || !href.startsWith("#") || href.length < 2) return;
       const target = document.getElementById(href.slice(1));
@@ -112,6 +121,15 @@ export function useSmoothScroll(): SmoothScrollContextValue {
       history.replaceState(null, "", hash);
     },
     handleAnchor: (event: MouseEvent<HTMLAnchorElement>) => {
+      if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0
+      ) {
+        return;
+      }
       const href = event.currentTarget.getAttribute("href");
       if (!href || !href.startsWith("#") || href.length < 2) return;
       const target = document.getElementById(href.slice(1));

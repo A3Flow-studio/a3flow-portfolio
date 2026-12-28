@@ -1,4 +1,4 @@
-import type { WorkPreviewTone, WorkProject } from "../data/a3flowContent";
+import type { WorkPreviewTone, WorkProject } from "../../data/a3flowContent";
 
 interface WorkPreviewVisualProps {
   project: WorkProject;

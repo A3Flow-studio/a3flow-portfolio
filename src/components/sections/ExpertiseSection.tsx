@@ -1,13 +1,13 @@
 import { Plus } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { EXPERTISE_CONTENT } from "../data/a3flowContent";
-import { A3FlowMark } from "./A3FlowMark";
+import { EXPERTISE_CONTENT } from "../../data/a3flowContent";
+import { A3FlowMark } from "../brand/A3FlowMark";
 import {
   HairlineDraw,
   MaskedLineReveal,
   STUDIO_EASE,
-} from "./MotionPrimitives";
+} from "../ui/MotionPrimitives";
 
 export function ExpertiseSection() {
   const [activeIndex, setActiveIndex] = useState<number>(0);

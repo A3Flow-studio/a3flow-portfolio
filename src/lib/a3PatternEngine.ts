@@ -17,52 +17,6 @@ const CHAMFER_CX = 8;
 const CHAMFER_CY = 26;
 const SQRT2_HALF = Math.SQRT1_2;
 
-export interface ModuleSpec {
-  id: ActiveModuleId;
-  code: string;
-  name: string;
-  desc: string;
-}
-
-export const MODULE_SPECS: readonly ModuleSpec[] = [
-  {
-    id: 1,
-    code: "M-01",
-    name: "Overpass H",
-    desc: "Horizontal continuity · vertical underpass",
-  },
-  {
-    id: 2,
-    code: "M-02",
-    name: "Overpass V",
-    desc: "Vertical continuity · horizontal underpass",
-  },
-  {
-    id: 3,
-    code: "M-03",
-    name: "Arc 90° A",
-    desc: "Concentric quadrant turn (NW / SE)",
-  },
-  {
-    id: 4,
-    code: "M-04",
-    name: "Arc 90° B",
-    desc: "Concentric quadrant turn (NE / SW)",
-  },
-  {
-    id: 5,
-    code: "M-05",
-    name: "Chamfer 45° A",
-    desc: "Diagonal transition (NW / SE)",
-  },
-  {
-    id: 6,
-    code: "M-06",
-    name: "Chamfer 45° B",
-    desc: "Diagonal transition (NE / SW)",
-  },
-] as const;
-
 export interface LineDescriptor {
   kind: "line";
   x1: number;
@@ -166,72 +120,6 @@ export function cycleModuleId(id: ModuleId): ActiveModuleId {
 export function cloneMatrix(matrix: ModuleId[][]): ModuleId[][] {
   return matrix.map((row) => [...row]);
 }
-
-/** Curated 5x5 matrix for the Hero interactive triple-line flow field. */
-export const HERO_MATRIX: ModuleId[][] = [
-  [3, 5, 1, 4, 6],
-  [6, 2, 3, 5, 1],
-  [1, 4, 6, 2, 3],
-  [5, 3, 4, 6, 2],
-  [4, 1, 5, 3, 6],
-];
-
-/** Single-row architectural divider ribbon separating Studio and Expertise. */
-export const RIBBON_MATRIX: ModuleId[][] = [[3, 4, 5, 6, 1, 3, 4, 5]];
-
-/** Genuinely seamless 4x4 repeating macro-tile from the specification. */
-export const SEAMLESS_MATRIX: ModuleId[][] = [
-  [3, 5, 1, 4],
-  [6, 2, 3, 5],
-  [1, 4, 6, 2],
-  [5, 3, 4, 6],
-];
-
-/** Four art-directed compositions matching Deliverables B (Comp 01–04) for Selected Works. */
-export const WORK_MATRICES: readonly {
-  matrix: ModuleId[][];
-  crop?: { x: number; y: number; w: number; h: number };
-  showCellGrid?: boolean;
-  inverted?: boolean;
-}[] = [
-  {
-    // Comp 01: Harmonic Flow Cadence
-    matrix: [
-      [3, 4, 5, 6, 3, 4],
-      [4, 3, 6, 5, 4, 3],
-      [5, 6, 3, 4, 5, 6],
-      [6, 5, 4, 3, 6, 5],
-    ],
-  },
-  {
-    // Comp 02: Architectural Overpass System
-    matrix: [
-      [4, 1, 2, 1, 2, 3],
-      [2, 3, 1, 2, 4, 1],
-      [1, 4, 2, 1, 3, 2],
-      [3, 2, 1, 2, 1, 4],
-    ],
-    inverted: true,
-  },
-  {
-    // Comp 03: Monumental Supergraphic Crop
-    matrix: [
-      [5, 2, 4],
-      [3, 6, 1],
-    ],
-    crop: { x: 24, y: 14, w: 236, h: 158 },
-  },
-  {
-    // Comp 04: Sparse Editorial Composition
-    matrix: [
-      [0, 3, 5, 0, 0, 4],
-      [0, 6, 2, 1, 0, 0],
-      [0, 0, 0, 5, 1, 3],
-      [0, 0, 4, 0, 6, 2],
-    ],
-    showCellGrid: true,
-  },
-];
 
 export interface LabPreset {
   id: string;

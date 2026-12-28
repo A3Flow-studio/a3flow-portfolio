@@ -1,15 +1,15 @@
 import { ArrowRight, ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { type MouseEvent, useEffect, useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import {
   type A3Theme,
   BRAND,
   CONTACT_CONTENT,
   NAV_CTA,
   NAV_ITEMS,
-} from "../data/a3flowContent";
-import { A3FlowMark } from "./A3FlowMark";
-import { MagneticButton, STUDIO_EASE } from "./MotionPrimitives";
+} from "../../data/a3flowContent";
+import { A3FlowMark } from "../brand/A3FlowMark";
+import { MagneticButton, STUDIO_EASE } from "../ui/MotionPrimitives";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 
 interface HeaderProps {
@@ -42,6 +42,9 @@ export function Header({
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -55,14 +58,42 @@ export function Header({
     stop();
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const menuTrigger = menuButtonRef.current;
+
+    const rafId = window.requestAnimationFrame(() => {
+      closeButtonRef.current?.focus();
+    });
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        return;
+      }
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
+      window.cancelAnimationFrame(rafId);
       start();
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
+      menuTrigger?.focus();
     };
   }, [menuOpen, stop, start]);
 
@@ -74,6 +105,15 @@ export function Header({
     event: MouseEvent<HTMLAnchorElement>,
     href: string
   ) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
     if (currentRoute === "/works" && onNavigate) {
       event.preventDefault();
       if (href === "#works") {
@@ -99,6 +139,7 @@ export function Header({
           ease: STUDIO_EASE,
         }}
         aria-hidden={!isVisible || undefined}
+        inert={!isVisible}
         className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-300 ${
           !isVisible ? "pointer-events-none" : ""
         } ${
@@ -196,6 +237,7 @@ export function Header({
             </MagneticButton>
 
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Open navigation menu"
@@ -213,6 +255,7 @@ export function Header({
       <AnimatePresence>
         {menuOpen ? (
           <motion.div
+            ref={dialogRef}
             key="mobile-nav-overlay"
             data-lenis-prevent
             initial={{ opacity: 0, y: "-4%" }}
@@ -239,6 +282,7 @@ export function Header({
                 </span>
               </a>
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={() => setMenuOpen(false)}
                 aria-label="Close navigation menu"

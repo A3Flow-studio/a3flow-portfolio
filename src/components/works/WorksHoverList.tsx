@@ -6,9 +6,9 @@ import {
   useRef,
   useState,
 } from "react";
-import type { WorkProject } from "../data/a3flowContent";
-import { useMediaQuery, useReducedMotion } from "../lib/motion";
-import { STUDIO_EASE } from "./MotionPrimitives";
+import type { WorkProject } from "../../data/a3flowContent";
+import { useMediaQuery, useReducedMotion } from "../../lib/motion";
+import { STUDIO_EASE } from "../ui/MotionPrimitives";
 import { WorkPreviewVisual } from "./WorkPreviewVisual";
 
 interface WorksHoverListProps {
@@ -199,13 +199,14 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
 
   return (
     <>
-      {/* Desktop Hairline Index List (Option 01) */}
-      <div
-        ref={listRef}
-        onPointerMove={handleContainerPointerMove}
-        onPointerLeave={handleContainerPointerLeave}
-        className="hidden border-t border-[var(--a3-line)] md:block"
-      >
+      {/* Desktop Hairline Index List (Option 01 — fine pointer only) */}
+      {useFloatingReel ? (
+        <div
+          ref={listRef}
+          onPointerMove={handleContainerPointerMove}
+          onPointerLeave={handleContainerPointerLeave}
+          className="border-t border-[var(--a3-line)]"
+        >
         <ul className="m-0 list-none p-0">
           {projects.map((project, idx) => {
             const isActive = activeIndex === idx;
@@ -303,7 +304,8 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
             );
           })}
         </ul>
-      </div>
+        </div>
+      ) : null}
 
       {/* Floating Cursor-Following Vertical Film-Reel Preview (Desktop fine-pointer) */}
       {useFloatingReel ? (
@@ -346,54 +348,57 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
       ) : null}
 
       {/* Mobile & Coarse-Pointer Inline Preview Stack (zero hover required) */}
-      <div className="flex flex-col gap-10 md:hidden">
-        {projects.map((project) => {
-          const displayYear = formatYear(project.year);
-          const metaLabel = displayYear
-            ? `${project.index} · ${project.category} · ${displayYear}`
-            : `${project.index} · ${project.category}`;
+      {!useFloatingReel ? (
+        <div className="flex flex-col gap-10">
+          {projects.map((project) => {
+            const displayYear = formatYear(project.year);
+            const metaLabel = displayYear
+              ? `${project.index} · ${project.category} · ${displayYear}`
+              : `${project.index} · ${project.category}`;
 
-          return (
-            <article key={project.id} className="flex flex-col gap-3.5">
-              {onSelect ? (
-                <button
-                  type="button"
-                  onClick={() => onSelect(project)}
-                  className="group relative block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-xl border border-[var(--a3-line)] bg-[var(--a3-subtle)] p-0 text-left"
-                >
-                  <WorkPreviewVisual project={project} />
-                </button>
-              ) : (
-                <div className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--a3-line)] bg-[var(--a3-subtle)]">
-                  <WorkPreviewVisual project={project} />
-                </div>
-              )}
-
-              <div className="flex flex-col gap-1">
+            return (
+              <article key={project.id} className="flex flex-col gap-3.5">
                 {onSelect ? (
                   <button
                     type="button"
+                    aria-label={`Open ${project.name}`}
                     onClick={() => onSelect(project)}
-                    className="cursor-pointer border-0 bg-transparent p-0 text-left font-display text-xl font-medium tracking-[-0.02em] text-[var(--a3-ink)]"
+                    className="group relative block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-xl border border-[var(--a3-line)] bg-[var(--a3-subtle)] p-0 text-left"
                   >
-                    {project.name}
+                    <WorkPreviewVisual project={project} />
                   </button>
                 ) : (
-                  <h3 className="m-0 font-display text-xl font-medium tracking-[-0.02em] text-[var(--a3-ink)]">
-                    {project.name}
-                  </h3>
+                  <div className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--a3-line)] bg-[var(--a3-subtle)]">
+                    <WorkPreviewVisual project={project} />
+                  </div>
                 )}
-                <span className="text-xs text-[var(--a3-mute)]">
-                  {metaLabel}
-                </span>
-                <p className="m-0 line-clamp-2 text-xs leading-[1.55] text-[var(--a3-soft)]">
-                  {project.shortDescription}
-                </p>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+
+                <div className="flex flex-col gap-1">
+                  {onSelect ? (
+                    <button
+                      type="button"
+                      onClick={() => onSelect(project)}
+                      className="cursor-pointer border-0 bg-transparent p-0 text-left font-display text-xl font-medium tracking-[-0.02em] text-[var(--a3-ink)]"
+                    >
+                      {project.name}
+                    </button>
+                  ) : (
+                    <h3 className="m-0 font-display text-xl font-medium tracking-[-0.02em] text-[var(--a3-ink)]">
+                      {project.name}
+                    </h3>
+                  )}
+                  <span className="text-xs text-[var(--a3-mute)]">
+                    {metaLabel}
+                  </span>
+                  <p className="m-0 line-clamp-2 text-xs leading-[1.55] text-[var(--a3-soft)]">
+                    {project.shortDescription}
+                  </p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : null}
     </>
   );
 }

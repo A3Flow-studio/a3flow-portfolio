@@ -1,4 +1,4 @@
-import { A3FlowPage } from "./components/A3FlowPage";
+import { A3FlowPage } from "./pages/A3FlowPage";
 
 export function App() {
   return <A3FlowPage />;

@@ -1,11 +1,11 @@
 import { ArrowUpRight } from "lucide-react";
 import { useMemo } from "react";
-import { WORKS_CONTENT } from "../data/a3flowContent";
+import { WORKS_CONTENT } from "../../data/a3flowContent";
 import {
   HairlineDraw,
   MagneticButton,
   MaskedLineReveal,
-} from "./MotionPrimitives";
+} from "../ui/MotionPrimitives";
 import { WorksHoverList } from "./WorksHoverList";
 
 interface WorksSectionProps {
@@ -66,6 +66,15 @@ export function WorksSection({ onOpenArchive }: WorksSectionProps) {
             <a
               href="/works"
               onClick={(event) => {
+                if (
+                  event.metaKey ||
+                  event.ctrlKey ||
+                  event.shiftKey ||
+                  event.altKey ||
+                  event.button !== 0
+                ) {
+                  return;
+                }
                 event.preventDefault();
                 onOpenArchive();
               }}

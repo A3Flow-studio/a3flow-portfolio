@@ -1,11 +1,11 @@
 import { motion } from "motion/react";
-import { PEOPLE_CONTENT } from "../data/a3flowContent";
-import { A3FlowMark } from "./A3FlowMark";
+import { PEOPLE_CONTENT } from "../../data/a3flowContent";
+import { A3FlowMark } from "../brand/A3FlowMark";
 import {
   HairlineDraw,
   MaskedLineReveal,
   STUDIO_EASE,
-} from "./MotionPrimitives";
+} from "../ui/MotionPrimitives";
 
 export function PeopleSection() {
   return (

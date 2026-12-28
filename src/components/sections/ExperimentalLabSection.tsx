@@ -1,16 +1,16 @@
 import { Download, Shuffle } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
-import { LAB_CONTENT } from "../data/a3flowContent";
+import { LAB_CONTENT } from "../../data/a3flowContent";
 import {
   cloneMatrix,
   cycleModuleId,
   LAB_PRESETS,
   type ModuleId,
   serializeMatrixToSvg,
-} from "../lib/a3PatternEngine";
-import { MaskedLineReveal, STUDIO_EASE } from "./MotionPrimitives";
-import { ModuleGroup } from "./PatternModuleSvg";
+} from "../../lib/a3PatternEngine";
+import { MaskedLineReveal, STUDIO_EASE } from "../ui/MotionPrimitives";
+import { ModuleGroup } from "../brand/PatternModuleSvg";
 
 const FEATURED_TRACKS = [
   {

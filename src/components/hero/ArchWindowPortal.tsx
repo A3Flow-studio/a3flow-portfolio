@@ -1,16 +1,14 @@
-import { AnimatePresence, motion, type MotionValue } from "motion/react";
+import type { MotionValue } from "motion/react";
 import { useEffect, useId, useRef } from "react";
-import type { HeroDeckCard } from "../data/a3flowContent";
-import { useReducedMotion } from "../lib/motion";
-import { STUDIO_EASE } from "./MotionPrimitives";
+import { useReducedMotion } from "../../lib/motion";
 
 interface ArchWindowPortalProps {
-  activeCard: HeroDeckCard;
-  total: number;
+  image: string;
+  imageAlt: string;
+  label: string;
   springX: MotionValue<number>;
   springY: MotionValue<number>;
   onHoverChange: (hovered: boolean) => void;
-  onCycle: (direction?: number) => void;
 }
 
 /* Tall graceful Roman arch proportions matching the limewash plaster reference */
@@ -323,20 +321,18 @@ export function ArchPortalWallSvg({
 }
 
 export function ArchWindowPortal({
-  activeCard,
-  total,
+  image,
+  imageAlt,
+  label,
   springX,
   springY,
   onHoverChange,
-  onCycle,
 }: ArchWindowPortalProps) {
   const rawId = useId();
   const idPrefix = rawId.replace(/[^a-zA-Z0-9_-]/g, "");
   const clipInnerId = `${idPrefix}-inner-clip`;
 
   const reducedMotion = useReducedMotion();
-  const dragStartX = useRef<number | null>(null);
-  const didSwipe = useRef(false);
 
   const innerClipRef = useRef<SVGPathElement>(null);
   const ringBaseRef = useRef<SVGPathElement>(null);
@@ -387,34 +383,12 @@ export function ArchWindowPortal({
   const initial = buildPlasterReveal(0, 0);
 
   return (
-    <button
-      type="button"
+    <div
       onMouseEnter={() => onHoverChange(true)}
       onMouseLeave={() => onHoverChange(false)}
-      onFocus={() => onHoverChange(true)}
-      onBlur={() => onHoverChange(false)}
-      onPointerDown={(event) => {
-        dragStartX.current = event.clientX;
-        didSwipe.current = false;
-      }}
-      onPointerUp={(event) => {
-        if (dragStartX.current === null) return;
-        const delta = event.clientX - dragStartX.current;
-        dragStartX.current = null;
-        if (Math.abs(delta) > 36) {
-          didSwipe.current = true;
-          onCycle(delta < 0 ? 1 : -1);
-        }
-      }}
-      onClick={() => {
-        if (didSwipe.current) {
-          didSwipe.current = false;
-          return;
-        }
-        onCycle(1);
-      }}
-      aria-label={`Architectural window view ${activeCard.index} of 0${total}: ${activeCard.label}`}
-      className="group relative aspect-[300/430] w-[clamp(12rem,20.5vw,18.5rem)] cursor-pointer touch-pan-y border-0 bg-transparent p-0 focus-visible:outline-offset-6"
+      role="img"
+      aria-label={`Architectural window view: ${label}`}
+      className="group relative aspect-[300/430] w-[clamp(12rem,20.5vw,18.5rem)] border-0 bg-transparent p-0"
     >
       {/* Dynamic SVG clipPath matching the recessed interior opening */}
       <svg
@@ -440,23 +414,12 @@ export function ArchWindowPortal({
         className="pointer-events-none absolute inset-0 overflow-hidden bg-[var(--a3-subtle)]"
       >
         <div ref={imgLayerRef} className="absolute inset-[-10%]">
-          <AnimatePresence mode="sync" initial={false}>
-            <motion.img
-              key={activeCard.id}
-              src={activeCard.image}
-              alt={activeCard.imageAlt}
-              draggable={false}
-              initial={{ opacity: 0, scale: 1.06 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.99 }}
-              transition={
-                reducedMotion
-                  ? { duration: 0.15 }
-                  : { duration: 0.95, ease: STUDIO_EASE }
-              }
-              className="absolute inset-0 size-full object-cover"
-            />
-          </AnimatePresence>
+          <img
+            src={image}
+            alt={imageAlt}
+            draggable={false}
+            className="absolute inset-0 size-full object-cover"
+          />
         </div>
 
         {/* Soft overcast daylight glow & subtle recessed edge falloff */}
@@ -547,6 +510,6 @@ export function ArchWindowPortal({
           fill="none"
         />
       </svg>
-    </button>
+    </div>
   );
 }

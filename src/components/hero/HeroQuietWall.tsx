@@ -1,7 +1,7 @@
 import { motion, type MotionValue } from "motion/react";
 import { useEffect, useId, useRef } from "react";
-import { useReducedMotion } from "../lib/motion";
-import { STUDIO_EASE } from "./MotionPrimitives";
+import { useReducedMotion } from "../../lib/motion";
+import { STUDIO_EASE } from "../ui/MotionPrimitives";
 
 interface HeroQuietWallProps {
   ready: boolean;

@@ -2,20 +2,20 @@ import { MotionConfig } from "motion/react";
 import { useCallback, useEffect, useState } from "react";
 import type { A3Theme, ContactSubmission } from "../data/a3flowContent";
 import { useReducedMotion } from "../lib/motion";
-import { ApproachSection } from "./ApproachSection";
-import { ContactSection } from "./ContactSection";
-import { ExperimentalLabSection } from "./ExperimentalLabSection";
-import { ExpertiseSection } from "./ExpertiseSection";
-import { Footer } from "./Footer";
-import { Header } from "./Header";
-import { HeroSection } from "./HeroSection";
-import { IntroChoreography } from "./IntroChoreography";
-import { StudioCursor } from "./MotionPrimitives";
-import { PeopleSection } from "./PeopleSection";
-import { SmoothScrollProvider } from "./SmoothScrollProvider";
-import { StudioSection } from "./StudioSection";
+import { ApproachSection } from "../components/sections/ApproachSection";
+import { ContactSection } from "../components/sections/ContactSection";
+import { ExperimentalLabSection } from "../components/sections/ExperimentalLabSection";
+import { ExpertiseSection } from "../components/sections/ExpertiseSection";
+import { Footer } from "../components/layout/Footer";
+import { Header } from "../components/layout/Header";
+import { HeroSection } from "../components/hero/HeroSection";
+import { IntroChoreography } from "../components/layout/IntroChoreography";
+import { StudioCursor } from "../components/ui/MotionPrimitives";
+import { PeopleSection } from "../components/sections/PeopleSection";
+import { SmoothScrollProvider } from "../components/layout/SmoothScrollProvider";
+import { StudioSection } from "../components/sections/StudioSection";
 import { WorksArchivePage } from "./WorksArchivePage";
-import { WorksSection } from "./WorksSection";
+import { WorksSection } from "../components/works/WorksSection";
 
 type AppRoute = "/" | "/works";
 
@@ -72,7 +72,7 @@ export function A3FlowPage({
         window.requestAnimationFrame(() => {
           const el = document.getElementById(cleanHash.slice(1));
           if (el) {
-            el.scrollIntoView({ behavior: "smooth" });
+            el.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth" });
           } else {
             window.scrollTo({ top: 0, behavior: "auto" });
           }
@@ -81,7 +81,7 @@ export function A3FlowPage({
     } else {
       window.scrollTo({ top: 0, behavior: "auto" });
     }
-  }, []);
+  }, [reducedMotion]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -130,7 +130,7 @@ export function A3FlowPage({
             Skip to content
           </a>
 
-          {route === "/" ? (
+          {route === "/" && !introDone ? (
             <IntroChoreography onComplete={handleIntroComplete} />
           ) : null}
           <StudioCursor />
@@ -169,7 +169,7 @@ export function A3FlowPage({
             )}
           </main>
 
-          <Footer />
+          <Footer currentRoute={route} onNavigate={navigateTo} />
         </div>
       </SmoothScrollProvider>
     </MotionConfig>

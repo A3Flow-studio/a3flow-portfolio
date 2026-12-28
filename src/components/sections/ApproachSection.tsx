@@ -1,11 +1,11 @@
 import { motion } from "motion/react";
 import { useState } from "react";
-import { APPROACH_CONTENT } from "../data/a3flowContent";
+import { APPROACH_CONTENT } from "../../data/a3flowContent";
 import {
   HairlineDraw,
   MaskedLineReveal,
   STUDIO_EASE,
-} from "./MotionPrimitives";
+} from "../ui/MotionPrimitives";
 
 const TIMELINE_SPANS = [
   { colStart: 1, colSpan: 3, tone: "bg-[var(--a3-subtle)] text-[var(--a3-ink)]" },
@@ -85,13 +85,7 @@ export function ApproachSection() {
                     key={stage.index}
                     className="grid grid-cols-10 items-center"
                   >
-                    <motion.button
-                      type="button"
-                      onMouseEnter={() => setActiveStage(idx)}
-                      onFocus={() => setActiveStage(idx)}
-                      onClick={() =>
-                        setActiveStage((prev) => (prev === idx ? null : idx))
-                      }
+                    <motion.div
                       initial={{ scaleX: 0, opacity: 0.3 }}
                       whileInView={{ scaleX: 1, opacity: 1 }}
                       viewport={{ once: true, amount: "some" }}
@@ -103,17 +97,27 @@ export function ApproachSection() {
                       style={{
                         gridColumn: `${span.colStart} / span ${span.colSpan}`,
                       }}
-                      className={`flex h-12 origin-left cursor-pointer items-center justify-between gap-3 rounded-full border-0 px-5 text-xs font-medium transition-opacity duration-200 ${span.tone} ${
-                        dimmed ? "opacity-35" : "opacity-100"
-                      }`}
+                      className="origin-left"
                     >
-                      <span className="font-display text-sm tracking-[-0.01em]">
-                        {stage.title}
-                      </span>
-                      <span className="opacity-70 tabular-nums">
-                        {stage.index}
-                      </span>
-                    </motion.button>
+                      <button
+                        type="button"
+                        onMouseEnter={() => setActiveStage(idx)}
+                        onFocus={() => setActiveStage(idx)}
+                        onClick={() =>
+                          setActiveStage((prev) => (prev === idx ? null : idx))
+                        }
+                        className={`flex h-12 w-full cursor-pointer items-center justify-between gap-3 rounded-full border-0 px-5 text-xs font-medium transition-opacity duration-200 ${span.tone} ${
+                          dimmed ? "opacity-35" : "opacity-100"
+                        }`}
+                      >
+                        <span className="font-display text-sm tracking-[-0.01em]">
+                          {stage.title}
+                        </span>
+                        <span className="opacity-70 tabular-nums">
+                          {stage.index}
+                        </span>
+                      </button>
+                    </motion.div>
                   </div>
                 );
               })}
@@ -130,7 +134,7 @@ export function ApproachSection() {
             const dimmed = activeStage !== null && activeStage !== idx;
             const highlighted = activeStage === idx;
             return (
-              <motion.article
+              <motion.div
                 key={stage.index}
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -140,33 +144,36 @@ export function ApproachSection() {
                   delay: idx * 0.07,
                   ease: STUDIO_EASE,
                 }}
-                onMouseEnter={() => setActiveStage(idx)}
-                className={`flex flex-col gap-3 border-t pt-5 transition-[opacity,border-color] duration-250 ${
-                  highlighted
-                    ? "border-[var(--a3-ink)] opacity-100"
-                    : dimmed
-                      ? "border-[var(--a3-line)] opacity-45"
-                      : "border-[var(--a3-line)] opacity-100"
-                }`}
               >
-                <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="m-0 font-display text-2xl font-medium tracking-[-0.025em] text-[var(--a3-ink)]">
-                    {stage.title}
-                  </h3>
-                  <span className="text-xs text-[var(--a3-mute)] tabular-nums">
-                    {stage.index}
+                <article
+                  onMouseEnter={() => setActiveStage(idx)}
+                  className={`flex h-full flex-col gap-3 border-t pt-5 transition-[opacity,border-color] duration-250 ${
+                    highlighted
+                      ? "border-[var(--a3-ink)] opacity-100"
+                      : dimmed
+                        ? "border-[var(--a3-line)] opacity-45"
+                        : "border-[var(--a3-line)] opacity-100"
+                  }`}
+                >
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h3 className="m-0 font-display text-2xl font-medium tracking-[-0.025em] text-[var(--a3-ink)]">
+                      {stage.title}
+                    </h3>
+                    <span className="text-xs text-[var(--a3-mute)] tabular-nums">
+                      {stage.index}
+                    </span>
+                  </div>
+                  <p className="m-0 text-sm font-medium text-[var(--a3-ink)]">
+                    {stage.lead}
+                  </p>
+                  <p className="m-0 text-[0.875rem] leading-[1.65] text-[var(--a3-soft)]">
+                    {stage.description}
+                  </p>
+                  <span className="pt-1 text-xs text-[var(--a3-mute)]">
+                    {stage.microcopy}
                   </span>
-                </div>
-                <p className="m-0 text-sm font-medium text-[var(--a3-ink)]">
-                  {stage.lead}
-                </p>
-                <p className="m-0 text-[0.875rem] leading-[1.65] text-[var(--a3-soft)]">
-                  {stage.description}
-                </p>
-                <span className="pt-1 text-xs text-[var(--a3-mute)]">
-                  {stage.microcopy}
-                </span>
-              </motion.article>
+                </article>
+              </motion.div>
             );
           })}
         </div>

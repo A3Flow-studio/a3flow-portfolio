@@ -6,10 +6,10 @@ import {
   useTransform,
 } from "motion/react";
 import { useRef } from "react";
-import { STUDIO_CONTENT, STUDIO_STANDARD } from "../data/a3flowContent";
-import { useReducedMotion } from "../lib/motion";
-import { HairlineDraw, STUDIO_EASE } from "./MotionPrimitives";
-import { useSmoothScroll } from "./SmoothScrollProvider";
+import { STUDIO_CONTENT, STUDIO_STANDARD } from "../../data/a3flowContent";
+import { useReducedMotion } from "../../lib/motion";
+import { HairlineDraw, STUDIO_EASE } from "../ui/MotionPrimitives";
+import { useSmoothScroll } from "../layout/SmoothScrollProvider";
 
 const STATEMENT_TEXT = `${STUDIO_CONTENT.headline} ${STUDIO_CONTENT.intro}`;
 const STATEMENT_WORDS = STATEMENT_TEXT.split(" ");

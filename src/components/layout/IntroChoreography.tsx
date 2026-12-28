@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "../lib/motion";
-import { STUDIO_EASE } from "./MotionPrimitives";
+import { useReducedMotion } from "../../lib/motion";
+import { STUDIO_EASE } from "../ui/MotionPrimitives";
 
 interface IntroChoreographyProps {
   onComplete: () => void;

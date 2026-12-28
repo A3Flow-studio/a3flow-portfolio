@@ -10,31 +10,22 @@ import { type PointerEvent, useEffect, useRef, useState } from "react";
 import {
   BRAND,
   HERO_CONTENT,
-  type HeroDeckCard,
   HERO_PAVILION_SCENE,
-} from "../data/a3flowContent";
-import { useReducedMotion } from "../lib/motion";
+} from "../../data/a3flowContent";
+import { useReducedMotion } from "../../lib/motion";
 import { ArchPortalWallSvg, ArchWindowPortal } from "./ArchWindowPortal";
 import { HeroQuietWall } from "./HeroQuietWall";
 import {
   MagneticButton,
   MaskedLineReveal,
   STUDIO_EASE,
-} from "./MotionPrimitives";
-import { useSmoothScroll } from "./SmoothScrollProvider";
+} from "../ui/MotionPrimitives";
+import { useSmoothScroll } from "../layout/SmoothScrollProvider";
 
 interface HeroSectionProps {
   ready?: boolean;
   onPortalZoomChange?: (zooming: boolean) => void;
 }
-
-const PAVILION_CARD: HeroDeckCard = {
-  id: "pavilion-panorama",
-  index: "01",
-  label: HERO_PAVILION_SCENE.label,
-  image: HERO_PAVILION_SCENE.image,
-  imageAlt: HERO_PAVILION_SCENE.imageAlt,
-};
 
 const WATERMARK_RAILS = [
   "M 0 360 L 240 120 Q 290 70 370 70 L 1200 70",
@@ -49,6 +40,7 @@ export function HeroSection({
   const { handleAnchor } = useSmoothScroll();
   const [portalHovered, setPortalHovered] = useState(false);
   const [isZooming, setIsZooming] = useState(false);
+  const [topRowInactive, setTopRowInactive] = useState(false);
   const [cinemaInteractive, setCinemaInteractive] = useState(false);
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== "undefined" ? window.innerWidth >= 768 : true
@@ -59,6 +51,7 @@ export function HeroSection({
 
   const navHiddenRef = useRef(false);
   const isZoomingRef = useRef(false);
+  const topRowInactiveRef = useRef(false);
   const cinemaInteractiveRef = useRef(false);
 
   /* Smooth pointer spring solely for tactile inside-looking-out window parallax */
@@ -110,6 +103,10 @@ export function HeroSection({
         isZoomingRef.current = false;
         setIsZooming(false);
       }
+      if (topRowInactiveRef.current) {
+        topRowInactiveRef.current = false;
+        setTopRowInactive(false);
+      }
       if (cinemaInteractiveRef.current) {
         cinemaInteractiveRef.current = false;
         setCinemaInteractive(false);
@@ -131,6 +128,12 @@ export function HeroSection({
         if (zooming) {
           setPortalHovered(false);
         }
+      }
+
+      const rowInactive = p > 0.24;
+      if (rowInactive !== topRowInactiveRef.current) {
+        topRowInactiveRef.current = rowInactive;
+        setTopRowInactive(rowInactive);
       }
 
       const interactive = p > 0.72;
@@ -241,8 +244,11 @@ export function HeroSection({
               {/* Top Editorial Row */}
               <motion.div
                 style={{ opacity: topRowOpacity, y: topRowY }}
+                inert={isZooming || topRowInactive}
                 className={`absolute inset-x-0 top-0 flex items-start justify-between gap-4 px-[5vw] pt-24 sm:pt-28 ${
-                  isZooming ? "pointer-events-none" : "pointer-events-auto"
+                  isZooming || topRowInactive
+                    ? "pointer-events-none"
+                    : "pointer-events-auto"
                 }`}
               >
                 <h1 className="m-0 max-w-[27rem] font-display text-[clamp(1.0625rem,1.45vw,1.35rem)] font-normal leading-[1.38] tracking-[-0.015em] text-[var(--a3-ink)]">
@@ -483,12 +489,12 @@ export function HeroSection({
           <div className="pointer-events-none relative z-30 my-auto flex flex-col items-center justify-center">
             <div className="pointer-events-auto">
               <ArchWindowPortal
-                activeCard={PAVILION_CARD}
-                total={1}
+                image={HERO_PAVILION_SCENE.image}
+                imageAlt={HERO_PAVILION_SCENE.imageAlt}
+                label={HERO_PAVILION_SCENE.label}
                 springX={springX}
                 springY={springY}
                 onHoverChange={setPortalHovered}
-                onCycle={() => {}}
               />
             </div>
           </div>
