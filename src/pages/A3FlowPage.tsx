@@ -5,7 +5,7 @@ import { useReducedMotion } from "../lib/motion";
 import { ApproachSection } from "../components/sections/ApproachSection";
 import { ContactSection } from "../components/sections/ContactSection";
 import { ExperimentalLabSection } from "../components/sections/ExperimentalLabSection";
-import { ExpertiseSection } from "../components/sections/ExpertiseSection";
+import { ServicesSection } from "../components/sections/ServicesSection";
 import { Footer } from "../components/layout/Footer";
 import { Header } from "../components/layout/Header";
 import { HeroSection } from "../components/hero/HeroSection";
@@ -51,37 +51,42 @@ export function A3FlowPage({
     setIntroDone(true);
   }, []);
 
-  const navigateTo = useCallback((path: AppRoute, hash?: string) => {
-    const cleanHash =
-      hash && hash.startsWith("#") && hash.length > 1 ? hash : "";
-    const targetUrl = `${path}${cleanHash}`;
+  const navigateTo = useCallback(
+    (path: AppRoute, hash?: string) => {
+      const cleanHash =
+        hash && hash.startsWith("#") && hash.length > 1 ? hash : "";
+      const targetUrl = `${path}${cleanHash}`;
 
-    if (
-      typeof window !== "undefined" &&
-      `${window.location.pathname}${window.location.hash}` !== targetUrl
-    ) {
-      window.history.pushState(null, "", targetUrl);
-    }
+      if (
+        typeof window !== "undefined" &&
+        `${window.location.pathname}${window.location.hash}` !== targetUrl
+      ) {
+        window.history.pushState(null, "", targetUrl);
+      }
 
-    setRoute(path);
-    setIntroDone(true);
-    setNavHiddenByPortal(false);
+      setRoute(path);
+      setIntroDone(true);
+      setNavHiddenByPortal(false);
 
-    if (cleanHash) {
-      window.requestAnimationFrame(() => {
+      if (cleanHash) {
         window.requestAnimationFrame(() => {
-          const el = document.getElementById(cleanHash.slice(1));
-          if (el) {
-            el.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth" });
-          } else {
-            window.scrollTo({ top: 0, behavior: "auto" });
-          }
+          window.requestAnimationFrame(() => {
+            const el = document.getElementById(cleanHash.slice(1));
+            if (el) {
+              el.scrollIntoView({
+                behavior: reducedMotion ? "instant" : "smooth",
+              });
+            } else {
+              window.scrollTo({ top: 0, behavior: "auto" });
+            }
+          });
         });
-      });
-    } else {
-      window.scrollTo({ top: 0, behavior: "auto" });
-    }
-  }, [reducedMotion]);
+      } else {
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+    },
+    [reducedMotion]
+  );
 
   useEffect(() => {
     const handlePopState = () => {
@@ -161,7 +166,7 @@ export function A3FlowPage({
                 <StudioSection />
                 <WorksSection onOpenArchive={() => navigateTo("/works")} />
                 <ApproachSection />
-                <ExpertiseSection />
+                <ServicesSection />
                 <ExperimentalLabSection />
                 <PeopleSection />
                 <ContactSection onSubmit={onContactSubmit} />

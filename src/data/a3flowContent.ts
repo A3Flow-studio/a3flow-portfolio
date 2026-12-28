@@ -1,5 +1,3 @@
-import type { ActiveModuleId } from "../lib/a3PatternEngine";
-
 export type A3Theme = "dark" | "light";
 
 export interface NavItem {
@@ -16,7 +14,7 @@ export const BRAND = {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: "Works", href: "#works" },
-  { label: "Expertise", href: "#expertise" },
+  { label: "Services", href: "#services" },
   { label: "Studio", href: "#studio" },
   { label: "Lab", href: "#lab" },
   { label: "Approach", href: "#approach" },
@@ -93,77 +91,119 @@ export const STUDIO_STANDARD: readonly StudioStandardItem[] = [
   },
 ];
 
-export interface ExpertiseDiscipline {
+export type ServicePillarId = "brand" | "digital" | "motion-3d";
+
+export interface ServicePillar {
+  id: ServicePillarId;
   index: string;
   title: string;
-  headline: string;
-  shortDescription: string;
-  detailedDescription: string;
-  capabilities: readonly string[];
-  microcopy: string;
-  moduleId: ActiveModuleId;
+  summary: string;
+  image: string;
+  imageAlt: string;
 }
 
-export const EXPERTISE_CONTENT = {
-  label: "Expertise",
-  range: "01–03",
-  headline: "Three disciplines. One continuous flow.",
-  description:
-    "Every engagement draws from design, technology, and product thinking, calibrated to what your work actually needs to succeed.",
-  cta: { label: "Discuss your scope", href: "#contact" },
-  disciplines: [
+export interface ServiceItem {
+  id: string;
+  pillarId: ServicePillarId;
+  pillarIndex: string;
+  title: string;
+  description: string;
+}
+
+export const SERVICES_CONTENT = {
+  label: "Our Services",
+  defaultSummary:
+    "Seven specialized disciplines united across three core pillars, shaped directly by our three founders.",
+  pillars: [
     {
+      id: "brand",
       index: "01",
-      title: "Design",
-      headline: "Interfaces people remember and understand immediately.",
-      shortDescription:
-        "Visual systems and interactive experiences crafted for clarity, character, and lasting brand equity.",
-      detailedDescription:
-        "Good design removes hesitation before a user ever reads the fine print. We shape cohesive visual languages, intuitive product journeys, and responsive interaction patterns that make complex offerings feel effortless and unmistakably yours.",
-      capabilities: [
-        "UI/UX Design",
-        "Digital Experience Design",
-        "Visual Identity",
-        "Interaction Design",
-      ],
-      microcopy: "Crafted for legibility, presence, and tactile precision.",
-      moduleId: 3,
+      title: "Brand",
+      summary:
+        "Positioning, visual identity, and campaign storytelling built for lasting brand equity.",
+      image: "/images/approach-02-define.jpg",
+      imageAlt:
+        "Monochrome brand grid architecture and visual identity layouts pinned neatly to a warm limewash plaster wall.",
     },
     {
+      id: "digital",
       index: "02",
-      title: "Technology",
-      headline: "Engineering that honors every detail of the design.",
-      shortDescription:
-        "Fast, resilient web platforms, applications, and interactive frontends built to perform in production.",
-      detailedDescription:
-        "Ideas only matter when they run smoothly on real devices. We write clean, maintainable code across modern web architectures and creative frontends, translating ambitious motion, layout, and functionality into software that loads fast and scales cleanly.",
-      capabilities: [
-        "Web Development",
-        "Application Development",
-        "Creative Development",
-        "Technical Implementation",
-      ],
-      microcopy: "Built for speed, responsiveness, and long-term stability.",
-      moduleId: 1,
+      title: "Digital Products",
+      summary:
+        "Fast, resilient web platforms and mobile applications engineered around clarity and tactile craft.",
+      image: "/images/approach-04-deliver.jpg",
+      imageAlt:
+        "Digital web and mobile product interfaces reviewed side by side on a sunlit travertine studio desk.",
     },
     {
+      id: "motion-3d",
       index: "03",
-      title: "Product",
-      headline: "Turning early conviction into a product with direction.",
-      shortDescription:
-        "Focused product strategy, rapid prototyping, and concept validation before heavy commitments.",
-      detailedDescription:
-        "Building the right thing matters more than building quickly in the wrong direction. We help founders and teams sharpen positioning, map user flows, and test working prototypes early, so every engineering hour moves the product forward.",
-      capabilities: [
-        "Product Strategy",
-        "Digital Product Development",
-        "Prototyping",
-        "Concept Development",
-      ],
-      microcopy: "Structured around user value, clarity, and commercial intent.",
-      moduleId: 5,
+      title: "Motion & 3D",
+      summary:
+        "Kinetic systems and three-dimensional visuals crafted with spatial restraint and purpose.",
+      image: "/images/hero-pavilion-panorama.jpg",
+      imageAlt:
+        "Sculptural curved architectural concrete pavilion with three shadow grooves overlooking a calm reflection pool.",
     },
-  ] satisfies ExpertiseDiscipline[],
+  ] satisfies ServicePillar[],
+  items: [
+    {
+      id: "brand-strategy",
+      pillarId: "brand",
+      pillarIndex: "01",
+      title: "Brand Strategy",
+      description:
+        "Positioning, narrative architecture, and competitive clarity that give your brand an unmistakable place in the market.",
+    },
+    {
+      id: "brand-identity",
+      pillarId: "brand",
+      pillarIndex: "01",
+      title: "Brand Identity",
+      description:
+        "Cohesive visual systems, typography, and art direction crafted to stay recognizable across every touchpoint.",
+    },
+    {
+      id: "content-campaigns",
+      pillarId: "brand",
+      pillarIndex: "01",
+      title: "Content & Campaigns",
+      description:
+        "Editorial direction, launch visuals, and campaign assets built to earn attention and move audiences.",
+    },
+    {
+      id: "web",
+      pillarId: "digital",
+      pillarIndex: "02",
+      title: "Web",
+      description:
+        "Bespoke websites and digital platforms engineered for speed, tactile interaction, and lasting presence.",
+    },
+    {
+      id: "mobile-app",
+      pillarId: "digital",
+      pillarIndex: "02",
+      title: "Mobile App",
+      description:
+        "Intuitive iOS and Android product experiences designed around clarity, fluid motion, and everyday utility.",
+    },
+    {
+      id: "motion",
+      pillarId: "motion-3d",
+      pillarIndex: "03",
+      title: "Motion",
+      description:
+        "Purposeful kinetic typography, interface choreography, and brand motion that bring stillness into focus.",
+    },
+    {
+      id: "3d-design",
+      pillarId: "motion-3d",
+      pillarIndex: "03",
+      title: "3D Design",
+      description:
+        "Architectural spatial visuals, product renders, and interactive 3D elements crafted with material restraint.",
+    },
+  ] satisfies ServiceItem[],
 } as const;
 
 export type WorkCategory =

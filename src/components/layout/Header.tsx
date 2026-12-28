@@ -23,7 +23,7 @@ interface HeaderProps {
 
 const OVERLAY_LINKS = [
   { label: "Selected Works", href: "#works", index: "01" },
-  { label: "Expertise", href: "#expertise", index: "02" },
+  { label: "Services", href: "#services", index: "02" },
   { label: "Studio", href: "#studio", index: "03" },
   { label: "Experimental Lab", href: "#lab", index: "04" },
   { label: "Approach", href: "#approach", index: "05" },
