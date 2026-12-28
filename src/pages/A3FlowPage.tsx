@@ -149,10 +149,7 @@ export function A3FlowPage({
             }
           />
 
-          <main
-            id="a3-main"
-            className="relative z-10 bg-[var(--a3-bg)] shadow-[0_28px_70px_-28px_rgba(0,0,0,0.28)]"
-          >
+          <main id="a3-main" className="relative z-10 bg-[var(--a3-bg)]">
             {route.kind === "works" ? (
               <WorksArchivePage onNavigate={navigateTo} />
             ) : route.kind === "work-detail" ? (
