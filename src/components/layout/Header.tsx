@@ -8,7 +8,7 @@ import {
   NAV_CTA,
   NAV_ITEMS,
 } from "../../data/a3flowContent";
-import { getBreadcrumbs, type ResolvedRoute } from "../../lib/routes";
+import type { ResolvedRoute } from "../../lib/routes";
 import { A3FlowMark } from "../brand/A3FlowMark";
 import { MagneticButton, STUDIO_EASE } from "../ui/MotionPrimitives";
 import { useSmoothScroll } from "./SmoothScrollProvider";
@@ -30,6 +30,17 @@ const OVERLAY_LINKS = [
   { label: "Contact", href: "#contact", index: "05" },
 ] as const;
 
+function isNavItemActive(route: ResolvedRoute, href: string): boolean {
+  if (href === "/works") {
+    return route.kind === "works" || route.kind === "work-detail";
+  }
+  if (href === "/services") {
+    return route.kind === "services" || route.kind === "service-detail";
+  }
+  if (href === "/about") return route.kind === "about";
+  return false;
+}
+
 export function Header({
   theme,
   ready = true,
@@ -49,9 +60,6 @@ export function Header({
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-
-  const isHome = currentRoute.kind === "home";
-  const breadcrumbs = getBreadcrumbs(currentRoute);
 
   useEffect(() => {
     lastScrollYRef.current = window.scrollY;
@@ -192,98 +200,61 @@ export function Header({
         className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-300 ${
           !isVisible ? "pointer-events-none" : ""
         } ${
-          scrolled || !isHome
+          scrolled
             ? "border-b border-[var(--a3-line)] bg-[var(--a3-bg)]/88 backdrop-blur-md"
             : "border-b border-transparent bg-transparent"
         }`}
       >
         <div className="relative flex items-center justify-between gap-4 px-[5vw] py-4 sm:py-5">
-          {/* Left Wordmark (+ Architectural Breadcrumb on Subpages) */}
-          <div className="flex min-w-0 items-center gap-4">
-            <a
-              href="/"
-              onClick={(event) => handleLinkClick(event, "/")}
-              className="inline-flex shrink-0 items-center gap-2.5 text-[var(--a3-ink)] transition-opacity hover:opacity-75"
-            >
-              <A3FlowMark className="size-5 shrink-0" strokeWidth={12} />
-              <span className="font-display text-[1.05rem] font-semibold tracking-[-0.02em]">
-                {BRAND.name}
-              </span>
-            </a>
+          {/* Left Wordmark */}
+          <a
+            href="/"
+            onClick={(event) => handleLinkClick(event, "/")}
+            className="inline-flex shrink-0 items-center gap-2.5 text-[var(--a3-ink)] transition-opacity hover:opacity-75"
+          >
+            <A3FlowMark className="size-5 shrink-0" strokeWidth={12} />
+            <span className="font-display text-[1.05rem] font-semibold tracking-[-0.02em]">
+              {BRAND.name}
+            </span>
+          </a>
 
-            {!isHome && breadcrumbs.length > 0 ? (
-              <>
-                <span
-                  aria-hidden="true"
-                  className="hidden h-4 w-px shrink-0 bg-[var(--a3-line-strong)] sm:block"
-                />
-                <nav
-                  aria-label="Breadcrumb"
-                  className="hidden min-w-0 items-center sm:flex"
-                >
-                  <ol className="m-0 flex list-none items-center gap-2 p-0 text-[0.8125rem]">
-                    {breadcrumbs.map((crumb, idx) => {
-                      const isLast = idx === breadcrumbs.length - 1;
-                      return (
-                        <li
-                          key={`${crumb.label}-${idx}`}
-                          className="flex min-w-0 items-center gap-2"
-                        >
-                          {idx > 0 ? (
-                            <span
-                              aria-hidden="true"
-                              className="select-none text-[var(--a3-mute)]/55"
-                            >
-                              /
-                            </span>
-                          ) : null}
-                          {crumb.href && !isLast ? (
-                            <a
-                              href={crumb.href}
-                              onClick={(event) =>
-                                handleLinkClick(event, crumb.href!)
-                              }
-                              className="whitespace-nowrap text-[var(--a3-mute)] transition-colors hover:text-[var(--a3-ink)]"
-                            >
-                              {crumb.label}
-                            </a>
-                          ) : (
-                            <span
-                              aria-current={isLast ? "page" : undefined}
-                              className="truncate font-medium text-[var(--a3-ink)]"
-                            >
-                              {crumb.label}
-                            </span>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ol>
-                </nav>
-              </>
-            ) : null}
-          </div>
-
-          {/* Center Floating Pill Nav (Home Landing Page Only) */}
-          {isHome ? (
-            <nav
-              aria-label="Primary"
-              className="hidden lg:absolute lg:left-1/2 lg:flex lg:-translate-x-1/2"
-              onMouseLeave={() => setHoveredNav(null)}
-            >
-              <ul className="m-0 flex list-none items-center gap-0.5 rounded-full bg-[var(--a3-ink)] px-2 py-1.5 text-[var(--a3-on-ink)] shadow-[0_12px_30px_-14px_rgba(0,0,0,0.35)]">
-                {NAV_ITEMS.map((item) => (
+          {/* Center Floating Pill Nav (Consistent across all pages) */}
+          <nav
+            aria-label="Primary"
+            className="hidden lg:absolute lg:left-1/2 lg:flex lg:-translate-x-1/2"
+            onMouseLeave={() => setHoveredNav(null)}
+          >
+            <ul className="m-0 flex list-none items-center gap-0.5 rounded-full bg-[var(--a3-ink)] px-2 py-1.5 text-[var(--a3-on-ink)] shadow-[0_12px_30px_-14px_rgba(0,0,0,0.35)]">
+              {NAV_ITEMS.map((item) => {
+                const isActive = isNavItemActive(currentRoute, item.href);
+                const isHovered = hoveredNav === item.href;
+                return (
                   <li key={item.href} className="relative">
                     <a
                       href={item.href}
+                      aria-current={isActive ? "page" : undefined}
                       onClick={(event) => handleLinkClick(event, item.href)}
                       onMouseEnter={() => setHoveredNav(item.href)}
                       onFocus={() => setHoveredNav(item.href)}
-                      className="relative z-10 inline-flex items-center rounded-full px-4 py-1.5 text-[0.8125rem] font-medium tracking-[-0.01em] text-[var(--a3-on-ink)]/82 transition-colors hover:text-[var(--a3-on-ink)]"
+                      className={`relative z-10 inline-flex items-center rounded-full px-4 py-1.5 text-[0.8125rem] font-medium tracking-[-0.01em] transition-colors ${
+                        isActive
+                          ? "text-[var(--a3-ink)]"
+                          : "text-[var(--a3-on-ink)]/82 hover:text-[var(--a3-on-ink)]"
+                      }`}
                     >
-                      {hoveredNav === item.href ? (
+                      {isActive ? (
                         <motion.span
-                          layoutId="header-nav-pill"
+                          layoutId="header-nav-active"
+                          transition={{
+                            type: "spring",
+                            stiffness: 420,
+                            damping: 32,
+                          }}
+                          className="absolute inset-0 -z-10 rounded-full bg-[var(--a3-on-ink)]"
+                        />
+                      ) : isHovered ? (
+                        <motion.span
+                          layoutId="header-nav-hover"
                           transition={{
                             type: "spring",
                             stiffness: 420,
@@ -295,10 +266,10 @@ export function Header({
                       {item.label}
                     </a>
                   </li>
-                ))}
-              </ul>
-            </nav>
-          ) : null}
+                );
+              })}
+            </ul>
+          </nav>
 
           {/* Right Controls */}
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
@@ -334,63 +305,16 @@ export function Header({
               onClick={() => setMenuOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={menuOpen}
-              className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[var(--a3-line-strong)] bg-[var(--a3-bg)]/90 px-4 text-[0.8125rem] font-medium text-[var(--a3-ink)] transition-colors hover:border-[var(--a3-ink)] ${
-                isHome ? "lg:hidden" : ""
-              }`}
+              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[var(--a3-line-strong)] bg-[var(--a3-bg)]/90 px-4 text-[0.8125rem] font-medium text-[var(--a3-ink)] transition-colors hover:border-[var(--a3-ink)] lg:hidden"
             >
               <Menu aria-hidden="true" className="size-4" />
               <span>Menu</span>
             </button>
           </div>
         </div>
-
-        {/* Compact Mobile Breadcrumb Row on Subpages */}
-        {!isHome && breadcrumbs.length > 0 ? (
-          <nav
-            aria-label="Breadcrumb"
-            className="border-t border-[var(--a3-line)] px-[5vw] py-2.5 sm:hidden"
-          >
-            <ol className="m-0 flex list-none items-center gap-2 overflow-x-auto p-0 text-xs">
-              {breadcrumbs.map((crumb, idx) => {
-                const isLast = idx === breadcrumbs.length - 1;
-                return (
-                  <li
-                    key={`mobile-${crumb.label}-${idx}`}
-                    className="flex shrink-0 items-center gap-2"
-                  >
-                    {idx > 0 ? (
-                      <span
-                        aria-hidden="true"
-                        className="select-none text-[var(--a3-mute)]/55"
-                      >
-                        /
-                      </span>
-                    ) : null}
-                    {crumb.href && !isLast ? (
-                      <a
-                        href={crumb.href}
-                        onClick={(event) => handleLinkClick(event, crumb.href!)}
-                        className="whitespace-nowrap text-[var(--a3-mute)] transition-colors hover:text-[var(--a3-ink)]"
-                      >
-                        {crumb.label}
-                      </a>
-                    ) : (
-                      <span
-                        aria-current={isLast ? "page" : undefined}
-                        className="whitespace-nowrap font-medium text-[var(--a3-ink)]"
-                      >
-                        {crumb.label}
-                      </span>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          </nav>
-        ) : null}
       </motion.header>
 
-      {/* Editorial Navigation Overlay */}
+      {/* Editorial Mobile Navigation Overlay */}
       <AnimatePresence>
         {menuOpen ? (
           <motion.div
@@ -434,7 +358,9 @@ export function Header({
             <nav aria-label="Overlay" className="my-auto py-8">
               <ul className="m-0 flex list-none flex-col gap-1 p-0">
                 {OVERLAY_LINKS.map((item, idx) => {
-                  const isCurrent = currentRoute.path === item.href;
+                  const isCurrent =
+                    currentRoute.path === item.href ||
+                    isNavItemActive(currentRoute, item.href);
                   return (
                     <motion.li
                       key={item.href}

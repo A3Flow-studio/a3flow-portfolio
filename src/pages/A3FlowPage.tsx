@@ -1,6 +1,10 @@
 import { MotionConfig } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { A3Theme, ContactSubmission } from "../data/a3flowContent";
+import type {
+  A3Theme,
+  ContactPrefill,
+  ContactSubmission,
+} from "../data/a3flowContent";
 import { useReducedMotion } from "../lib/motion";
 import { getPageTitle, type ResolvedRoute, resolveRoute } from "../lib/routes";
 import { ApproachSection } from "../components/sections/ApproachSection";
@@ -16,6 +20,7 @@ import {
 } from "../components/layout/SmoothScrollProvider";
 import { StudioSection } from "../components/sections/StudioSection";
 import { AboutPage } from "./AboutPage";
+import { ServiceDetailPage } from "./ServiceDetailPage";
 import { ServicesPage } from "./ServicesPage";
 import { WorkDetailPage } from "./WorkDetailPage";
 import { WorksArchivePage } from "./WorksArchivePage";
@@ -66,6 +71,9 @@ export function A3FlowPage({
   const [theme, setTheme] = useState<A3Theme>(defaultTheme);
   const [introDone, setIntroDone] = useState(initialSkipIntro);
   const [navHiddenByPortal, setNavHiddenByPortal] = useState(false);
+  const [contactPrefill, setContactPrefill] = useState<ContactPrefill | null>(
+    null
+  );
 
   const handleIntroComplete = useCallback(() => {
     setIntroDone(true);
@@ -176,7 +184,16 @@ export function A3FlowPage({
                 onNavigate={navigateTo}
               />
             ) : route.kind === "services" ? (
-              <ServicesPage />
+              <ServicesPage
+                onNavigate={navigateTo}
+                onCarryBrief={setContactPrefill}
+              />
+            ) : route.kind === "service-detail" ? (
+              <ServiceDetailPage
+                service={route.service}
+                onNavigate={navigateTo}
+                onCarryBrief={setContactPrefill}
+              />
             ) : route.kind === "about" ? (
               <AboutPage onNavigate={navigateTo} />
             ) : (
@@ -197,7 +214,10 @@ export function A3FlowPage({
               </>
             )}
 
-            <ContactSection onSubmit={onContactSubmit} />
+            <ContactSection
+              onSubmit={onContactSubmit}
+              prefill={contactPrefill}
+            />
           </main>
 
           <Footer onNavigate={navigateTo} />

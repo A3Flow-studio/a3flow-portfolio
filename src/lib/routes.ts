@@ -1,10 +1,16 @@
-import { WORKS_CONTENT, type WorkProject } from "../data/a3flowContent";
+import {
+  SERVICES_CONTENT,
+  type ServiceItem,
+  WORKS_CONTENT,
+  type WorkProject,
+} from "../data/a3flowContent";
 
 export type ResolvedRoute =
   | { kind: "home"; path: "/" }
   | { kind: "works"; path: "/works" }
   | { kind: "work-detail"; path: string; project: WorkProject }
   | { kind: "services"; path: "/services" }
+  | { kind: "service-detail"; path: string; service: ServiceItem }
   | { kind: "about"; path: "/about" };
 
 export interface BreadcrumbItem {
@@ -32,6 +38,22 @@ export function resolveRoute(pathname: string): ResolvedRoute {
     return { kind: "services", path: "/services" };
   }
 
+  if (
+    normalized.startsWith("/services/") ||
+    normalized.startsWith("/service/")
+  ) {
+    const slug = normalized.split("/")[2] ?? "";
+    const service = SERVICES_CONTENT.items.find((item) => item.id === slug);
+    if (service) {
+      return {
+        kind: "service-detail",
+        path: `/services/${service.id}`,
+        service,
+      };
+    }
+    return { kind: "services", path: "/services" };
+  }
+
   if (normalized === "/about") {
     return { kind: "about", path: "/about" };
   }
@@ -51,6 +73,12 @@ export function getBreadcrumbs(route: ResolvedRoute): BreadcrumbItem[] {
       ];
     case "services":
       return [{ label: "Home", href: "/" }, { label: "Services" }];
+    case "service-detail":
+      return [
+        { label: "Home", href: "/" },
+        { label: "Services", href: "/services" },
+        { label: route.service.title },
+      ];
     case "about":
       return [{ label: "Home", href: "/" }, { label: "About" }];
     default:
@@ -66,6 +94,8 @@ export function getPageTitle(route: ResolvedRoute): string {
       return `A3Flow® | ${route.project.name}`;
     case "services":
       return "A3Flow® | Services";
+    case "service-detail":
+      return `A3Flow® | ${route.service.title}`;
     case "about":
       return "A3Flow® | About";
     default:

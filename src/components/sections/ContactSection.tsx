@@ -9,12 +9,14 @@ import {
 } from "react";
 import {
   CONTACT_CONTENT,
+  type ContactPrefill,
   type ContactSubmission,
 } from "../../data/a3flowContent";
 import { STUDIO_EASE } from "../ui/MotionPrimitives";
 
 interface ContactSectionProps {
   onSubmit?: (submission: ContactSubmission) => Promise<void> | void;
+  prefill?: ContactPrefill | null;
 }
 
 const CONTACT_PILLARS = [
@@ -115,7 +117,7 @@ function validateContactField(
     : "Add a short summary of your goals, scope, or timeline.";
 }
 
-export function ContactSection({ onSubmit }: ContactSectionProps) {
+export function ContactSection({ onSubmit, prefill }: ContactSectionProps) {
   const studioTime = useStudioClock();
   const { copied, copyEmail } = useCopyEmail(CONTACT_CONTENT.email);
 
@@ -143,6 +145,27 @@ export function ContactSection({ onSubmit }: ContactSectionProps) {
       successHeadingRef.current?.focus();
     }
   }, [status]);
+
+  useEffect(() => {
+    if (!prefill) return;
+    const validScopes = prefill.scopes.filter((scope) =>
+      (CONTACT_PILLARS as readonly string[]).includes(scope)
+    );
+    if (validScopes.length > 0) {
+      setSelectedScopes(validScopes);
+    }
+    setEngagement(prefill.engagement);
+    setTimeline(prefill.timeline);
+    if (prefill.note) {
+      setMessage((prev) => (prev.trim() === "" ? prefill.note ?? "" : prev));
+    }
+    if (status === "success") {
+      setStatus("idle");
+      setSubmitError(null);
+    }
+    // Intentionally keyed to prefill nonce so repeating carry triggers fresh sync
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefill?.nonce]);
 
   const toggleScope = useCallback((pillar: string) => {
     setSelectedScopes((prev) => {

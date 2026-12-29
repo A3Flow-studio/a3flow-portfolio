@@ -5,6 +5,7 @@ import {
   STUDIO_CONTENT,
   STUDIO_STANDARD,
 } from "../data/a3flowContent";
+import { PageBreadcrumb } from "../components/layout/PageBreadcrumb";
 import { useSmoothScroll } from "../components/layout/SmoothScrollProvider";
 import {
   MagneticButton,
@@ -32,7 +33,11 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
   };
 
   return (
-    <div className="min-h-svh bg-[var(--a3-bg)] px-[5vw] pb-24 pt-32 lg:pb-32 lg:pt-40">
+    <div className="min-h-svh bg-[var(--a3-bg)] px-[5vw] pb-24 pt-28 lg:pb-32 lg:pt-36">
+      <PageBreadcrumb
+        items={[{ label: "Home", href: "/" }, { label: "About" }]}
+        onNavigate={onNavigate}
+      />
       {/* Monumental Opening */}
       <div className="flex flex-col gap-12 pb-14 lg:pb-16">
         <h1 className="m-0 max-w-4xl font-display text-[clamp(2.75rem,6.2vw,5.25rem)] font-medium leading-[0.95] tracking-[-0.038em] text-[var(--a3-ink)]">

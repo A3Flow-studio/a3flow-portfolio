@@ -6,6 +6,7 @@ import {
   WORKS_CONTENT,
   type WorkCategory,
 } from "../data/a3flowContent";
+import { PageBreadcrumb } from "../components/layout/PageBreadcrumb";
 import {
   HairlineDraw,
   MaskedLineReveal,
@@ -66,8 +67,12 @@ export function WorksArchivePage({ onNavigate }: WorksArchivePageProps) {
   return (
     <section
       aria-labelledby="archive-heading"
-      className="min-h-svh bg-[var(--a3-bg)] px-[5vw] pb-24 pt-32 lg:pb-32 lg:pt-40"
+      className="min-h-svh bg-[var(--a3-bg)] px-[5vw] pb-24 pt-28 lg:pb-32 lg:pt-36"
     >
+      <PageBreadcrumb
+        items={[{ label: "Home", href: "/" }, { label: "Works" }]}
+        onNavigate={onNavigate}
+      />
       <div className="flex flex-col gap-10">
         {/* Archive Header */}
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">

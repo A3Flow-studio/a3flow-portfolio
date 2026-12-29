@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import type { MouseEvent } from "react";
 import { WORKS_CONTENT, type WorkProject } from "../data/a3flowContent";
+import { PageBreadcrumb } from "../components/layout/PageBreadcrumb";
 import { useSmoothScroll } from "../components/layout/SmoothScrollProvider";
 import { MaskedLineReveal } from "../components/ui/MotionPrimitives";
 import { WorkPreviewVisual } from "../components/works/WorkPreviewVisual";
@@ -40,8 +41,16 @@ export function WorkDetailPage({ project, onNavigate }: WorkDetailPageProps) {
   return (
     <article
       aria-labelledby="work-detail-heading"
-      className="min-h-svh bg-[var(--a3-bg)] px-[5vw] pb-24 pt-32 lg:pb-32 lg:pt-40"
+      className="min-h-svh bg-[var(--a3-bg)] px-[5vw] pb-24 pt-28 lg:pb-32 lg:pt-36"
     >
+      <PageBreadcrumb
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Works", href: "/works" },
+          { label: project.name },
+        ]}
+        onNavigate={onNavigate}
+      />
       {/* Top Monumental Header */}
       <div className="flex flex-col items-start justify-between gap-6 pb-12 md:flex-row md:items-end lg:pb-14">
         <h1

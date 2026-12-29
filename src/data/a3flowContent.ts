@@ -105,10 +105,105 @@ export interface ServicePillar {
 
 export interface ServiceItem {
   id: string;
+  index: string;
   pillarId: ServicePillarId;
   title: string;
   description: string;
+  deliverables: readonly string[];
+  image: string;
+  imageAlt: string;
+  imagePosition?: string;
+  typicalWeeks: {
+    startOffset: number;
+    duration: number;
+  };
 }
+
+export interface ServiceEngagementMode {
+  id: "full-project" | "focused-sprint" | "fiverr-escrow";
+  label: string;
+  summary: string;
+  bestFor: string;
+  speedFactor: number;
+  contactPath: "Direct Studio" | "Fiverr Escrow";
+}
+
+export interface ServiceFaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export interface ContactPrefill {
+  scopes: string[];
+  engagement: "Direct Studio" | "Fiverr Escrow";
+  timeline: "2 to 4 weeks" | "1 to 2 months" | "Flexible";
+  note?: string;
+  nonce: number;
+}
+
+export const SERVICE_ENGAGEMENT_MODES: readonly ServiceEngagementMode[] = [
+  {
+    id: "full-project",
+    label: "Full Project",
+    summary:
+      "End-to-end scope agreed upfront with clear phase sign-offs from discovery through clean handover.",
+    bestFor: "New brands, web platforms, mobile apps, and multi-discipline builds.",
+    speedFactor: 1,
+    contactPath: "Direct Studio",
+  },
+  {
+    id: "focused-sprint",
+    label: "Focused Sprint",
+    summary:
+      "Compressed, senior-led execution built to ship one decisive milestone without heavy discovery overhead.",
+    bestFor: "Brand refreshes, landing pages, prototypes, logo kits, and campaign packs.",
+    speedFactor: 0.65,
+    contactPath: "Direct Studio",
+  },
+  {
+    id: "fiverr-escrow",
+    label: "Fiverr Escrow",
+    summary:
+      "The same three founders and studio quality, commissioned through Fiverr milestone protection.",
+    bestFor: "International clients who prefer platform escrow and structured order tracking.",
+    speedFactor: 1,
+    contactPath: "Fiverr Escrow",
+  },
+];
+
+export const SERVICES_FAQ: readonly ServiceFaqItem[] = [
+  {
+    id: "single-discipline",
+    question: "Can we book just one discipline?",
+    answer:
+      "Yes. You can commission a single service such as a Brand Identity, Logo kit, Web platform, or Motion sequence, or combine several disciplines under one unified direction.",
+  },
+  {
+    id: "who-works",
+    question: "Who actually does the work on our project?",
+    answer:
+      "You work directly with A3Flow's three founders across design, engineering, and product. There are no account managers or junior handoffs diluting your brief.",
+  },
+  {
+    id: "payment-options",
+    question: "Can we work directly or through Fiverr Escrow?",
+    answer:
+      "Both options are open. Commission directly with milestone invoices, or book securely through our Fiverr Studio profile if you prefer platform escrow protection.",
+  },
+  {
+    id: "domains",
+    question: "What types of industries and products do you build for?",
+    answer:
+      "Beyond our curated public archive, our team has shipped work across AI, Games, SaaS, ERP, Brand Identity, Logo design, Apparel & Cloth, Social & Promo campaigns, and Web3. Private samples are available on request.",
+  },
+  {
+    id: "revisions",
+    question: "How do milestones and approvals work?",
+    answer:
+      "Every commission runs through clear phase sign-offs: Discover, Define, Develop, and Deliver. Nothing advances to the next stage until you confirm the current direction.",
+  },
+];
 
 export const SERVICES_CONTENT = {
   defaultSummary:
@@ -148,52 +243,136 @@ export const SERVICES_CONTENT = {
   items: [
     {
       id: "brand-strategy",
+      index: "01",
       pillarId: "brand",
       title: "Brand Strategy",
       description:
         "Positioning, narrative architecture, and competitive clarity that give your brand an unmistakable place in the market.",
+      deliverables: [
+        "Positioning Brief",
+        "Audience & Market Map",
+        "Brand Narrative",
+        "Messaging Pillars",
+      ],
+      image: "/images/approach-01-discover.jpg",
+      imageAlt:
+        "Three A3Flow founders reviewing research notes and strategy frameworks at a pale travertine studio table.",
+      imagePosition: "object-[50%_28%]",
+      typicalWeeks: { startOffset: 0, duration: 2 },
     },
     {
       id: "brand-identity",
+      index: "02",
       pillarId: "brand",
       title: "Brand Identity",
       description:
         "Cohesive visual systems, typography, and art direction crafted to stay recognizable across every touchpoint.",
+      deliverables: [
+        "Logo & Mark System",
+        "Typography & Palette",
+        "Art Direction",
+        "Brand Guidelines",
+      ],
+      image: "/images/approach-02-define.jpg",
+      imageAlt:
+        "Monochrome brand grid architecture and visual identity layouts pinned neatly to a warm limewash plaster wall.",
+      imagePosition: "object-[48%_28%]",
+      typicalWeeks: { startOffset: 1, duration: 3 },
     },
     {
       id: "content-campaigns",
+      index: "03",
       pillarId: "brand",
       title: "Content & Campaigns",
       description:
         "Editorial direction, launch visuals, and campaign assets built to earn attention and move audiences.",
+      deliverables: [
+        "Instagram & Social Kits",
+        "Launch Visuals",
+        "Promotional Collateral",
+        "Apparel & Print Assets",
+      ],
+      image: "/images/approach-02-define.jpg",
+      imageAlt:
+        "Editorial visual layouts and campaign direction sheets aligned on a warm plaster studio wall.",
+      imagePosition: "object-[76%_35%]",
+      typicalWeeks: { startOffset: 4, duration: 2 },
     },
     {
       id: "web",
+      index: "04",
       pillarId: "digital",
       title: "Web",
       description:
         "Bespoke websites and digital platforms engineered for speed, tactile interaction, and lasting presence.",
+      deliverables: [
+        "UI/UX Architecture",
+        "Design System",
+        "Production Frontend",
+        "Performance & QA",
+      ],
+      image: "/images/approach-03-develop.jpg",
+      imageAlt:
+        "Three A3Flow founders prototyping and engineering a web platform together along a pale oak workbench.",
+      imagePosition: "object-[50%_28%]",
+      typicalWeeks: { startOffset: 3, duration: 4 },
     },
     {
       id: "mobile-app",
+      index: "05",
       pillarId: "digital",
       title: "Mobile App",
       description:
         "Intuitive iOS and Android product experiences designed around clarity, fluid motion, and everyday utility.",
+      deliverables: [
+        "Product Flows",
+        "Interactive Prototypes",
+        "iOS & Android UI",
+        "Developer Handoff",
+      ],
+      image: "/images/approach-04-deliver.jpg",
+      imageAlt:
+        "A3Flow founders reviewing a mobile app interface alongside a desktop build on a sunlit travertine desk.",
+      imagePosition: "object-[50%_28%]",
+      typicalWeeks: { startOffset: 3, duration: 5 },
     },
     {
       id: "motion",
+      index: "06",
       pillarId: "motion-3d",
       title: "Motion",
       description:
         "Purposeful kinetic typography, interface choreography, and brand motion that bring stillness into focus.",
+      deliverables: [
+        "Motion Language",
+        "Kinetic Typography",
+        "UI Choreography",
+        "Web Motion Specs",
+      ],
+      image: "/images/hero-pavilion-panorama.jpg",
+      imageAlt:
+        "Serene curved architectural concrete pavilion framed in soft overcast light overlooking still water.",
+      imagePosition: "object-[34%_50%]",
+      typicalWeeks: { startOffset: 5, duration: 2 },
     },
     {
       id: "3d-design",
+      index: "07",
       pillarId: "motion-3d",
       title: "3D Design",
       description:
         "Architectural spatial visuals, product renders, and interactive 3D elements crafted with material restraint.",
+      deliverables: [
+        "Spatial Art Direction",
+        "Product & Scene Renders",
+        "Material Studies",
+        "Interactive Web 3D",
+      ],
+      image: "/images/hero-pavilion-panorama.jpg",
+      imageAlt:
+        "Sculptural architectural concrete form with three horizontal shadow grooves representing spatial 3D craft.",
+      imagePosition: "object-[68%_50%]",
+      typicalWeeks: { startOffset: 4, duration: 3 },
     },
   ] satisfies ServiceItem[],
 } as const;

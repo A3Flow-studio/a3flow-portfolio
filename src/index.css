@@ -31,6 +31,9 @@
   --a3-quiet-type: rgba(17, 17, 17, 0.72);
   --a3-quiet-type-shadow: 0 1px 0 rgba(255, 255, 255, 0.78);
 
+  /* Subtle architectural wing surface (Services Studio Floorplan) */
+  --a3-floor-wing: #e5e2d9;
+
   /* Signature deep obsidian footer curtain tokens */
   --a3-footer-bg: #0b0b0d;
   --a3-footer-ink: #f2f1ec;
@@ -63,6 +66,8 @@
   --a3-quiet-edge: rgba(0, 0, 0, 0.42);
   --a3-quiet-type: rgba(242, 241, 236, 0.78);
   --a3-quiet-type-shadow: 0 -1px 0 rgba(0, 0, 0, 0.65);
+
+  --a3-floor-wing: #141418;
 
   --a3-footer-bg: #070709;
   --a3-footer-ink: #f2f1ec;
