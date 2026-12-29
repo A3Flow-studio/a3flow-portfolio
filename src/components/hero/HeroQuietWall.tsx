@@ -100,7 +100,7 @@ export function HeroQuietWall({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-20 hidden items-center px-[5vw] md:grid md:grid-cols-[1fr_minmax(15rem,23vw)_1fr]"
       >
-        <div className="justify-self-end overflow-hidden pr-[clamp(1.5rem,4vw,4.5rem)]">
+        <div className="justify-self-end overflow-hidden py-1.5 pr-[clamp(1.5rem,4vw,4.5rem)]">
           <motion.span
             initial={false}
             animate={
@@ -128,7 +128,7 @@ export function HeroQuietWall({
 
         <div />
 
-        <div className="justify-self-start overflow-hidden pl-[clamp(1.5rem,4vw,4.5rem)]">
+        <div className="justify-self-start overflow-hidden py-1.5 pl-[clamp(1.5rem,4vw,4.5rem)]">
           <motion.span
             initial={false}
             animate={

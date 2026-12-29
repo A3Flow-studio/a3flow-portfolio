@@ -8,9 +8,9 @@ interface IntroChoreographyProps {
 }
 
 const INTRO_PATHS = [
-  { d: "M 18 82 L 37 32 Q 41 22 52 22 L 84 22", len: 108 },
-  { d: "M 41 82 L 51 54 Q 55 45 64 45 L 84 45", len: 69 },
-  { d: "M 64 82 L 68 72 Q 70 67 75 67 L 84 67", len: 30 },
+  "M 18 82 L 37 32 Q 41 22 52 22 L 84 22",
+  "M 41 82 L 51 54 Q 55 45 64 45 L 84 45",
+  "M 64 82 L 68 72 Q 70 67 75 67 L 84 67",
 ] as const;
 
 export function IntroChoreography({ onComplete }: IntroChoreographyProps) {
@@ -56,12 +56,10 @@ export function IntroChoreography({ onComplete }: IntroChoreographyProps) {
     prevOverflowRef.current = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
-    /* Beat 2 (0.64s): dissolve matching wall veil & open Arch Window in place */
     exitTimerRef.current = window.setTimeout(() => {
       setVisible(false);
     }, 640);
 
-    /* Beat 3 (0.74s): overlap Hero chrome reveal with aperture unveil — zero dead pause */
     completeTimerRef.current = window.setTimeout(() => {
       triggerComplete();
     }, 740);
@@ -92,20 +90,19 @@ export function IntroChoreography({ onComplete }: IntroChoreographyProps) {
             opacity: 0,
             pointerEvents: "none",
             transition: {
-              duration: skipped ? 0.18 : 0.58,
+              duration: skipped ? 0.16 : 0.42,
               ease: STUDIO_EASE,
             },
           }}
           className="fixed inset-0 z-[95] flex flex-col items-center justify-center bg-[var(--a3-bg)] px-[5vw] text-[var(--a3-ink)]"
         >
-          {/* Centered quietly around the Arch Window vertical center */}
           <div className="flex flex-col items-center gap-5 pb-[6vh] md:flex-row md:gap-9 lg:gap-12">
             <motion.span
               initial={{ opacity: 0, x: 14 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{
                 opacity: 0,
-                x: -20,
+                x: -24,
                 transition: {
                   duration: skipped ? 0.14 : 0.34,
                   ease: STUDIO_EASE,
@@ -118,14 +115,17 @@ export function IntroChoreography({ onComplete }: IntroChoreographyProps) {
             </motion.span>
 
             <motion.div
+              initial={{ scale: 0.94 }}
+              animate={{ scale: 1 }}
               exit={{
                 opacity: 0,
-                scale: 0.94,
+                scale: 0.92,
                 transition: {
                   duration: skipped ? 0.14 : 0.28,
                   ease: STUDIO_EASE,
                 },
               }}
+              transition={{ duration: 0.52, ease: STUDIO_EASE }}
               className="flex items-center justify-center"
             >
               <svg
@@ -134,26 +134,25 @@ export function IntroChoreography({ onComplete }: IntroChoreographyProps) {
                 aria-hidden="true"
                 className="size-14 text-[var(--a3-ink)] sm:size-16"
               >
-                {INTRO_PATHS.map((stroke, idx) => (
+                {INTRO_PATHS.map((d, idx) => (
                   <motion.path
-                    key={stroke.d}
-                    d={stroke.d}
+                    key={d}
+                    d={d}
                     stroke="currentColor"
                     strokeWidth={9}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    strokeDasharray={`${stroke.len} 400`}
-                    initial={{ strokeDashoffset: stroke.len, opacity: 0 }}
-                    animate={{ strokeDashoffset: 0, opacity: 1 }}
+                    initial={{ pathLength: 0, opacity: 0 }}
+                    animate={{ pathLength: 1, opacity: 1 }}
                     transition={{
-                      strokeDashoffset: {
-                        duration: 0.52,
-                        delay: 0.04 + idx * 0.07,
+                      pathLength: {
+                        duration: 0.5,
+                        delay: 0.04 + idx * 0.065,
                         ease: STUDIO_EASE,
                       },
                       opacity: {
                         duration: 0.1,
-                        delay: 0.04 + idx * 0.07,
+                        delay: 0.04 + idx * 0.065,
                         ease: "easeOut",
                       },
                     }}
@@ -167,7 +166,7 @@ export function IntroChoreography({ onComplete }: IntroChoreographyProps) {
               animate={{ opacity: 1, x: 0 }}
               exit={{
                 opacity: 0,
-                x: 20,
+                x: 24,
                 transition: {
                   duration: skipped ? 0.14 : 0.34,
                   ease: STUDIO_EASE,
@@ -180,7 +179,6 @@ export function IntroChoreography({ onComplete }: IntroChoreographyProps) {
             </motion.span>
           </div>
 
-          {/* Subtle Bottom-Right Skip Control */}
           <button
             type="button"
             onClick={handleSkip}

@@ -1,146 +1,384 @@
 import { ArrowDownRight } from "lucide-react";
 import {
+  LayoutGroup,
   motion,
-  type MotionValue,
+  useInView,
   useScroll,
   useTransform,
 } from "motion/react";
-import { useRef } from "react";
-import { STUDIO_CONTENT, STUDIO_STANDARD } from "../../data/a3flowContent";
+import { useId, useRef, useState } from "react";
+import { STUDIO_CONTENT } from "../../data/a3flowContent";
 import { useReducedMotion } from "../../lib/motion";
-import { HairlineDraw, STUDIO_EASE } from "../ui/MotionPrimitives";
 import { useSmoothScroll } from "../layout/SmoothScrollProvider";
 
-const STATEMENT_TEXT = `${STUDIO_CONTENT.headline} ${STUDIO_CONTENT.intro}`;
-const STATEMENT_WORDS = STATEMENT_TEXT.split(" ");
+const CALM_STUDIO_EASE = [0.16, 1, 0.3, 1] as const;
 
-interface IlluminatedWordProps {
-  word: string;
-  progress: MotionValue<number>;
-  start: number;
-  end: number;
-  reduced: boolean;
-}
+const STUDIO_FACTS = [
+  { value: "03", label: "Founders" },
+  { value: "07", label: "Disciplines" },
+  { value: "00", label: "Handoff Layers" },
+] as const;
 
-function IlluminatedWord({
-  word,
-  progress,
-  start,
-  end,
-  reduced,
-}: IlluminatedWordProps) {
-  const opacity = useTransform(progress, [start, end], [0.22, 1]);
-  return (
-    <motion.span
-      style={reduced ? undefined : { opacity }}
-      className="text-[var(--a3-ink)]"
-    >
-      {word}{" "}
-    </motion.span>
-  );
-}
+const STUDIO_PILLARS = [
+  {
+    index: "01",
+    title: "Direct Founder Access",
+    summary: "Work straight with studio principals",
+  },
+  {
+    index: "02",
+    title: "Zero Handoff Gaps",
+    summary: "Design and code built together",
+  },
+  {
+    index: "03",
+    title: "Clear Phase Sign-Offs",
+    summary: "Defined milestones with transparent approval",
+  },
+  {
+    index: "04",
+    title: "Direct or Fiverr Escrow",
+    summary: "Flexible engagement on your terms",
+  },
+] as const;
 
 export function StudioSection() {
   const { handleAnchor } = useSmoothScroll();
-  const sectionRef = useRef<HTMLElement>(null);
   const reducedMotion = useReducedMotion();
+  const [hoveredIndex, setHoveredIndex] = useState<string | null>(null);
+  const groupId = useId();
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start 0.85", "center 0.3"],
+  const headerRef = useRef<HTMLDivElement>(null);
+  const spreadRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
+
+  const headerInView = useInView(headerRef, { once: true, amount: 0.25 });
+  const spreadInView = useInView(spreadRef, { once: true, amount: 0.2 });
+  const stripInView = useInView(stripRef, { once: true, amount: 0.2 });
+
+  const showHeader = headerInView || reducedMotion;
+  const showSpread = spreadInView || reducedMotion;
+  const showStrip = stripInView || reducedMotion;
+
+  const { scrollYProgress: spreadScroll } = useScroll({
+    target: spreadRef,
+    offset: ["start end", "end start"],
   });
-
-  const totalWords = STATEMENT_WORDS.length;
+  const imageY = useTransform(spreadScroll, [0, 1], [-22, 22]);
+  const imageScale = useTransform(spreadScroll, [0, 1], [1.09, 1.02]);
 
   return (
     <section
-      ref={sectionRef}
       id="studio"
       aria-labelledby="studio-heading"
-      className="bg-[var(--a3-bg)] px-[5vw] py-24 lg:py-36"
+      className="bg-[var(--a3-bg)] px-[5vw] py-24 lg:py-32"
     >
-      <div className="flex flex-col gap-16 lg:gap-20">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-x-8">
-          {/* Subtle Editorial Index Label */}
-          <div className="lg:col-span-3">
-            <div className="flex flex-col gap-1.5 pt-2 text-xs text-[var(--a3-mute)]">
-              <span className="inline-flex items-center gap-2 font-medium text-[var(--a3-ink)]">
-                <span
-                  aria-hidden="true"
-                  className="size-1.5 bg-[var(--a3-vermilion)]"
-                />
-                <span>{STUDIO_CONTENT.label}</span>
+      <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-14 lg:gap-16">
+        <div
+          ref={headerRef}
+          className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start"
+        >
+          <div className="lg:col-span-4 lg:pt-2">
+            <div className="inline-flex items-center gap-2.5 text-sm font-medium text-[var(--a3-ink)]">
+              <motion.span
+                aria-hidden="true"
+                initial={reducedMotion ? false : { scale: 0, rotate: -90 }}
+                animate={
+                  showHeader
+                    ? { scale: 1, rotate: 0 }
+                    : { scale: 0, rotate: -90 }
+                }
+                transition={{ type: "spring", stiffness: 380, damping: 24 }}
+                className="size-2 shrink-0 bg-[var(--a3-vermilion)]"
+              />
+              <span className="overflow-hidden py-0.5">
+                <motion.span
+                  initial={reducedMotion ? false : { y: "115%" }}
+                  animate={showHeader ? { y: "0%" } : { y: "115%" }}
+                  transition={{
+                    duration: 0.65,
+                    delay: 0.05,
+                    ease: CALM_STUDIO_EASE,
+                  }}
+                  className="block"
+                >
+                  {STUDIO_CONTENT.label}
+                </motion.span>
               </span>
-              <span>{STUDIO_CONTENT.meta}</span>
             </div>
           </div>
 
-          {/* Scroll-Illuminated Monograph Statement */}
-          <div className="flex flex-col items-start gap-10 lg:col-span-9">
+          <div className="flex flex-col items-start gap-6 lg:col-span-8">
             <h2
               id="studio-heading"
-              className="m-0 font-display text-[clamp(1.85rem,3.6vw,3.35rem)] font-normal leading-[1.18] tracking-[-0.028em]"
+              className="m-0 font-display text-[clamp(2rem,4.1vw,3.65rem)] font-normal leading-[1.08] tracking-[-0.03em] text-[var(--a3-ink)]"
             >
-              {STATEMENT_WORDS.map((word, index) => {
-                const start = (index / totalWords) * 0.82;
-                const end = Math.min(1, start + 0.22);
-                return (
-                  <IlluminatedWord
-                    key={`${word}-${index}`}
-                    word={word}
-                    progress={scrollYProgress}
-                    start={start}
-                    end={end}
-                    reduced={reducedMotion}
-                  />
-                );
-              })}
+              <span className="block overflow-hidden py-[0.08em] -my-[0.08em]">
+                <motion.span
+                  initial={reducedMotion ? false : { y: "112%" }}
+                  animate={showHeader ? { y: "0%" } : { y: "112%" }}
+                  transition={{
+                    duration: 0.78,
+                    delay: 0.04,
+                    ease: CALM_STUDIO_EASE,
+                  }}
+                  className="block"
+                >
+                  Where design clarity
+                </motion.span>
+              </span>
+              <span className="block overflow-hidden py-[0.08em] -my-[0.08em]">
+                <motion.span
+                  initial={reducedMotion ? false : { y: "112%" }}
+                  animate={showHeader ? { y: "0%" } : { y: "112%" }}
+                  transition={{
+                    duration: 0.78,
+                    delay: 0.12,
+                    ease: CALM_STUDIO_EASE,
+                  }}
+                  className="block"
+                >
+                  meets technical ambition.
+                </motion.span>
+              </span>
             </h2>
 
-            <p className="m-0 max-w-2xl text-[0.9375rem] leading-[1.72] text-[var(--a3-soft)] sm:text-base">
-              {STUDIO_CONTENT.extended}
-            </p>
-
-            <a
-              href={STUDIO_CONTENT.cta.href}
-              onClick={handleAnchor}
-              className="a3-link-line font-display text-lg font-medium text-[var(--a3-ink)] transition-colors hover:text-[var(--a3-vermilion-ink)]"
-            >
-              <span>{STUDIO_CONTENT.cta.label}</span>
-              <ArrowDownRight aria-hidden="true" className="size-4" />
-            </a>
+            <div className="overflow-hidden px-1 -mx-1 pb-2 -mb-1">
+              <motion.a
+                href={STUDIO_CONTENT.cta.href}
+                onClick={handleAnchor}
+                initial={reducedMotion ? false : { y: "115%", opacity: 0 }}
+                animate={
+                  showHeader
+                    ? { y: "0%", opacity: 1 }
+                    : { y: "115%", opacity: 0 }
+                }
+                transition={{
+                  duration: 0.65,
+                  delay: 0.2,
+                  ease: CALM_STUDIO_EASE,
+                }}
+                whileTap={reducedMotion ? undefined : { scale: 0.98 }}
+                className="group relative inline-flex items-center gap-2 font-display text-base font-medium text-[var(--a3-ink)] transition-colors hover:text-[var(--a3-vermilion-ink)]"
+              >
+                <span>{STUDIO_CONTENT.cta.label}</span>
+                <span
+                  aria-hidden="true"
+                  className="relative inline-flex size-4 shrink-0 overflow-hidden"
+                >
+                  <ArrowDownRight className="size-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-full group-hover:translate-y-full motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0" />
+                  <ArrowDownRight className="absolute inset-0 size-4 -translate-x-full -translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:translate-y-0 motion-reduce:hidden" />
+                </span>
+                <motion.span
+                  aria-hidden="true"
+                  initial={reducedMotion ? false : { scaleX: 0 }}
+                  animate={showHeader ? { scaleX: 1 } : { scaleX: 0 }}
+                  transition={{
+                    duration: 0.65,
+                    delay: 0.3,
+                    ease: CALM_STUDIO_EASE,
+                  }}
+                  className="absolute inset-x-0 -bottom-[3px] h-px origin-left bg-current transition-colors"
+                />
+              </motion.a>
+            </div>
           </div>
         </div>
 
-        {/* Honest 4-Point Studio Standard Trust Strip */}
-        <div className="flex flex-col gap-8">
-          <HairlineDraw />
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
-            {STUDIO_STANDARD.map((item, idx) => (
-              <motion.div
-                key={item.index}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: "some" }}
-                transition={{
-                  duration: 0.65,
-                  delay: idx * 0.06,
-                  ease: STUDIO_EASE,
-                }}
-                className="flex flex-col gap-2"
-              >
-                <span className="text-xs text-[var(--a3-mute)] tabular-nums">
-                  {item.index}
-                </span>
-                <h3 className="m-0 font-display text-lg font-medium tracking-[-0.02em] text-[var(--a3-ink)]">
-                  {item.title}
-                </h3>
-                <p className="m-0 text-[0.875rem] leading-[1.62] text-[var(--a3-soft)]">
-                  {item.detail}
-                </p>
-              </motion.div>
+        <div
+          ref={spreadRef}
+          className="grid grid-cols-1 lg:grid-cols-[65fr_35fr]"
+        >
+          <motion.div
+            initial={
+              reducedMotion
+                ? false
+                : { clipPath: "inset(100% 0% 0% 0%)" }
+            }
+            animate={
+              showSpread
+                ? { clipPath: "inset(0% 0% 0% 0%)" }
+                : { clipPath: "inset(100% 0% 0% 0%)" }
+            }
+            transition={{ duration: 0.95, ease: CALM_STUDIO_EASE }}
+            className="relative aspect-[16/10] overflow-hidden bg-[var(--a3-subtle)] lg:aspect-auto lg:min-h-[400px] xl:min-h-[440px]"
+          >
+            <motion.img
+              src="/images/studio-monograph-concrete.jpg"
+              alt="Minimalist cast-in-place architectural concrete cantilever meeting a luminous warm alabaster wall in overcast daylight"
+              draggable={false}
+              style={
+                reducedMotion
+                  ? undefined
+                  : { y: imageY, scale: imageScale }
+              }
+              className="size-full object-cover object-center"
+            />
+          </motion.div>
+
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+            animate={showSpread ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+            transition={{
+              duration: 0.78,
+              delay: 0.12,
+              ease: CALM_STUDIO_EASE,
+            }}
+            className="flex flex-col justify-between bg-[var(--a3-floor-wing)] px-7 py-6 sm:px-9 sm:py-8"
+          >
+            {STUDIO_FACTS.map((fact, idx) => (
+              <div key={fact.label} className="flex flex-1 flex-col justify-center">
+                {idx > 0 ? (
+                  <motion.div
+                    aria-hidden="true"
+                    initial={reducedMotion ? false : { scaleX: 0 }}
+                    animate={showSpread ? { scaleX: 1 } : { scaleX: 0 }}
+                    transition={{
+                      duration: 0.72,
+                      delay: 0.16 + idx * 0.08,
+                      ease: CALM_STUDIO_EASE,
+                    }}
+                    className="h-px w-full origin-left bg-[var(--a3-line-strong)]"
+                  />
+                ) : null}
+
+                <div className="group flex items-baseline justify-between gap-4 py-6 sm:py-7">
+                  <span className="overflow-hidden py-[0.06em] -my-[0.06em]">
+                    <motion.span
+                      initial={reducedMotion ? false : { y: "110%" }}
+                      animate={showSpread ? { y: "0%" } : { y: "110%" }}
+                      transition={{
+                        duration: 0.74,
+                        delay: 0.14 + idx * 0.1,
+                        ease: CALM_STUDIO_EASE,
+                      }}
+                      className="block font-display text-[clamp(2.6rem,4.3vw,3.9rem)] font-light leading-none tracking-[-0.03em] text-[var(--a3-ink)] tabular-nums"
+                    >
+                      {fact.value}
+                    </motion.span>
+                  </span>
+
+                  <span className="overflow-hidden py-0.5">
+                    <motion.span
+                      initial={reducedMotion ? false : { y: "115%" }}
+                      animate={showSpread ? { y: "0%" } : { y: "115%" }}
+                      transition={{
+                        duration: 0.62,
+                        delay: 0.2 + idx * 0.1,
+                        ease: CALM_STUDIO_EASE,
+                      }}
+                      className="block text-xs font-medium tracking-[0.01em] text-[var(--a3-soft)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
+                    >
+                      {fact.label}
+                    </motion.span>
+                  </span>
+                </div>
+              </div>
             ))}
-          </div>
+          </motion.div>
+        </div>
+
+        <div ref={stripRef}>
+          <LayoutGroup id={groupId}>
+            <div
+              onMouseLeave={() => setHoveredIndex(null)}
+              className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4"
+            >
+              {STUDIO_PILLARS.map((pillar, idx) => {
+                const isActive = hoveredIndex === pillar.index;
+                const isDimmed = hoveredIndex !== null && !isActive;
+
+                return (
+                  <div
+                    key={pillar.index}
+                    tabIndex={0}
+                    onMouseEnter={() => setHoveredIndex(pillar.index)}
+                    onFocus={() => setHoveredIndex(pillar.index)}
+                    onBlur={() => setHoveredIndex(null)}
+                    className={`relative flex flex-col gap-2.5 pt-5 transition-opacity duration-300 focus-visible:outline-offset-6 ${
+                      isDimmed ? "opacity-45" : "opacity-100"
+                    }`}
+                  >
+                    <motion.span
+                      aria-hidden="true"
+                      initial={reducedMotion ? false : { scaleX: 0 }}
+                      animate={showStrip ? { scaleX: 1 } : { scaleX: 0 }}
+                      transition={{
+                        duration: 0.72,
+                        delay: idx * 0.08,
+                        ease: CALM_STUDIO_EASE,
+                      }}
+                      className="pointer-events-none absolute inset-x-0 top-0 h-px origin-left bg-[var(--a3-line-strong)]"
+                    />
+
+                    {isActive ? (
+                      <motion.span
+                        layoutId={`${groupId}-pillar-bar`}
+                        aria-hidden="true"
+                        transition={{
+                          type: "spring",
+                          stiffness: 380,
+                          damping: 32,
+                        }}
+                        className="pointer-events-none absolute inset-x-0 -top-px h-[2px] bg-[var(--a3-vermilion)]"
+                      />
+                    ) : null}
+
+                    <span className="overflow-hidden py-0.5">
+                      <motion.span
+                        initial={reducedMotion ? false : { y: "115%" }}
+                        animate={showStrip ? { y: "0%" } : { y: "115%" }}
+                        transition={{
+                          duration: 0.56,
+                          delay: idx * 0.08 + 0.05,
+                          ease: CALM_STUDIO_EASE,
+                        }}
+                        className={`block text-xs font-medium tabular-nums transition-colors duration-300 ${
+                          isActive
+                            ? "text-[var(--a3-vermilion-ink)]"
+                            : "text-[var(--a3-mute)]"
+                        }`}
+                      >
+                        {pillar.index}
+                      </motion.span>
+                    </span>
+
+                    <span className="overflow-hidden py-0.5">
+                      <motion.h3
+                        initial={reducedMotion ? false : { y: "115%" }}
+                        animate={showStrip ? { y: "0%" } : { y: "115%" }}
+                        transition={{
+                          duration: 0.62,
+                          delay: idx * 0.08 + 0.1,
+                          ease: CALM_STUDIO_EASE,
+                        }}
+                        className="m-0 font-display text-lg font-medium tracking-[-0.02em] text-[var(--a3-ink)]"
+                      >
+                        {pillar.title}
+                      </motion.h3>
+                    </span>
+
+                    <motion.p
+                      initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                      animate={
+                        showStrip
+                          ? { opacity: 1, y: 0 }
+                          : { opacity: 0, y: 10 }
+                      }
+                      transition={{
+                        duration: 0.58,
+                        delay: idx * 0.08 + 0.15,
+                        ease: CALM_STUDIO_EASE,
+                      }}
+                      className="m-0 text-[0.84rem] leading-[1.5] text-[var(--a3-soft)]"
+                    >
+                      {pillar.summary}
+                    </motion.p>
+                  </div>
+                );
+              })}
+            </div>
+          </LayoutGroup>
         </div>
       </div>
     </section>

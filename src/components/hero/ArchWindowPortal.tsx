@@ -1,6 +1,7 @@
-import type { MotionValue } from "motion/react";
+import { animate, type MotionValue, useMotionValue } from "motion/react";
 import { useEffect, useId, useRef } from "react";
 import { useReducedMotion } from "../../lib/motion";
+import { STUDIO_EASE } from "../ui/MotionPrimitives";
 
 interface ArchWindowPortalProps {
   image: string;
@@ -15,14 +16,14 @@ interface ArchWindowPortalProps {
 const VB_W = 300;
 const VB_H = 430;
 
-/* Outer wall cutout — completely flush with the room wall (zero strokes, zero shadow) */
+/* Outer wall cutout, completely flush with the room wall (zero strokes, zero shadow) */
 const OUTER_X1 = 10;
 const OUTER_X2 = 290;
 const OUTER_SPRING_Y = 152;
 const OUTER_R = 140;
 const OUTER_BOT = 418;
 
-/* Recessed inner opening — shifts subtly in 1-point perspective */
+/* Recessed inner opening, shifts subtly in 1-point perspective */
 const BASE_IN_X1 = 27;
 const BASE_IN_X2 = 273;
 const BASE_IN_SPRING_Y = 160;
@@ -64,7 +65,7 @@ function buildPlasterReveal(
   const outer = archPath(ox1, ox2, oyS, or, oyB);
   const inner = archPath(ix1, ix2, iyS, ir, iyB);
 
-  /* Continuous evenodd plaster ring — zero seams between jambs and curved vault */
+  /* Continuous evenodd plaster ring, zero seams between jambs and curved vault */
   const revealRing = `${outer} ${inner}`;
 
   /* Bright upward-facing sunlit trapezoidal sill creating natural tonal miter corners */
@@ -81,19 +82,23 @@ export interface ArchPortalWallSvgProps {
   scrollYProgress: MotionValue<number>;
   springX: MotionValue<number>;
   springY: MotionValue<number>;
+  outsideArchClipId?: string;
+  ready?: boolean;
   reducedMotion?: boolean;
 }
 
 /**
  * Strictly 1:1 viewport-sized carved limewash plaster wall SVG (`0..W × 0..H`).
  * Updates arch cutout path coordinates directly via SVG DOM refs on scroll
- * and pointer movement — avoiding giant CSS-scaled GPU textures, `feTurbulence`
+ * and pointer movement, avoiding giant CSS-scaled GPU textures, `feTurbulence`
  * filters, and Chromium tile-cache eviction when scrolling between Hero and Footer.
  */
 export function ArchPortalWallSvg({
   scrollYProgress,
   springX,
   springY,
+  outsideArchClipId,
+  ready = true,
   reducedMotion = false,
 }: ArchPortalWallSvgProps) {
   const rawId = useId();
@@ -106,11 +111,29 @@ export function ArchPortalWallSvg({
   const svgRef = useRef<SVGSVGElement>(null);
   const wallBaseRef = useRef<SVGPathElement>(null);
   const wallSkyRef = useRef<SVGPathElement>(null);
+  const outsideArchClipRef = useRef<SVGPathElement>(null);
   const ringBaseRef = useRef<SVGPathElement>(null);
   const ringSideRef = useRef<SVGPathElement>(null);
   const ringVaultRef = useRef<SVGPathElement>(null);
   const sillRef = useRef<SVGPathElement>(null);
   const innerLipRef = useRef<SVGPathElement>(null);
+  const apertureOpen = useMotionValue(reducedMotion ? 1 : 0);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      apertureOpen.set(1);
+      return;
+    }
+    if (ready) {
+      const controls = animate(apertureOpen, 1, {
+        duration: 0.96,
+        delay: 0.12,
+        ease: STUDIO_EASE,
+      });
+      return () => controls.stop();
+    }
+    apertureOpen.set(0);
+  }, [ready, reducedMotion, apertureOpen]);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -123,8 +146,9 @@ export function ArchPortalWallSvg({
     let latestP = scrollYProgress.get();
     let latestX = springX.get();
     let latestY = springY.get();
+    let latestOpen = apertureOpen.get();
 
-    const apply = (p: number, nx: number, ny: number) => {
+    const apply = (p: number, nx: number, ny: number, open: number) => {
       const W = size.w;
       const H = size.h;
 
@@ -138,6 +162,10 @@ export function ArchPortalWallSvg({
       svg.style.opacity =
         p > 0.76 ? Math.max(0, 1 - (p - 0.76) / 0.09).toFixed(3) : "1";
 
+      const effectiveOpen = reducedMotion ? 1 : Math.max(open, Math.min(1, p * 10));
+      const openScale = 0.64 + 0.36 * effectiveOpen;
+      const openYOffset = (1 - effectiveOpen) * 32;
+
       const baseW = Math.min(296, Math.max(192, W * 0.205));
       const baseH = baseW * (VB_H / VB_W);
       const maxZoom = Math.max((W * 1.42) / baseW, (H * 1.55) / baseH);
@@ -145,9 +173,9 @@ export function ArchPortalWallSvg({
       const zoom = 1 + (maxZoom - 1) * Math.pow(t, 2.15);
 
       const cx = W * 0.5;
-      const cy = H * (0.46 + 0.04 * Math.min(1, p * 2));
-      const curW = baseW * zoom;
-      const curH = baseH * zoom;
+      const cy = H * (0.46 + 0.04 * Math.min(1, p * 2)) + openYOffset;
+      const curW = baseW * openScale * zoom;
+      const curH = baseH * openScale * zoom;
       const s = curW / VB_W;
       const ox = cx - curW * 0.5;
       const oy = cy - curH * 0.5;
@@ -161,6 +189,7 @@ export function ArchPortalWallSvg({
 
       wallBaseRef.current?.setAttribute("d", wallPath);
       wallSkyRef.current?.setAttribute("d", wallPath);
+      outsideArchClipRef.current?.setAttribute("d", wallPath);
       ringBaseRef.current?.setAttribute("d", g.revealRing);
       ringSideRef.current?.setAttribute("d", g.revealRing);
       ringVaultRef.current?.setAttribute("d", g.revealRing);
@@ -174,7 +203,7 @@ export function ArchPortalWallSvg({
 
     const syncViewBox = () => {
       svg.setAttribute("viewBox", `0 0 ${size.w} ${size.h}`);
-      apply(latestP, latestX, latestY);
+      apply(latestP, latestX, latestY, latestOpen);
     };
 
     syncViewBox();
@@ -189,19 +218,25 @@ export function ArchPortalWallSvg({
 
     const unsubP = scrollYProgress.on("change", (v) => {
       latestP = v;
-      apply(latestP, latestX, latestY);
+      apply(latestP, latestX, latestY, latestOpen);
     });
     const unsubX = reducedMotion
       ? () => {}
       : springX.on("change", (v) => {
           latestX = v;
-          apply(latestP, latestX, latestY);
+          apply(latestP, latestX, latestY, latestOpen);
         });
     const unsubY = reducedMotion
       ? () => {}
       : springY.on("change", (v) => {
           latestY = v;
-          apply(latestP, latestX, latestY);
+          apply(latestP, latestX, latestY, latestOpen);
+        });
+    const unsubOpen = reducedMotion
+      ? () => {}
+      : apertureOpen.on("change", (v) => {
+          latestOpen = v;
+          apply(latestP, latestX, latestY, latestOpen);
         });
 
     return () => {
@@ -209,8 +244,9 @@ export function ArchPortalWallSvg({
       unsubP();
       unsubX();
       unsubY();
+      unsubOpen();
     };
-  }, [scrollYProgress, springX, springY, reducedMotion]);
+  }, [scrollYProgress, springX, springY, apertureOpen, reducedMotion]);
 
   const initW = 1440;
   const initH = 900;
@@ -231,6 +267,16 @@ export function ArchPortalWallSvg({
       className="pointer-events-none absolute inset-0 size-full"
     >
       <defs>
+        {outsideArchClipId ? (
+          <clipPath id={outsideArchClipId} clipPathUnits="userSpaceOnUse">
+            <path
+              ref={outsideArchClipRef}
+              d={initialWallPath}
+              clipRule="evenodd"
+            />
+          </clipPath>
+        ) : null}
+
         {/* Soft overhead Option 3 skylight wash bounded to the exact viewport */}
         <radialGradient id={skylightId} cx="50%" cy="36%" r="60%">
           <stop offset="0%" stopColor="var(--a3-quiet-glow)" stopOpacity="1" />

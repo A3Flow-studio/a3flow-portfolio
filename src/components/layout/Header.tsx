@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useScroll } from "motion/react";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import {
   type A3Theme,
@@ -21,6 +21,8 @@ interface HeaderProps {
   onNavigate: (path: string, hash?: string) => void;
   onToggleTheme: () => void;
 }
+
+const CALM_NAV_EASE = [0.16, 1, 0.3, 1] as const;
 
 const OVERLAY_LINKS = [
   { label: "Home", href: "/", index: "01" },
@@ -50,16 +52,26 @@ export function Header({
   onToggleTheme,
 }: HeaderProps) {
   const { handleAnchor, scrollToHash, stop, start } = useSmoothScroll();
+  const { scrollYProgress } = useScroll();
   const [scrolled, setScrolled] = useState(false);
   const [isScrolling, setIsScrolling] = useState(false);
   const [isInteracting, setIsInteracting] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
+  const [hasRevealedOnce, setHasRevealedOnce] = useState(false);
   const lastScrollYRef = useRef(0);
   const scrollIdleTimerRef = useRef<number | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!ready) return;
+    const timerId = window.setTimeout(() => {
+      setHasRevealedOnce(true);
+    }, 1050);
+    return () => window.clearTimeout(timerId);
+  }, [ready]);
 
   useEffect(() => {
     lastScrollYRef.current = window.scrollY;
@@ -79,7 +91,7 @@ export function Header({
         return;
       }
 
-      if (Math.abs(currentY - lastScrollYRef.current) >= 4) {
+      if (Math.abs(currentY - lastScrollYRef.current) >= 6) {
         setIsScrolling(true);
         if (scrollIdleTimerRef.current !== null) {
           window.clearTimeout(scrollIdleTimerRef.current);
@@ -87,7 +99,7 @@ export function Header({
         scrollIdleTimerRef.current = window.setTimeout(() => {
           setIsScrolling(false);
           scrollIdleTimerRef.current = null;
-        }, 420);
+        }, 620);
       }
 
       lastScrollYRef.current = currentY;
@@ -151,6 +163,8 @@ export function Header({
     theme === "light" ? "Switch to dark mode" : "Switch to light mode";
   const isVisible =
     ready && (!hidden || menuOpen) && (!isScrolling || isInteracting || menuOpen);
+  const introOffset = hasRevealedOnce ? 0 : 0.14;
+  const showProgressRail = scrolled && !isVisible && !hidden && !menuOpen;
 
   const handleLinkClick = (
     event: MouseEvent<HTMLAnchorElement>,
@@ -179,14 +193,20 @@ export function Header({
 
   return (
     <>
-      <motion.header
-        initial={{ opacity: 0, y: -12 }}
-        animate={isVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: "-100%" }}
-        transition={{
-          duration: 0.36,
-          delay: !isVisible || scrolled ? 0 : 0.08,
-          ease: STUDIO_EASE,
-        }}
+      <motion.div
+        aria-hidden="true"
+        initial={false}
+        animate={{ opacity: showProgressRail ? 1 : 0 }}
+        transition={{ duration: 0.42, ease: CALM_NAV_EASE }}
+        className="pointer-events-none fixed inset-x-0 top-0 z-[51] h-[1.5px] bg-[var(--a3-line)]"
+      >
+        <motion.div
+          style={{ scaleX: scrollYProgress }}
+          className="h-full w-full origin-left bg-[var(--a3-ink)]/55"
+        />
+      </motion.div>
+
+      <header
         onMouseEnter={() => setIsInteracting(true)}
         onMouseLeave={() => setIsInteracting(false)}
         onFocusCapture={() => setIsInteracting(true)}
@@ -197,106 +217,257 @@ export function Header({
         }}
         aria-hidden={!isVisible || undefined}
         inert={!isVisible}
-        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-300 ${
+        className={`fixed inset-x-0 top-0 z-50 ${
           !isVisible ? "pointer-events-none" : ""
-        } ${
-          scrolled
-            ? "border-b border-[var(--a3-line)] bg-[var(--a3-bg)]/88 backdrop-blur-md"
-            : "border-b border-transparent bg-transparent"
         }`}
       >
-        <div className="relative flex items-center justify-between gap-4 px-[5vw] py-4 sm:py-5">
-          {/* Left Wordmark */}
-          <a
-            href="/"
-            onClick={(event) => handleLinkClick(event, "/")}
-            className="inline-flex shrink-0 items-center gap-2.5 text-[var(--a3-ink)] transition-opacity hover:opacity-75"
-          >
-            <A3FlowMark className="size-5 shrink-0" strokeWidth={12} />
-            <span className="font-display text-[1.05rem] font-semibold tracking-[-0.02em]">
-              {BRAND.name}
-            </span>
-          </a>
+        <motion.div
+          aria-hidden="true"
+          initial={false}
+          animate={{
+            clipPath:
+              isVisible && scrolled
+                ? "inset(0% 0% 0% 0%)"
+                : "inset(0% 0% 100% 0%)",
+            opacity: isVisible && scrolled ? 1 : 0,
+          }}
+          transition={{
+            duration: isVisible ? 0.72 : 0.48,
+            delay: isVisible ? 0 : 0.05,
+            ease: isVisible ? CALM_NAV_EASE : STUDIO_EASE,
+          }}
+          className="pointer-events-none absolute inset-0 -z-10 bg-[var(--a3-bg)]/88 backdrop-blur-md"
+        />
 
-          {/* Center Floating Pill Nav (Consistent across all pages) */}
+        <div className="relative flex items-center justify-between gap-4 px-[5vw] py-4 sm:py-5">
+          <motion.div
+            initial={{ opacity: 0, x: 24 }}
+            animate={
+              isVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: 24 }
+            }
+            transition={{
+              duration: isVisible ? 0.74 : 0.44,
+              delay: isVisible ? introOffset + 0.08 : 0.04,
+              ease: isVisible ? CALM_NAV_EASE : STUDIO_EASE,
+            }}
+          >
+            <a
+              href="/"
+              onClick={(event) => handleLinkClick(event, "/")}
+              className="inline-flex shrink-0 items-center gap-2.5 text-[var(--a3-ink)] transition-opacity hover:opacity-75"
+            >
+              <A3FlowMark
+                className="size-5 shrink-0"
+                strokeWidth={12}
+                drawn={isVisible}
+              />
+              <span className="overflow-hidden py-0.5">
+                <motion.span
+                  initial={{ y: "115%" }}
+                  animate={isVisible ? { y: "0%" } : { y: "115%" }}
+                  transition={{
+                    duration: isVisible ? 0.64 : 0.32,
+                    delay: isVisible ? introOffset + 0.2 : 0,
+                    ease: isVisible ? CALM_NAV_EASE : STUDIO_EASE,
+                  }}
+                  className="block font-display text-[1.05rem] font-semibold tracking-[-0.02em]"
+                >
+                  {BRAND.name}
+                </motion.span>
+              </span>
+            </a>
+          </motion.div>
+
           <nav
             aria-label="Primary"
             className="hidden lg:absolute lg:left-1/2 lg:flex lg:-translate-x-1/2"
             onMouseLeave={() => setHoveredNav(null)}
           >
-            <ul className="m-0 flex list-none items-center gap-0.5 rounded-full bg-[var(--a3-ink)] px-2 py-1.5 text-[var(--a3-on-ink)] shadow-[0_12px_30px_-14px_rgba(0,0,0,0.35)]">
-              {NAV_ITEMS.map((item) => {
-                const isActive = isNavItemActive(currentRoute, item.href);
-                const isHovered = hoveredNav === item.href;
-                return (
-                  <li key={item.href} className="relative">
-                    <a
-                      href={item.href}
-                      aria-current={isActive ? "page" : undefined}
-                      onClick={(event) => handleLinkClick(event, item.href)}
-                      onMouseEnter={() => setHoveredNav(item.href)}
-                      onFocus={() => setHoveredNav(item.href)}
-                      className={`relative z-10 inline-flex items-center rounded-full px-4 py-1.5 text-[0.8125rem] font-medium tracking-[-0.01em] transition-colors ${
-                        isActive
-                          ? "text-[var(--a3-ink)]"
-                          : "text-[var(--a3-on-ink)]/82 hover:text-[var(--a3-on-ink)]"
-                      }`}
+            <div className="relative flex items-center px-2 py-1.5">
+              <motion.span
+                aria-hidden="true"
+                initial={{ scaleX: 0.42, scaleY: 0.72, opacity: 0, y: -12 }}
+                animate={
+                  isVisible
+                    ? { scaleX: 1, scaleY: 1, opacity: 1, y: 0 }
+                    : { scaleX: 0.42, scaleY: 0.72, opacity: 0, y: -12 }
+                }
+                transition={{
+                  duration: isVisible ? 0.76 : 0.48,
+                  delay: isVisible ? introOffset + 0.04 : 0.05,
+                  ease: isVisible ? CALM_NAV_EASE : STUDIO_EASE,
+                }}
+                className="pointer-events-none absolute inset-0 rounded-full bg-[var(--a3-ink)] shadow-[0_12px_30px_-14px_rgba(0,0,0,0.35)]"
+              />
+
+              <ul className="relative z-10 m-0 flex list-none items-center gap-0.5 p-0 text-[var(--a3-on-ink)]">
+                {NAV_ITEMS.map((item, idx) => {
+                  const isActive = isNavItemActive(currentRoute, item.href);
+                  const isHovered = hoveredNav === item.href;
+                  return (
+                    <li
+                      key={item.href}
+                      className="relative overflow-hidden rounded-full"
                     >
-                      {isActive ? (
-                        <motion.span
-                          layoutId="header-nav-active"
-                          transition={{
-                            type: "spring",
-                            stiffness: 420,
-                            damping: 32,
-                          }}
-                          className="absolute inset-0 -z-10 rounded-full bg-[var(--a3-on-ink)]"
-                        />
-                      ) : isHovered ? (
-                        <motion.span
-                          layoutId="header-nav-hover"
-                          transition={{
-                            type: "spring",
-                            stiffness: 420,
-                            damping: 32,
-                          }}
-                          className="absolute inset-0 -z-10 rounded-full bg-[var(--a3-on-ink)]/14"
-                        />
-                      ) : null}
-                      {item.label}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
+                      <motion.a
+                        href={item.href}
+                        aria-current={isActive ? "page" : undefined}
+                        onClick={(event) => handleLinkClick(event, item.href)}
+                        onMouseEnter={() => setHoveredNav(item.href)}
+                        onFocus={() => setHoveredNav(item.href)}
+                        initial={{ y: "-115%", opacity: 0 }}
+                        animate={
+                          isVisible
+                            ? { y: "0%", opacity: 1 }
+                            : { y: "-115%", opacity: 0 }
+                        }
+                        transition={{
+                          duration: isVisible ? 0.62 : 0.3,
+                          delay: isVisible ? introOffset + 0.14 + idx * 0.065 : 0,
+                          ease: isVisible ? CALM_NAV_EASE : STUDIO_EASE,
+                        }}
+                        className={`group relative z-10 inline-flex items-center rounded-full px-4 py-1.5 text-[0.8125rem] font-medium tracking-[-0.01em] transition-colors ${
+                          isActive
+                            ? "text-[var(--a3-ink)]"
+                            : "text-[var(--a3-on-ink)]/82 hover:text-[var(--a3-on-ink)]"
+                        }`}
+                      >
+                        {isActive ? (
+                          <motion.span
+                            layoutId="header-nav-active"
+                            transition={{
+                              type: "spring",
+                              stiffness: 420,
+                              damping: 32,
+                            }}
+                            className="absolute inset-0 -z-10 rounded-full bg-[var(--a3-on-ink)]"
+                          />
+                        ) : isHovered ? (
+                          <motion.span
+                            layoutId="header-nav-hover"
+                            transition={{
+                              type: "spring",
+                              stiffness: 420,
+                              damping: 32,
+                            }}
+                            className="absolute inset-0 -z-10 rounded-full bg-[var(--a3-on-ink)]/14"
+                          />
+                        ) : null}
+                        <span className="relative block overflow-hidden py-[1px] leading-[1.2]">
+                          <span className="block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-full motion-reduce:group-hover:translate-y-0">
+                            {item.label}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="absolute inset-0 block translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 motion-reduce:hidden"
+                          >
+                            {item.label}
+                          </span>
+                        </span>
+                      </motion.a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </nav>
 
-          {/* Right Controls */}
-          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-            <button
+          <motion.div
+            initial={{ opacity: 0, x: -24 }}
+            animate={
+              isVisible ? { opacity: 1, x: 0 } : { opacity: 0, x: -24 }
+            }
+            transition={{
+              duration: isVisible ? 0.74 : 0.44,
+              delay: isVisible ? introOffset + 0.1 : 0.04,
+              ease: isVisible ? CALM_NAV_EASE : STUDIO_EASE,
+            }}
+            className="flex shrink-0 items-center gap-2 sm:gap-2.5"
+          >
+            <motion.button
               type="button"
               onClick={onToggleTheme}
               aria-label={nextThemeLabel}
+              initial={{ rotate: -40, scale: 0.82 }}
+              animate={
+                isVisible
+                  ? { rotate: 0, scale: 1 }
+                  : { rotate: -40, scale: 0.82 }
+              }
+              transition={{
+                duration: isVisible ? 0.68 : 0.38,
+                delay: isVisible ? introOffset + 0.16 : 0,
+                ease: isVisible ? CALM_NAV_EASE : STUDIO_EASE,
+              }}
+              whileTap={{ scale: 0.92 }}
               className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-[var(--a3-line-strong)] bg-[var(--a3-bg)]/90 text-[var(--a3-ink)] transition-colors hover:border-[var(--a3-ink)]"
             >
-              {theme === "light" ? (
-                <Moon aria-hidden="true" className="size-4" />
-              ) : (
-                <Sun aria-hidden="true" className="size-4" />
-              )}
-            </button>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={theme}
+                  initial={{ opacity: 0, rotate: -45, scale: 0.7 }}
+                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                  exit={{ opacity: 0, rotate: 45, scale: 0.7 }}
+                  transition={{ duration: 0.22, ease: STUDIO_EASE }}
+                  className="inline-flex items-center justify-center"
+                >
+                  {theme === "light" ? (
+                    <Moon aria-hidden="true" className="size-4" />
+                  ) : (
+                    <Sun aria-hidden="true" className="size-4" />
+                  )}
+                </motion.span>
+              </AnimatePresence>
+            </motion.button>
 
             <MagneticButton className="hidden sm:inline-flex" strength={0.18}>
-              <a
+              <motion.a
                 href={NAV_CTA.href}
                 onClick={(event) => handleLinkClick(event, NAV_CTA.href)}
-                className="inline-flex items-center gap-2.5 rounded-full bg-[var(--a3-ink)] py-1.5 pl-4 pr-1.5 text-[0.8125rem] font-medium text-[var(--a3-on-ink)] transition-opacity hover:opacity-88"
+                whileTap={{ scale: 0.97 }}
+                transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--a3-ink)] py-1.5 pl-4 pr-1.5 text-[0.8125rem] font-medium text-[var(--a3-on-ink)] transition-opacity hover:opacity-88"
               >
-                <span>{NAV_CTA.label}</span>
-                <span className="inline-flex size-7 items-center justify-center rounded-full bg-[var(--a3-lime)] text-[var(--a3-lime-on)]">
-                  <ArrowRight aria-hidden="true" className="size-3.5" />
+                <span className="overflow-hidden py-0.5">
+                  <motion.span
+                    initial={{ y: "115%" }}
+                    animate={isVisible ? { y: "0%" } : { y: "115%" }}
+                    transition={{
+                      duration: isVisible ? 0.62 : 0.3,
+                      delay: isVisible ? introOffset + 0.2 : 0,
+                      ease: isVisible ? CALM_NAV_EASE : STUDIO_EASE,
+                    }}
+                    className="block"
+                  >
+                    {NAV_CTA.label}
+                  </motion.span>
                 </span>
-              </a>
+                <motion.span
+                  initial={{ scale: 0.35, rotate: -45 }}
+                  animate={
+                    isVisible
+                      ? { scale: 1, rotate: 0 }
+                      : { scale: 0.35, rotate: -45 }
+                  }
+                  transition={{
+                    duration: isVisible ? 0.64 : 0.32,
+                    delay: isVisible ? introOffset + 0.24 : 0,
+                    ease: isVisible ? CALM_NAV_EASE : STUDIO_EASE,
+                  }}
+                  className="inline-flex size-7 items-center justify-center overflow-hidden rounded-full bg-[var(--a3-lime)] text-[var(--a3-lime-on)]"
+                >
+                  <span className="relative inline-flex size-3.5 overflow-hidden">
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-full"
+                    />
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="absolute inset-0 size-3.5 -translate-x-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0"
+                    />
+                  </span>
+                </motion.span>
+              </motion.a>
             </MagneticButton>
 
             <button
@@ -310,11 +481,25 @@ export function Header({
               <Menu aria-hidden="true" className="size-4" />
               <span>Menu</span>
             </button>
-          </div>
+          </motion.div>
         </div>
-      </motion.header>
 
-      {/* Editorial Mobile Navigation Overlay */}
+        <motion.span
+          aria-hidden="true"
+          initial={false}
+          animate={{
+            scaleX: isVisible && scrolled ? 1 : 0,
+            opacity: isVisible && scrolled ? 1 : 0,
+          }}
+          transition={{
+            duration: isVisible ? 0.78 : 0.4,
+            delay: isVisible ? 0.14 : 0,
+            ease: CALM_NAV_EASE,
+          }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-center bg-[var(--a3-line)]"
+        />
+      </header>
+
       <AnimatePresence>
         {menuOpen ? (
           <motion.div
