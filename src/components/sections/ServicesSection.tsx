@@ -51,7 +51,7 @@ function ServicesCinemaStage() {
   }, [activeIndex]);
 
   // Breathing GPU-composited clip-path aperture:
-  // 01 Brand (tall portrait) -> 02 Digital Products (balanced landscape) -> 03 Motion & 3D (widescreen cinema)
+  // 01 Product & Web (tall portrait) -> 02 Systems & AI (balanced landscape) -> 03 Interactive Tech (widescreen cinema)
   const apertureClip = useTransform(scrollYProgress, (p) => {
     const y = lerp3(p, 0, 6, 15);
     const x = lerp3(p, 14, 3, 0);
@@ -81,7 +81,8 @@ function ServicesCinemaStage() {
     window.scrollTo({ top: targetTop, behavior: "smooth" });
   }, []);
 
-  const [pillarBrand, pillarDigital, pillarMotion] = SERVICES_CONTENT.pillars;
+  const [pillarProductWeb, pillarSystemsAi, pillarInteractive] =
+    SERVICES_CONTENT.pillars;
   const activePillar = SERVICES_CONTENT.pillars[activeIndex];
   const activeItems = getServicesByPillar(activePillar.id);
   const activeWhisper =
@@ -138,20 +139,20 @@ function ServicesCinemaStage() {
                 className="relative size-full overflow-hidden bg-[var(--a3-subtle)] will-change-[clip-path]"
               >
                 <motion.img
-                  src={pillarBrand.image}
-                  alt={pillarBrand.imageAlt}
+                  src={pillarProductWeb.image}
+                  alt={pillarProductWeb.imageAlt}
                   style={{ opacity: plate1Opacity, scale: plate1Scale }}
                   className="absolute inset-0 size-full object-cover will-change-[opacity,transform]"
                 />
                 <motion.img
-                  src={pillarDigital.image}
-                  alt={pillarDigital.imageAlt}
+                  src={pillarSystemsAi.image}
+                  alt={pillarSystemsAi.imageAlt}
                   style={{ opacity: plate2Opacity, scale: plate2Scale }}
                   className="absolute inset-0 size-full object-cover will-change-[opacity,transform]"
                 />
                 <motion.img
-                  src={pillarMotion.image}
-                  alt={pillarMotion.imageAlt}
+                  src={pillarInteractive.image}
+                  alt={pillarInteractive.imageAlt}
                   style={{ opacity: plate3Opacity, scale: plate3Scale }}
                   className="absolute inset-0 size-full object-cover will-change-[opacity,transform]"
                 />

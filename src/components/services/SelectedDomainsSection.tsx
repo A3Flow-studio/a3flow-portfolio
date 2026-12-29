@@ -17,64 +17,36 @@ const DOMAIN_ENTRIES: readonly DomainEntry[] = [
     id: "ai",
     index: "01",
     label: "AI",
-    scopes: ["Digital Products"],
-    note: "Private AI interface and workflow samples shared on request.",
+    scopes: ["Systems & AI"],
+    note: "Applied AI workflows, model integrations, and interface builds. Private samples on request.",
   },
   {
     id: "game",
     index: "02",
     label: "Game",
-    scopes: ["Digital Products", "Motion & 3D"],
-    note: "Interactive web games and HUD systems. Private samples on request.",
+    scopes: ["Interactive Tech", "Product & Web"],
+    note: "Interactive web games, logic systems, and HUD engineering. Private samples on request.",
   },
   {
     id: "saas",
     index: "03",
     label: "SaaS",
-    scopes: ["Digital Products"],
-    note: "Multi-view SaaS platforms and design systems. Private samples on request.",
+    scopes: ["Systems & AI", "Product & Web"],
+    note: "Multi-tenant SaaS web platforms and scalable frontend architecture. Private samples on request.",
   },
   {
     id: "erp",
     index: "04",
     label: "ERP",
-    scopes: ["Digital Products"],
-    note: "Structured operational dashboards built for daily clarity. Samples on request.",
-  },
-  {
-    id: "brand-identity",
-    index: "05",
-    label: "Brand Identity",
-    scopes: ["Brand"],
-    note: "Full visual identity systems and brand books. Private samples on request.",
-  },
-  {
-    id: "logo",
-    index: "06",
-    label: "Logo",
-    scopes: ["Brand"],
-    note: "Geometric marks and wordmarks engineered at every scale. Samples on request.",
-  },
-  {
-    id: "apparel-cloth",
-    index: "07",
-    label: "Apparel & Cloth",
-    scopes: ["Brand"],
-    note: "Garment graphics, label systems, and seasonal drops. Samples on request.",
-  },
-  {
-    id: "social-promo",
-    index: "08",
-    label: "Social & Promo Design",
-    scopes: ["Brand"],
-    note: "Modular Instagram feeds and launch promo kits. Samples on request.",
+    scopes: ["Systems & AI"],
+    note: "Structured operational systems and internal tooling built for daily clarity. Samples on request.",
   },
   {
     id: "web3",
-    index: "09",
+    index: "05",
     label: "Web3",
-    scopes: ["Digital Products"],
-    note: "Clean, credible interfaces for protocols and digital assets. Samples on request.",
+    scopes: ["Systems & AI", "Product & Web"],
+    note: "Reliable frontend engineering for protocols and digital asset tools. Private samples on request.",
   },
 ];
 
@@ -112,8 +84,8 @@ export function SelectedDomainsSection({
       return;
     }
     onRequestSamples({
-      scopes: ["Brand", "Digital Products"],
-      note: "Requesting private portfolio samples across selected domains.",
+      scopes: ["Product & Web", "Systems & AI"],
+      note: "Requesting private technical samples across selected domains.",
     });
   };
 
@@ -131,7 +103,7 @@ export function SelectedDomainsSection({
           Selected Domains
         </h2>
         <span className="text-xs text-[var(--a3-mute)]">
-          Nine fields, one studio
+          Five domains, one studio
         </span>
       </div>
 
@@ -153,7 +125,7 @@ export function SelectedDomainsSection({
               activeId ? "opacity-30" : "opacity-100"
             }`}
           >
-            We have shipped work across{" "}
+            We have engineered products across{" "}
           </span>
 
           {DOMAIN_ENTRIES.map((domain, idx) => {

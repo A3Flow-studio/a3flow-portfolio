@@ -20,9 +20,9 @@ interface ContactSectionProps {
 }
 
 const CONTACT_PILLARS = [
-  "Brand",
-  "Digital Products",
-  "Motion & 3D",
+  "Product & Web",
+  "Systems & AI",
+  "Interactive Tech",
 ] as const;
 
 const ENGAGEMENT_PATHS = ["Direct Studio", "Fiverr Escrow"] as const;
@@ -122,7 +122,7 @@ export function ContactSection({ onSubmit, prefill }: ContactSectionProps) {
   const { copied, copyEmail } = useCopyEmail(CONTACT_CONTENT.email);
 
   const [selectedScopes, setSelectedScopes] = useState<string[]>([
-    "Digital Products",
+    "Product & Web",
   ]);
   const [engagement, setEngagement] = useState<string>(ENGAGEMENT_PATHS[0]);
   const [timeline, setTimeline] = useState<string>(TIMELINE_OPTIONS[1]);

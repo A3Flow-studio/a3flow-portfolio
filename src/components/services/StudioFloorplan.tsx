@@ -458,13 +458,13 @@ function FloorplanRoom({
 }
 
 const ENTRANCE_DELAYS: Record<string, number> = {
-  "brand-strategy": 0.04,
-  "brand-identity": 0.08,
-  "content-campaigns": 0.12,
-  web: 0.2,
-  "mobile-app": 0.24,
-  motion: 0.34,
-  "3d-design": 0.38,
+  "ui-ux-systems": 0.04,
+  "web-platforms": 0.08,
+  "mobile-apps": 0.12,
+  "saas-systems": 0.2,
+  "ai-automation": 0.24,
+  "motion-3d-web": 0.34,
+  "game-interactive": 0.38,
 };
 
 export function StudioFloorplan({
@@ -477,13 +477,13 @@ export function StudioFloorplan({
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
   const [mobileOpenRoomId, setMobileOpenRoomId] = useState<string | null>(null);
 
-  const brandStrategy = getServiceById(services, "brand-strategy");
-  const brandIdentity = getServiceById(services, "brand-identity");
-  const contentCampaigns = getServiceById(services, "content-campaigns");
-  const web = getServiceById(services, "web");
-  const mobileApp = getServiceById(services, "mobile-app");
-  const motionService = getServiceById(services, "motion");
-  const design3d = getServiceById(services, "3d-design");
+  const uiUxSystems = getServiceById(services, "ui-ux-systems");
+  const webPlatforms = getServiceById(services, "web-platforms");
+  const mobileApps = getServiceById(services, "mobile-apps");
+  const saasSystems = getServiceById(services, "saas-systems");
+  const aiAutomation = getServiceById(services, "ai-automation");
+  const motion3dWeb = getServiceById(services, "motion-3d-web");
+  const gameInteractive = getServiceById(services, "game-interactive");
 
   const activeRoom = useMemo(
     () =>
@@ -505,25 +505,25 @@ export function StudioFloorplan({
 
   const mobileWings = [
     {
-      id: "brand" as const,
-      label: "Brand",
+      id: "product-web" as const,
+      label: "Product & Web",
       count: "3 disciplines",
       bg: "bg-[var(--a3-bg)]",
-      items: [brandStrategy, brandIdentity, contentCampaigns],
+      items: [uiUxSystems, webPlatforms, mobileApps],
     },
     {
-      id: "digital" as const,
-      label: "Digital Products",
+      id: "systems-ai" as const,
+      label: "Systems & AI",
       count: "2 disciplines",
       bg: "bg-[var(--a3-floor-wing)]",
-      items: [web, mobileApp],
+      items: [saasSystems, aiAutomation],
     },
     {
-      id: "motion-3d" as const,
-      label: "Motion & 3D",
+      id: "interactive-tech" as const,
+      label: "Interactive Tech",
       count: "2 disciplines",
       bg: "bg-[var(--a3-bg)]",
-      items: [motionService, design3d],
+      items: [motion3dWeb, gameInteractive],
     },
   ];
 
@@ -537,7 +537,7 @@ export function StudioFloorplan({
         {/* Dimension Caliper Row */}
         <div className="grid grid-cols-[minmax(0,42fr)_minmax(0,32fr)_minmax(0,26fr)] pb-3">
           <DimensionCaliper
-            label="Brand"
+            label="Product & Web"
             count="3 disciplines"
             highlighted={activeWingIndex === "01"}
             delay={0.02}
@@ -545,7 +545,7 @@ export function StudioFloorplan({
             className="pr-1.5"
           />
           <DimensionCaliper
-            label="Digital Products"
+            label="Systems & AI"
             count="2 disciplines"
             highlighted={activeWingIndex === "02"}
             delay={0.16}
@@ -553,7 +553,7 @@ export function StudioFloorplan({
             className="px-1.5"
           />
           <DimensionCaliper
-            label="Motion & 3D"
+            label="Interactive Tech"
             count="2 disciplines"
             highlighted={activeWingIndex === "03"}
             delay={0.3}
@@ -577,9 +577,9 @@ export function StudioFloorplan({
             }}
             className="relative grid h-[620px] w-full grid-cols-[minmax(0,42fr)_minmax(0,32fr)_minmax(0,26fr)] border-2 border-[var(--a3-ink)] xl:h-[660px]"
           >
-            {/* Wing 01: Brand (01 Strategy | 02 Identity + 03 Campaigns) */}
+            {/* Wing 01: Product & Web (01 UI/UX Systems | 02 Web Platforms + 03 Mobile Apps) */}
             <div className="relative grid h-full min-h-0 grid-cols-[minmax(0,42fr)_minmax(0,58fr)] border-r-2 border-[var(--a3-ink)] bg-[var(--a3-bg)]">
-              {/* Room 01: Brand Strategy */}
+              {/* Room 01: UI/UX & Design Systems */}
               <div className="relative h-full min-h-0">
                 <motion.span
                   aria-hidden="true"
@@ -593,20 +593,20 @@ export function StudioFloorplan({
                   className="pointer-events-none absolute inset-y-0 right-0 z-20 w-px origin-top bg-[var(--a3-ink)]/65"
                 />
                 <FloorplanRoom
-                  item={brandStrategy}
-                  isActive={activeRoomId === brandStrategy.id}
-                  entranceDelay={ENTRANCE_DELAYS[brandStrategy.id] ?? 0.04}
+                  item={uiUxSystems}
+                  isActive={activeRoomId === uiUxSystems.id}
+                  entranceDelay={ENTRANCE_DELAYS[uiUxSystems.id] ?? 0.04}
                   kineticGroupId={kineticGroupId}
                   reducedMotion={reducedMotion}
-                  onActivate={() => setActiveRoomId(brandStrategy.id)}
+                  onActivate={() => setActiveRoomId(uiUxSystems.id)}
                   onOpenService={onOpenService}
                 />
                 <FloorplanDoor
                   direction="left"
-                  targetActive={activeRoomId === brandStrategy.id}
+                  targetActive={activeRoomId === uiUxSystems.id}
                   connectedActive={
-                    activeRoomId === brandStrategy.id ||
-                    activeRoomId === contentCampaigns.id
+                    activeRoomId === uiUxSystems.id ||
+                    activeRoomId === mobileApps.id
                   }
                   restBgVar="var(--a3-bg)"
                   arcDelay={0.3}
@@ -615,7 +615,7 @@ export function StudioFloorplan({
                 />
               </div>
 
-              {/* Right Split: Room 02 Identity / Room 03 Campaigns */}
+              {/* Right Split: Room 02 Web Platforms / Room 03 Mobile Apps */}
               <div className="relative grid h-full min-h-0 grid-rows-[minmax(0,62fr)_minmax(0,38fr)]">
                 <div className="relative min-h-0">
                   <motion.span
@@ -630,33 +630,33 @@ export function StudioFloorplan({
                     className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-px origin-left bg-[var(--a3-ink)]/65"
                   />
                   <FloorplanRoom
-                    item={brandIdentity}
-                    isActive={activeRoomId === brandIdentity.id}
-                    entranceDelay={ENTRANCE_DELAYS[brandIdentity.id] ?? 0.08}
+                    item={webPlatforms}
+                    isActive={activeRoomId === webPlatforms.id}
+                    entranceDelay={ENTRANCE_DELAYS[webPlatforms.id] ?? 0.08}
                     kineticGroupId={kineticGroupId}
                     reducedMotion={reducedMotion}
-                    onActivate={() => setActiveRoomId(brandIdentity.id)}
+                    onActivate={() => setActiveRoomId(webPlatforms.id)}
                     onOpenService={onOpenService}
                   />
                 </div>
 
                 <div className="relative min-h-0">
                   <FloorplanRoom
-                    item={contentCampaigns}
-                    isActive={activeRoomId === contentCampaigns.id}
+                    item={mobileApps}
+                    isActive={activeRoomId === mobileApps.id}
                     compact
-                    entranceDelay={ENTRANCE_DELAYS[contentCampaigns.id] ?? 0.12}
+                    entranceDelay={ENTRANCE_DELAYS[mobileApps.id] ?? 0.12}
                     kineticGroupId={kineticGroupId}
                     reducedMotion={reducedMotion}
-                    onActivate={() => setActiveRoomId(contentCampaigns.id)}
+                    onActivate={() => setActiveRoomId(mobileApps.id)}
                     onOpenService={onOpenService}
                   />
                   <FloorplanDoor
                     direction="down"
-                    targetActive={activeRoomId === contentCampaigns.id}
+                    targetActive={activeRoomId === mobileApps.id}
                     connectedActive={
-                      activeRoomId === brandIdentity.id ||
-                      activeRoomId === contentCampaigns.id
+                      activeRoomId === webPlatforms.id ||
+                      activeRoomId === mobileApps.id
                     }
                     restBgVar="var(--a3-bg)"
                     arcDelay={0.34}
@@ -667,7 +667,7 @@ export function StudioFloorplan({
               </div>
             </div>
 
-            {/* Wing 02: Digital Products (Warm Stone Surface) */}
+            {/* Wing 02: Systems & AI (Warm Stone Surface) */}
             <div className="relative grid h-full min-h-0 grid-rows-[minmax(0,64fr)_minmax(0,36fr)] border-r-2 border-[var(--a3-ink)] bg-[var(--a3-floor-wing)]">
               <div className="relative min-h-0">
                 <motion.span
@@ -682,19 +682,20 @@ export function StudioFloorplan({
                   className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-px origin-left bg-[var(--a3-ink)]/65"
                 />
                 <FloorplanRoom
-                  item={web}
-                  isActive={activeRoomId === web.id}
-                  entranceDelay={ENTRANCE_DELAYS[web.id] ?? 0.2}
+                  item={saasSystems}
+                  isActive={activeRoomId === saasSystems.id}
+                  entranceDelay={ENTRANCE_DELAYS[saasSystems.id] ?? 0.2}
                   kineticGroupId={kineticGroupId}
                   reducedMotion={reducedMotion}
-                  onActivate={() => setActiveRoomId(web.id)}
+                  onActivate={() => setActiveRoomId(saasSystems.id)}
                   onOpenService={onOpenService}
                 />
                 <FloorplanDoor
                   direction="right"
-                  targetActive={activeRoomId === web.id}
+                  targetActive={activeRoomId === saasSystems.id}
                   connectedActive={
-                    activeRoomId === brandIdentity.id || activeRoomId === web.id
+                    activeRoomId === webPlatforms.id ||
+                    activeRoomId === saasSystems.id
                   }
                   restBgVar="var(--a3-floor-wing)"
                   arcDelay={0.38}
@@ -705,20 +706,21 @@ export function StudioFloorplan({
 
               <div className="relative min-h-0">
                 <FloorplanRoom
-                  item={mobileApp}
-                  isActive={activeRoomId === mobileApp.id}
+                  item={aiAutomation}
+                  isActive={activeRoomId === aiAutomation.id}
                   compact
-                  entranceDelay={ENTRANCE_DELAYS[mobileApp.id] ?? 0.24}
+                  entranceDelay={ENTRANCE_DELAYS[aiAutomation.id] ?? 0.24}
                   kineticGroupId={kineticGroupId}
                   reducedMotion={reducedMotion}
-                  onActivate={() => setActiveRoomId(mobileApp.id)}
+                  onActivate={() => setActiveRoomId(aiAutomation.id)}
                   onOpenService={onOpenService}
                 />
                 <FloorplanDoor
                   direction="down"
-                  targetActive={activeRoomId === mobileApp.id}
+                  targetActive={activeRoomId === aiAutomation.id}
                   connectedActive={
-                    activeRoomId === web.id || activeRoomId === mobileApp.id
+                    activeRoomId === saasSystems.id ||
+                    activeRoomId === aiAutomation.id
                   }
                   restBgVar="var(--a3-floor-wing)"
                   arcDelay={0.42}
@@ -728,7 +730,7 @@ export function StudioFloorplan({
               </div>
             </div>
 
-            {/* Wing 03: Motion & 3D */}
+            {/* Wing 03: Interactive Tech */}
             <div className="relative grid h-full min-h-0 grid-rows-[minmax(0,42fr)_minmax(0,58fr)] bg-[var(--a3-bg)]">
               <div className="relative min-h-0">
                 <motion.span
@@ -743,20 +745,21 @@ export function StudioFloorplan({
                   className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-px origin-left bg-[var(--a3-ink)]/65"
                 />
                 <FloorplanRoom
-                  item={motionService}
-                  isActive={activeRoomId === motionService.id}
+                  item={motion3dWeb}
+                  isActive={activeRoomId === motion3dWeb.id}
                   compact
-                  entranceDelay={ENTRANCE_DELAYS[motionService.id] ?? 0.34}
+                  entranceDelay={ENTRANCE_DELAYS[motion3dWeb.id] ?? 0.34}
                   kineticGroupId={kineticGroupId}
                   reducedMotion={reducedMotion}
-                  onActivate={() => setActiveRoomId(motionService.id)}
+                  onActivate={() => setActiveRoomId(motion3dWeb.id)}
                   onOpenService={onOpenService}
                 />
                 <FloorplanDoor
                   direction="right"
-                  targetActive={activeRoomId === motionService.id}
+                  targetActive={activeRoomId === motion3dWeb.id}
                   connectedActive={
-                    activeRoomId === web.id || activeRoomId === motionService.id
+                    activeRoomId === saasSystems.id ||
+                    activeRoomId === motion3dWeb.id
                   }
                   restBgVar="var(--a3-bg)"
                   arcDelay={0.46}
@@ -767,20 +770,20 @@ export function StudioFloorplan({
 
               <div className="relative min-h-0">
                 <FloorplanRoom
-                  item={design3d}
-                  isActive={activeRoomId === design3d.id}
-                  entranceDelay={ENTRANCE_DELAYS[design3d.id] ?? 0.38}
+                  item={gameInteractive}
+                  isActive={activeRoomId === gameInteractive.id}
+                  entranceDelay={ENTRANCE_DELAYS[gameInteractive.id] ?? 0.38}
                   kineticGroupId={kineticGroupId}
                   reducedMotion={reducedMotion}
-                  onActivate={() => setActiveRoomId(design3d.id)}
+                  onActivate={() => setActiveRoomId(gameInteractive.id)}
                   onOpenService={onOpenService}
                 />
                 <FloorplanDoor
                   direction="down"
-                  targetActive={activeRoomId === design3d.id}
+                  targetActive={activeRoomId === gameInteractive.id}
                   connectedActive={
-                    activeRoomId === motionService.id ||
-                    activeRoomId === design3d.id
+                    activeRoomId === motion3dWeb.id ||
+                    activeRoomId === gameInteractive.id
                   }
                   restBgVar="var(--a3-bg)"
                   arcDelay={0.5}

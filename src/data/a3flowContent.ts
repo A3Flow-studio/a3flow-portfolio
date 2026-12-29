@@ -26,10 +26,6 @@ export const STUDIO_DOMAINS = [
   "Game",
   "SaaS",
   "ERP",
-  "Brand Identity",
-  "Logo",
-  "Apparel & Cloth",
-  "Social & Promo Design",
   "Web3",
 ] as const;
 
@@ -92,7 +88,10 @@ export const STUDIO_STANDARD: readonly StudioStandardItem[] = [
   },
 ];
 
-export type ServicePillarId = "brand" | "digital" | "motion-3d";
+export type ServicePillarId =
+  | "product-web"
+  | "systems-ai"
+  | "interactive-tech";
 
 export interface ServicePillar {
   id: ServicePillarId;
@@ -148,7 +147,8 @@ export const SERVICE_ENGAGEMENT_MODES: readonly ServiceEngagementMode[] = [
     label: "Full Project",
     summary:
       "End-to-end scope agreed upfront with clear phase sign-offs from discovery through clean handover.",
-    bestFor: "New brands, web platforms, mobile apps, and multi-discipline builds.",
+    bestFor:
+      "Web platforms, mobile apps, SaaS or ERP systems, and multi-discipline builds.",
     speedFactor: 1,
     contactPath: "Direct Studio",
   },
@@ -157,7 +157,8 @@ export const SERVICE_ENGAGEMENT_MODES: readonly ServiceEngagementMode[] = [
     label: "Focused Sprint",
     summary:
       "Compressed, senior-led execution built to ship one decisive milestone without heavy discovery overhead.",
-    bestFor: "Brand refreshes, landing pages, prototypes, logo kits, and campaign packs.",
+    bestFor:
+      "UI/UX prototypes, landing pages, AI feature integrations, and interactive sections.",
     speedFactor: 0.65,
     contactPath: "Direct Studio",
   },
@@ -166,7 +167,8 @@ export const SERVICE_ENGAGEMENT_MODES: readonly ServiceEngagementMode[] = [
     label: "Fiverr Escrow",
     summary:
       "The same three founders and studio quality, commissioned through Fiverr milestone protection.",
-    bestFor: "International clients who prefer platform escrow and structured order tracking.",
+    bestFor:
+      "International clients who prefer platform escrow and structured order tracking.",
     speedFactor: 1,
     contactPath: "Fiverr Escrow",
   },
@@ -177,7 +179,7 @@ export const SERVICES_FAQ: readonly ServiceFaqItem[] = [
     id: "single-discipline",
     question: "Can we book just one discipline?",
     answer:
-      "Yes. You can commission a single service such as a Brand Identity, Logo kit, Web platform, or Motion sequence, or combine several disciplines under one unified direction.",
+      "Yes. You can commission a single service such as a Web Platform, Mobile App, SaaS System, AI integration, or Interactive Motion build, or combine several disciplines under one unified architecture.",
   },
   {
     id: "who-works",
@@ -195,7 +197,7 @@ export const SERVICES_FAQ: readonly ServiceFaqItem[] = [
     id: "domains",
     question: "What types of industries and products do you build for?",
     answer:
-      "Beyond our curated public archive, our team has shipped work across AI, Games, SaaS, ERP, Brand Identity, Logo design, Apparel & Cloth, Social & Promo campaigns, and Web3. Private samples are available on request.",
+      "Beyond our curated public archive, our engineering team has shipped work across AI, Game, SaaS, ERP, and Web3. Private samples are available on request.",
   },
   {
     id: "revisions",
@@ -210,31 +212,31 @@ export const SERVICES_CONTENT = {
     "Seven specialized disciplines united across three core pillars, shaped directly by our three founders.",
   pillars: [
     {
-      id: "brand",
+      id: "product-web",
       index: "01",
-      title: "Brand",
+      title: "Product & Web",
       summary:
-        "Positioning, visual identity, and campaign storytelling built for lasting brand equity.",
-      image: "/images/approach-02-define.jpg",
-      imageAlt:
-        "Monochrome brand grid architecture and visual identity layouts pinned neatly to a warm limewash plaster wall.",
-    },
-    {
-      id: "digital",
-      index: "02",
-      title: "Digital Products",
-      summary:
-        "Fast, resilient web platforms and mobile applications engineered around clarity and tactile craft.",
+        "Design systems, custom web platforms, and mobile apps engineered together for speed and everyday clarity.",
       image: "/images/approach-04-deliver.jpg",
       imageAlt:
         "Digital web and mobile product interfaces reviewed side by side on a sunlit travertine studio desk.",
     },
     {
-      id: "motion-3d",
-      index: "03",
-      title: "Motion & 3D",
+      id: "systems-ai",
+      index: "02",
+      title: "Systems & AI",
       summary:
-        "Kinetic systems and three-dimensional visuals crafted with spatial restraint and purpose.",
+        "SaaS platforms, internal tools, and applied AI workflows built to stay fast, reliable, and maintainable.",
+      image: "/images/approach-03-develop.jpg",
+      imageAlt:
+        "Three A3Flow founders prototyping and engineering a web system together along a pale oak workbench.",
+    },
+    {
+      id: "interactive-tech",
+      index: "03",
+      title: "Interactive Tech",
+      summary:
+        "Fluid UI choreography, real-time web games, and spatial 3D crafted for 60fps browser performance.",
       image: "/images/hero-pavilion-panorama.jpg",
       imageAlt:
         "Sculptural curved architectural concrete pavilion with three shadow grooves overlooking a calm reflection pool.",
@@ -242,137 +244,137 @@ export const SERVICES_CONTENT = {
   ] satisfies ServicePillar[],
   items: [
     {
-      id: "brand-strategy",
+      id: "ui-ux-systems",
       index: "01",
-      pillarId: "brand",
-      title: "Brand Strategy",
+      pillarId: "product-web",
+      title: "UI/UX & Design Systems",
       description:
-        "Positioning, narrative architecture, and competitive clarity that give your brand an unmistakable place in the market.",
+        "Product architecture, user flows, interactive prototypes, and code-ready component systems built for engineering speed.",
       deliverables: [
-        "Positioning Brief",
-        "Audience & Market Map",
-        "Brand Narrative",
-        "Messaging Pillars",
+        "Product Flows & UX",
+        "Component Library",
+        "Design Tokens",
+        "Interactive Prototypes",
       ],
-      image: "/images/approach-01-discover.jpg",
+      image: "/images/approach-02-define.jpg",
       imageAlt:
-        "Three A3Flow founders reviewing research notes and strategy frameworks at a pale travertine studio table.",
-      imagePosition: "object-[50%_28%]",
+        "Monochrome interface wireframes and grid layouts pinned neatly to a warm limewash plaster wall.",
+      imagePosition: "object-[48%_28%]",
       typicalWeeks: { startOffset: 0, duration: 2 },
     },
     {
-      id: "brand-identity",
+      id: "web-platforms",
       index: "02",
-      pillarId: "brand",
-      title: "Brand Identity",
+      pillarId: "product-web",
+      title: "Web Platforms",
       description:
-        "Cohesive visual systems, typography, and art direction crafted to stay recognizable across every touchpoint.",
+        "Custom websites and production web applications built with React, TypeScript, and disciplined performance engineering.",
       deliverables: [
-        "Logo & Mark System",
-        "Typography & Palette",
-        "Art Direction",
-        "Brand Guidelines",
-      ],
-      image: "/images/approach-02-define.jpg",
-      imageAlt:
-        "Monochrome brand grid architecture and visual identity layouts pinned neatly to a warm limewash plaster wall.",
-      imagePosition: "object-[48%_28%]",
-      typicalWeeks: { startOffset: 1, duration: 3 },
-    },
-    {
-      id: "content-campaigns",
-      index: "03",
-      pillarId: "brand",
-      title: "Content & Campaigns",
-      description:
-        "Editorial direction, launch visuals, and campaign assets built to earn attention and move audiences.",
-      deliverables: [
-        "Instagram & Social Kits",
-        "Launch Visuals",
-        "Promotional Collateral",
-        "Apparel & Print Assets",
-      ],
-      image: "/images/approach-02-define.jpg",
-      imageAlt:
-        "Editorial visual layouts and campaign direction sheets aligned on a warm plaster studio wall.",
-      imagePosition: "object-[76%_35%]",
-      typicalWeeks: { startOffset: 4, duration: 2 },
-    },
-    {
-      id: "web",
-      index: "04",
-      pillarId: "digital",
-      title: "Web",
-      description:
-        "Bespoke websites and digital platforms engineered for speed, tactile interaction, and lasting presence.",
-      deliverables: [
-        "UI/UX Architecture",
-        "Design System",
-        "Production Frontend",
+        "Frontend Architecture",
+        "Responsive Web Build",
+        "API Integration",
         "Performance & QA",
       ],
       image: "/images/approach-03-develop.jpg",
       imageAlt:
         "Three A3Flow founders prototyping and engineering a web platform together along a pale oak workbench.",
       imagePosition: "object-[50%_28%]",
-      typicalWeeks: { startOffset: 3, duration: 4 },
+      typicalWeeks: { startOffset: 1, duration: 4 },
     },
     {
-      id: "mobile-app",
-      index: "05",
-      pillarId: "digital",
-      title: "Mobile App",
+      id: "mobile-apps",
+      index: "03",
+      pillarId: "product-web",
+      title: "Mobile Apps",
       description:
-        "Intuitive iOS and Android product experiences designed around clarity, fluid motion, and everyday utility.",
+        "Fast, intuitive iOS and Android applications engineered around clarity, smooth navigation, and everyday utility.",
       deliverables: [
-        "Product Flows",
-        "Interactive Prototypes",
+        "Cross-Platform Build",
         "iOS & Android UI",
-        "Developer Handoff",
+        "State & Offline Flows",
+        "Store-Ready Handover",
       ],
       image: "/images/approach-04-deliver.jpg",
       imageAlt:
         "A3Flow founders reviewing a mobile app interface alongside a desktop build on a sunlit travertine desk.",
       imagePosition: "object-[50%_28%]",
-      typicalWeeks: { startOffset: 3, duration: 5 },
+      typicalWeeks: { startOffset: 2, duration: 5 },
     },
     {
-      id: "motion",
-      index: "06",
-      pillarId: "motion-3d",
-      title: "Motion",
+      id: "saas-systems",
+      index: "04",
+      pillarId: "systems-ai",
+      title: "SaaS & Custom Systems",
       description:
-        "Purposeful kinetic typography, interface choreography, and brand motion that bring stillness into focus.",
+        "Scalable SaaS platforms, ERP dashboards, and enterprise extensions such as Atlassian apps built for daily load.",
+      deliverables: [
+        "System Architecture",
+        "Dashboard & CRUD Views",
+        "Role & Data Workflows",
+        "Enterprise Extensions",
+      ],
+      image: "/images/approach-01-discover.jpg",
+      imageAlt:
+        "Three A3Flow founders reviewing system architecture notes and technical diagrams at a pale travertine studio table.",
+      imagePosition: "object-[50%_28%]",
+      typicalWeeks: { startOffset: 2, duration: 5 },
+    },
+    {
+      id: "ai-automation",
+      index: "05",
+      pillarId: "systems-ai",
+      title: "AI & Automation",
+      description:
+        "Applied AI integrations, intelligent workflows, and modern Web3 product tooling grounded in reliable engineering.",
+      deliverables: [
+        "LLM & API Integrations",
+        "Workflow Automation",
+        "AI Product Interfaces",
+        "Web3 Frontend Tooling",
+      ],
+      image: "/images/approach-03-develop.jpg",
+      imageAlt:
+        "Three A3Flow founders collaborating along a studio workbench while building automated software workflows.",
+      imagePosition: "object-[72%_32%]",
+      typicalWeeks: { startOffset: 3, duration: 3 },
+    },
+    {
+      id: "motion-3d-web",
+      index: "06",
+      pillarId: "interactive-tech",
+      title: "Motion & 3D Web",
+      description:
+        "Purposeful UI choreography, 60fps scroll storytelling, and lightweight interactive 3D elements built for the browser.",
       deliverables: [
         "Motion Language",
-        "Kinetic Typography",
-        "UI Choreography",
-        "Web Motion Specs",
+        "UI & Scroll Choreography",
+        "Interactive Web 3D",
+        "Reduced-Motion Fallbacks",
       ],
       image: "/images/hero-pavilion-panorama.jpg",
       imageAlt:
         "Serene curved architectural concrete pavilion framed in soft overcast light overlooking still water.",
       imagePosition: "object-[34%_50%]",
-      typicalWeeks: { startOffset: 5, duration: 2 },
+      typicalWeeks: { startOffset: 4, duration: 2 },
     },
     {
-      id: "3d-design",
+      id: "game-interactive",
       index: "07",
-      pillarId: "motion-3d",
-      title: "3D Design",
+      pillarId: "interactive-tech",
+      title: "Game & Interactive Web",
       description:
-        "Architectural spatial visuals, product renders, and interactive 3D elements crafted with material restraint.",
+        "Browser-based games, real-time interactive logic, and playful web systems built with crisp visual responsiveness.",
       deliverables: [
-        "Spatial Art Direction",
-        "Product & Scene Renders",
-        "Material Studies",
-        "Interactive Web 3D",
+        "Game Logic & Loops",
+        "Canvas & HUD Interfaces",
+        "Progression Systems",
+        "Browser Optimization",
       ],
       image: "/images/hero-pavilion-panorama.jpg",
       imageAlt:
-        "Sculptural architectural concrete form with three horizontal shadow grooves representing spatial 3D craft.",
+        "Sculptural architectural concrete form with three horizontal shadow grooves representing spatial interactive engineering.",
       imagePosition: "object-[68%_50%]",
-      typicalWeeks: { startOffset: 4, duration: 3 },
+      typicalWeeks: { startOffset: 3, duration: 4 },
     },
   ] satisfies ServiceItem[],
 } as const;

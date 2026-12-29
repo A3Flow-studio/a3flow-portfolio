@@ -1,21 +1,21 @@
 export const ROOM_DESCRIPTIONS: Record<string, string> = {
-  "brand-strategy": "Positioning, audience and the story to build on.",
-  "brand-identity": "A mark, a voice and a system that stays consistent.",
-  "content-campaigns": "Ideas carried across every channel.",
-  web: "Sites and web products, designed and engineered together.",
-  "mobile-app": "Native-feeling apps for iOS and Android.",
-  motion: "Movement that explains and gives character.",
-  "3d-design": "Objects, spaces and product visuals with real depth.",
+  "ui-ux-systems": "Flows, prototypes, and code-ready interface systems.",
+  "web-platforms": "Custom websites and web apps engineered for speed.",
+  "mobile-apps": "Native-feeling apps built for iOS and Android.",
+  "saas-systems": "SaaS platforms, ERP tools, and enterprise extensions.",
+  "ai-automation": "Applied AI workflows, APIs, and modern Web3 tools.",
+  "motion-3d-web": "60fps UI choreography and lightweight browser 3D.",
+  "game-interactive": "Web games, real-time logic, and interactive HUDs.",
 };
 
 export const ROOM_CONNECTIONS: Record<string, string[]> = {
-  "brand-strategy": ["content-campaigns"],
-  "brand-identity": ["content-campaigns", "web"],
-  "content-campaigns": ["brand-strategy", "brand-identity"],
-  web: ["brand-identity", "mobile-app", "motion"],
-  "mobile-app": ["web"],
-  motion: ["web", "3d-design"],
-  "3d-design": ["motion"],
+  "ui-ux-systems": ["mobile-apps"],
+  "web-platforms": ["mobile-apps", "saas-systems"],
+  "mobile-apps": ["ui-ux-systems", "web-platforms"],
+  "saas-systems": ["web-platforms", "ai-automation", "motion-3d-web"],
+  "ai-automation": ["saas-systems"],
+  "motion-3d-web": ["saas-systems", "game-interactive"],
+  "game-interactive": ["motion-3d-web"],
 };
 
 export interface ServiceDeliverableDetail {
@@ -47,7 +47,7 @@ export interface ServiceWhyPoint {
 
 export interface ServiceDetailData {
   wingIndex: "01" | "02" | "03";
-  wingLabel: "Brand" | "Digital Products" | "Motion & 3D";
+  wingLabel: "Product & Web" | "Systems & AI" | "Interactive Tech";
   typicalTimeline: string;
   overview: string;
   whatYouGet: readonly ServiceDeliverableDetail[];
@@ -62,444 +62,206 @@ export interface ServiceDetailData {
 }
 
 export const SERVICE_DETAILS: Record<string, ServiceDetailData> = {
-  "brand-strategy": {
+  "ui-ux-systems": {
     wingIndex: "01",
-    wingLabel: "Brand",
+    wingLabel: "Product & Web",
     typicalTimeline: "2 to 3 weeks",
     overview:
-      "Clear positioning removes guesswork before a single logo or screen is drawn. We map your market, define who you speak to, and turn complex offerings into a sharp narrative your whole team can carry forward.",
+      "Strong software starts with clear structure before a single production component is written. We map core flows, validate interactive prototypes, and ship code-ready design tokens so design and engineering stay tightly aligned.",
     whatYouGet: [
       {
         index: "01",
-        title: "Positioning Brief",
+        title: "Product Flows & UX",
         detail:
-          "A concise document capturing your market angle, core differentiation, and the single promise every channel should reinforce.",
+          "Clear journey maps covering onboarding, core workflows, empty states, error handling, and responsive navigation.",
       },
       {
         index: "02",
-        title: "Audience & Market Map",
+        title: "Component Library",
         detail:
-          "Structured profiles of your real buyers, their decision triggers, and the gaps left open by competing brands.",
+          "Reusable buttons, inputs, tables, drawers, and states organized to mirror real React and mobile component hierarchies.",
       },
       {
         index: "03",
-        title: "Brand Narrative",
+        title: "Design Tokens",
         detail:
-          "Foundational story architecture covering why you exist, what you refuse to be, and how you earn immediate trust.",
+          "Semantic color, spacing, typography, and motion variables ready for light and dark themes with verified contrast.",
       },
       {
         index: "04",
-        title: "Messaging Pillars",
+        title: "Interactive Prototypes",
         detail:
-          "Practical voice rules, headline angles, and proof framing ready to plug straight into websites, decks, and social feeds.",
+          "Clickable screen sequences built to test task clarity and hierarchy before committing engineering sprints.",
       },
     ],
     whoItsFor: {
       startingCue:
-        "Start in this room if your product is strong, yet visitors still hesitate to explain what makes you different in one sentence.",
+        "Start in this room if your product has strong ideas or growing features that need disciplined UX structure before scaling code.",
       profiles: [
         {
-          title: "Founders preparing to launch",
+          title: "Founders preparing an MVP build",
           detail:
-            "Teams turning an early prototype or service idea into a credible brand before investing in design and engineering.",
+            "Teams locking screen flows and component rules before investing in full frontend and backend engineering.",
         },
         {
-          title: "Growing products repositioning",
+          title: "Product teams with UI drift",
           detail:
-            "Businesses outgrowing an initial look that now needs sharper clarity for international clients or higher-value buyers.",
+            "Growing apps whose screens look inconsistent across modules and need one shared token and component library.",
         },
         {
-          title: "Multi-channel teams needing alignment",
+          title: "Software houses needing UX architecture",
           detail:
-            "Operators tired of rewriting copy from scratch for every landing page, pitch deck, and promotional post.",
+            "Engineering teams that want clean, implementable interface specs rather than decorative static mockups.",
         },
       ],
     },
     howWeWork: [
       {
         phase: "01",
-        title: "Discovery & Audit",
+        title: "Flow Audit & Scope",
         window: "Week 1",
         detail:
-          "We review your existing materials, interview stakeholders, and audit direct competitors to separate signal from industry noise.",
-        checkpoint: "Shared audit notes and focus areas confirmed.",
-        barStartPct: 0,
-        barWidthPct: 28,
-      },
-      {
-        phase: "02",
-        title: "Positioning Draft",
-        window: "Week 1 to 2",
-        detail:
-          "We sharpen your core angle, audience priorities, and value proposition into two concrete directions with clear trade-offs.",
-        checkpoint: "One positioning direction approved.",
-        barStartPct: 24,
-        barWidthPct: 30,
-      },
-      {
-        phase: "03",
-        title: "Narrative & Pillars",
-        window: "Week 2",
-        detail:
-          "We build out your brand story, messaging hierarchy, tone guide, and practical copy starters for real touchpoints.",
-        checkpoint: "Messaging framework reviewed and refined.",
-        barStartPct: 50,
-        barWidthPct: 28,
-      },
-      {
-        phase: "04",
-        title: "Playbook Handover",
-        window: "Week 3",
-        detail:
-          "Everything ships as a clean, searchable strategy brief ready for identity design, web architecture, or campaign work.",
-        checkpoint: "Final strategy brief signed off and delivered.",
-        barStartPct: 74,
-        barWidthPct: 26,
-      },
-    ],
-    relatedProjectIds: ["pmw-inbis", "axentra"],
-    privateArchiveNote:
-      "Additional private strategy work across SaaS, ERP, and Web3 is available during discovery on request.",
-    whyWorkWithUs: [
-      {
-        index: "01",
-        title: "Strategy built for makers",
-        detail:
-          "The same three founders who write your positioning also design and engineer the site, so nothing gets lost in a bloated slide deck.",
-      },
-      {
-        index: "02",
-        title: "Direct, honest clarity",
-        detail:
-          "We strip out filler jargon and produce decisions your product, sales, and marketing touchpoints can use the same day.",
-      },
-      {
-        index: "03",
-        title: "Flexible commission path",
-        detail:
-          "Engage directly with milestone invoices or book through Fiverr Escrow with clear approval gates at every step.",
-      },
-    ],
-  },
-  "brand-identity": {
-    wingIndex: "01",
-    wingLabel: "Brand",
-    typicalTimeline: "3 to 4 weeks",
-    overview:
-      "An identity should hold up from a tiny app icon to a wide launch banner without losing character. We craft marks, typography, color systems, and art direction designed to feel deliberate today and effortless to extend tomorrow.",
-    whatYouGet: [
-      {
-        index: "01",
-        title: "Logo & Mark System",
-        detail:
-          "Primary wordmark, standalone symbol, responsive lockups, and monochrome variants delivered in clean vector and web formats.",
-      },
-      {
-        index: "02",
-        title: "Typography & Palette",
-        detail:
-          "Paired type hierarchy, spacing rhythm, and accessible light and dark color tokens built for real screens and print.",
-      },
-      {
-        index: "03",
-        title: "Art Direction",
-        detail:
-          "Clear visual rules for imagery, composition, surface texture, and graphic motifs so every release feels unmistakably yours.",
-      },
-      {
-        index: "04",
-        title: "Brand Guidelines",
-        detail:
-          "A practical, easy-to-follow brand book covering usage, clear space, do-and-don't examples, and ready source files.",
-      },
-    ],
-    whoItsFor: {
-      startingCue:
-        "Start in this room if your brand needs a distinct, cohesive look that earns trust immediately across web, social, and product.",
-      profiles: [
-        {
-          title: "New ventures & digital studios",
-          detail:
-            "Teams launching a fresh product, app, or platform that want a complete visual system from day one.",
-        },
-        {
-          title: "Brands ready for a visual lift",
-          detail:
-            "Established businesses whose current logo or palette feels outdated next to the quality of their actual work.",
-        },
-        {
-          title: "Merchandise & campaign builders",
-          detail:
-            "Labels needing marks and visual rules crisp enough for apparel, packaging, social kits, and physical print.",
-        },
-      ],
-    },
-    howWeWork: [
-      {
-        phase: "01",
-        title: "Direction & References",
-        window: "Week 1",
-        detail:
-          "We gather brand goals, visual references, and technical constraints to map a territory that stays clear of category clichés.",
-        checkpoint: "Visual mood and creative direction aligned.",
-        barStartPct: 0,
-        barWidthPct: 24,
-      },
-      {
-        phase: "02",
-        title: "Mark & System Exploration",
-        window: "Week 1 to 2",
-        detail:
-          "We sketch and test logo marks, type pairings, and color palettes inside realistic screen and social mockups.",
-        checkpoint: "One primary identity concept selected.",
-        barStartPct: 20,
-        barWidthPct: 30,
-      },
-      {
-        phase: "03",
-        title: "Refinement & Stress Tests",
-        window: "Week 2 to 3",
-        detail:
-          "We refine optical balance, legibility at small sizes, dark-mode contrast, and supporting graphic applications.",
-        checkpoint: "Final logo suite and palette approved.",
-        barStartPct: 48,
-        barWidthPct: 30,
-      },
-      {
-        phase: "04",
-        title: "Brand Book & Assets",
-        window: "Week 4",
-        detail:
-          "We package every SVG, PNG, PDF, font reference, and guideline page so your team can ship immediately without guesswork.",
-        checkpoint: "Complete identity archive handed over.",
-        barStartPct: 76,
-        barWidthPct: 24,
-      },
-    ],
-    relatedProjectIds: ["terava", "memora", "basement-ready"],
-    privateArchiveNote:
-      "Private logo systems, brand books, and apparel identity samples are available on request during briefing.",
-    whyWorkWithUs: [
-      {
-        index: "01",
-        title: "Engineered for real screens",
-        detail:
-          "Every token, mark, and type scale is tested directly inside responsive web and mobile contexts before sign-off.",
-      },
-      {
-        index: "02",
-        title: "One roof with Web & Motion",
-        detail:
-          "Open doors connect Brand Identity directly to our Web and Motion rooms, eliminating awkward agency handoffs.",
-      },
-      {
-        index: "03",
-        title: "Full source ownership",
-        detail:
-          "You leave with organized master files and clear rules, commissioned directly or protected via Fiverr Escrow.",
-      },
-    ],
-  },
-  "content-campaigns": {
-    wingIndex: "01",
-    wingLabel: "Brand",
-    typicalTimeline: "2 to 3 weeks",
-    overview:
-      "A strong identity only works when people see it consistently in the wild. We translate your brand into cohesive Instagram systems, launch visuals, promotional collateral, and apparel-ready graphics built to stop the scroll without shouting.",
-    whatYouGet: [
-      {
-        index: "01",
-        title: "Instagram & Social Kits",
-        detail:
-          "Modular feed layouts, carousel systems, story frames, and reusable templates built to keep every post on-brand.",
-      },
-      {
-        index: "02",
-        title: "Launch Visuals",
-        detail:
-          "Cohesive hero graphics, announcement sets, and teaser frames tailored for product releases and portfolio drops.",
-      },
-      {
-        index: "03",
-        title: "Promotional Collateral",
-        detail:
-          "Clean campaign banners, presentation slides, marketplace thumbnails, and digital promo sheets aligned to one voice.",
-      },
-      {
-        index: "04",
-        title: "Apparel & Print Assets",
-        detail:
-          "Production-ready graphic layouts prepared cleanly for clothing, merchandise, stickers, and event print runs.",
-      },
-    ],
-    whoItsFor: {
-      startingCue:
-        "Start in this room if your brand already exists and needs sharp, repeatable visual assets for an upcoming launch or channel push.",
-      profiles: [
-        {
-          title: "Product & app launch teams",
-          detail:
-            "Founders preparing to reveal a new website, game, or feature release across Instagram, Fiverr, and LinkedIn.",
-        },
-        {
-          title: "Creators & apparel labels",
-          detail:
-            "Brands seeking cohesive campaign direction, drop visuals, and clean print-ready garment artwork.",
-        },
-        {
-          title: "Studios needing consistent feeds",
-          detail:
-            "Businesses ready to replace scattered one-off posts with a disciplined visual system anyone can update quickly.",
-        },
-      ],
-    },
-    howWeWork: [
-      {
-        phase: "01",
-        title: "Campaign Brief",
-        window: "Week 1",
-        detail:
-          "We define the release goal, target platforms, required ratios, and key message hierarchy before designing a single frame.",
-        checkpoint: "Asset checklist and visual tone confirmed.",
+          "We map primary user goals, friction points, and technical constraints so every screen serves a concrete task.",
+        checkpoint: "Core sitemap and task flows approved.",
         barStartPct: 0,
         barWidthPct: 26,
       },
       {
         phase: "02",
-        title: "Key Visual System",
+        title: "Wireframes & Hierarchy",
         window: "Week 1 to 2",
         detail:
-          "We craft hero campaign frames establishing layout rhythm, typographic punch, and color balance across aspect ratios.",
-        checkpoint: "Lead campaign style approved.",
+          "We test uncluttered layout structures across desktop and mobile sizes to validate scanability and interaction order.",
+        checkpoint: "Key wireframes and states reviewed.",
         barStartPct: 22,
-        barWidthPct: 30,
+        barWidthPct: 28,
       },
       {
         phase: "03",
-        title: "Rollout Production",
+        title: "Tokens & Components",
         window: "Week 2",
         detail:
-          "We adapt the approved direction across carousels, stories, promo banners, or apparel mockups with tight visual consistency.",
-        checkpoint: "Full asset batch reviewed.",
+          "We build out semantic tokens, typography scales, accessible states, and reusable interface primitives.",
+        checkpoint: "System library and prototype tested.",
         barStartPct: 48,
         barWidthPct: 28,
       },
       {
         phase: "04",
-        title: "Export & Templates",
+        title: "Engineering Handoff",
         window: "Week 3",
         detail:
-          "Final files arrive organized by channel with exact dimensions, print-ready specs where needed, and editable master files.",
-        checkpoint: "Campaign kit approved and delivered.",
+          "Everything ships neatly documented with responsive specs, interaction notes, and ready-to-code structure.",
+        checkpoint: "Final UI system approved and delivered.",
         barStartPct: 74,
         barWidthPct: 26,
       },
     ],
-    relatedProjectIds: ["fishingpedia", "plainly"],
+    relatedProjectIds: ["pmw-inbis", "terava", "plainly"],
     privateArchiveNote:
-      "Private Instagram feed designs, promotional campaign sets, and apparel graphic samples are available on request.",
+      "Additional private UX architecture and component system studies across SaaS and ERP products are available on request.",
     whyWorkWithUs: [
       {
         index: "01",
-        title: "Built by brand designers",
+        title: "Built by product engineers",
         detail:
-          "Campaign assets never feel bolted on. They inherit the same typographic discipline and restraint as your core identity.",
+          "Every token, state, and breakpoint is conceived by a team that ships real production code, eliminating fantasy layouts.",
       },
       {
         index: "02",
-        title: "Ready for real platforms",
+        title: "Direct doors to Web & Mobile",
         detail:
-          "Every asset accounts for safe zones, mobile legibility, carousel pacing, and print color profiles from the start.",
+          "Your interface system connects straight into our Web Platforms and Mobile Apps rooms without translation loss.",
       },
       {
         index: "03",
-        title: "Fast, transparent batches",
+        title: "Clear milestone approvals",
         detail:
-          "Scope one focused launch kit or a full seasonal rollout, commissioned directly or via Fiverr Escrow milestones.",
+          "Commission directly via invoice or through Fiverr Escrow with clean confirmation at every stage.",
       },
     ],
   },
-  web: {
-    wingIndex: "02",
-    wingLabel: "Digital Products",
+  "web-platforms": {
+    wingIndex: "01",
+    wingLabel: "Product & Web",
     typicalTimeline: "4 to 6 weeks",
     overview:
-      "We design and engineer websites and web products side by side so the finished build feels as sharp as the first concept. From editorial studio sites to structured SaaS and enterprise platforms, speed, accessibility, and craft move together.",
+      "We build custom websites and web applications where speed, maintainable code, and interface polish evolve together. From high-converting marketing platforms to complex interactive portals, every detail is engineered to hold up cleanly in production.",
     whatYouGet: [
       {
         index: "01",
-        title: "UI/UX Architecture",
+        title: "Frontend Architecture",
         detail:
-          "Clear sitemap, page rhythm, user flows, and responsive layouts built around comprehension and decisive conversion.",
+          "Clean React and TypeScript structure built with predictable state, modular components, and zero bloated boilerplate.",
       },
       {
         index: "02",
-        title: "Design System",
+        title: "Responsive Web Build",
         detail:
-          "Reusable semantic tokens, typography scales, buttons, forms, and interactive states ready to grow cleanly with your product.",
+          "Crisp layouts verified across mobile, tablet, laptop, and widescreen viewports with balanced typography and spacing.",
       },
       {
         index: "03",
-        title: "Production Frontend",
+        title: "API Integration",
         detail:
-          "Clean React and TypeScript implementation with smooth GPU-friendly transitions, crisp breakpoints, and maintainable structure.",
+          "Reliable connection to your backend endpoints, headless CMS, authentication, or third-party data services.",
       },
       {
         index: "04",
         title: "Performance & QA",
         detail:
-          "Accessibility checks, keyboard navigation, reduced-motion handling, cross-device verification, and clean launch handover.",
+          "Keyboard accessibility, reduced-motion fallbacks, bundle hygiene, cross-browser checks, and clean deployment handover.",
       },
     ],
     whoItsFor: {
       startingCue:
-        "Start in this room if your website or web platform is the primary place where clients judge your credibility or run daily workflows.",
+        "Start in this room if your website or web app is the primary place where users judge your product or complete daily work.",
       profiles: [
         {
-          title: "Founders & SaaS product teams",
+          title: "Founders shipping flagship sites",
           detail:
-            "Teams shipping customer-facing platforms, dashboards, or interactive web apps that need clarity under real load.",
+            "Teams replacing slow templates with a bespoke, fast web presence tailored to convert international clients.",
         },
         {
-          title: "Brands elevating online presence",
+          title: "Startups launching web products",
           detail:
-            "Businesses replacing slow templates with a bespoke, fast, and memorable site built to convert international clients.",
+            "Builders turning validated flows into responsive, maintainable React applications ready for real users.",
         },
         {
-          title: "Operators needing custom tooling",
+          title: "Organizations upgrading legacy UI",
           detail:
-            "Organizations commissioning structured web portals, Atlassian extensions, ERP interfaces, or internal systems.",
+            "Companies refactoring clunky portals into sharp, modern frontends without breaking existing backend systems.",
         },
       ],
     },
     howWeWork: [
       {
         phase: "01",
-        title: "Architecture & Flows",
+        title: "Technical Scope & Architecture",
         window: "Week 1",
         detail:
-          "We lock page structure, core user journeys, technical requirements, and interactive priorities before touching pixels.",
-        checkpoint: "Sitemap and core flows approved.",
+          "We align on routes, data contracts, rendering strategy, and browser requirements before writing production code.",
+        checkpoint: "Architecture plan and route map approved.",
         barStartPct: 0,
         barWidthPct: 20,
       },
       {
         phase: "02",
-        title: "Visual System & UI",
+        title: "Core Layout & Components",
         window: "Week 2",
         detail:
-          "We design key screens, typography rhythm, light/dark tokens, and interaction states grounded in your brand identity.",
-        checkpoint: "Primary page direction signed off.",
+          "We establish semantic design tokens, navigation, and shared primitives directly in the browser.",
+        checkpoint: "Interactive foundation previewed.",
         barStartPct: 18,
-        barWidthPct: 26,
+        barWidthPct: 24,
       },
       {
         phase: "03",
-        title: "Engineering & Motion",
+        title: "Feature Build & Integration",
         window: "Week 3 to 5",
         detail:
-          "We build the real frontend in parallel, testing live typography, transitions, forms, and responsive layouts in the browser.",
-        checkpoint: "Interactive staging link reviewed.",
+          "We implement pages, API states, forms, error handling, and responsive polish on a live staging link.",
+        checkpoint: "Staging build tested end to end.",
         barStartPct: 40,
         barWidthPct: 40,
       },
@@ -508,245 +270,483 @@ export const SERVICE_DETAILS: Record<string, ServiceDetailData> = {
         title: "QA & Launch Handover",
         window: "Week 6",
         detail:
-          "Final polish across viewports, keyboard and reduced-motion audits, build checks, and clean code handover.",
-        checkpoint: "Production build approved and shipped.",
+          "Final accessibility review, production build verification, and clean repository handover with clear notes.",
+        checkpoint: "Production build signed off and shipped.",
         barStartPct: 76,
         barWidthPct: 24,
       },
     ],
-    relatedProjectIds: ["pmw-inbis", "axentra", "bankku", "basement-ready"],
+    relatedProjectIds: ["pmw-inbis", "oopedia", "bankku", "memora", "basement-ready"],
     privateArchiveNote:
-      "Additional web builds across AI products, ERP dashboards, SaaS platforms, and Web3 tools can be walked through privately.",
+      "Additional private web engineering work across AI, SaaS, ERP, and Web3 is available for walkthrough on request.",
     whyWorkWithUs: [
       {
         index: "01",
-        title: "Designers who ship code",
+        title: "Direct founder code",
         detail:
-          "No broken developer handoff. Spacing, curves, and responsive edge cases stay faithful from concept to production.",
+          "Your platform is built directly by A3Flow's founders with clear commits, clean types, and zero agency handoff noise.",
       },
       {
         index: "02",
-        title: "Built for real speed",
+        title: "Speed and craft together",
         detail:
-          "We favor clean semantic tokens, GPU-composited motion, and zero bloat so your site loads crisply on every device.",
+          "We engineer lightweight interfaces that stay snappy on mobile hardware while looking deliberately refined on desktop.",
       },
       {
         index: "03",
-        title: "Direct founder execution",
+        title: "Flexible commission model",
         detail:
-          "Collaborate directly with the team writing your code, via direct invoice or Fiverr Escrow milestone stages.",
+          "Work directly with milestone invoices or through Fiverr Escrow protection for straightforward global collaboration.",
       },
     ],
   },
-  "mobile-app": {
-    wingIndex: "02",
-    wingLabel: "Digital Products",
-    typicalTimeline: "4 to 7 weeks",
+  "mobile-apps": {
+    wingIndex: "01",
+    wingLabel: "Product & Web",
+    typicalTimeline: "5 to 7 weeks",
     overview:
-      "Great mobile products feel effortless in one hand. We shape iOS and Android flows, interactive prototypes, and disciplined UI systems designed for everyday speed, tactile clarity, and smooth developer integration.",
+      "Reliable mobile software feels effortless in one hand and stays fast under everyday network conditions. We engineer iOS and Android applications around clear navigation, predictable state, and clean store-ready delivery.",
     whatYouGet: [
       {
         index: "01",
-        title: "Product Flows",
+        title: "Cross-Platform Build",
         detail:
-          "End-to-end journey maps covering onboarding, core tasks, empty states, error recovery, and edge-case navigation.",
+          "Maintainable mobile codebase targeting iOS and Android with native-feeling transitions and shared logic.",
       },
       {
         index: "02",
-        title: "Interactive Prototypes",
+        title: "iOS & Android UI",
         detail:
-          "Clickable screen sequences to test pacing, hierarchy, and touch ergonomics before full engineering begins.",
+          "Responsive screens built around safe areas, thumb reach, 44px+ touch targets, and clear platform conventions.",
       },
       {
         index: "03",
-        title: "iOS & Android UI",
+        title: "State & Offline Flows",
         detail:
-          "Cohesive high-contrast mobile screens built around thumb reach, 44px+ touch targets, safe areas, and native expectations.",
+          "Thoughtful loading indicators, empty states, form recovery, and graceful handling of weak or interrupted connections.",
       },
       {
         index: "04",
-        title: "Developer Handoff",
+        title: "Store-Ready Handover",
         detail:
-          "Organized components, token specs, state annotations, and responsive notes so engineers build with zero guesswork.",
+          "Clean repository structure, build instructions, and release QA checklist prepared for smooth App Store and Play Store launch.",
       },
     ],
     whoItsFor: {
       startingCue:
-        "Start in this room if you are turning a mobile idea into a testable product or redesigning an existing app for clearer retention.",
+        "Start in this room if you are shipping a new mobile product or bringing an existing web platform onto iOS and Android.",
       profiles: [
         {
-          title: "Startups validating an MVP",
+          title: "Startups building an MVP app",
           detail:
-            "Teams needing a clear, investor-ready mobile prototype and UI system before committing engineering sprints.",
+            "Founders moving from validated idea to a clean, usable iOS and Android build ready for early adopters.",
         },
         {
-          title: "Products simplifying complex UX",
+          title: "Web platforms going mobile",
           detail:
-            "Apps with growing feature lists that need calmer navigation, stronger hierarchy, and friction-free core flows.",
+            "Products extending daily workflows to phones while sharing consistent accounts, APIs, and design language.",
         },
         {
-          title: "Web platforms expanding to mobile",
+          title: "Teams refining mobile UX & speed",
           detail:
-            "Existing web products bringing companion experiences to iOS and Android without losing brand consistency.",
+            "Apps needing smoother navigation, cleaner component architecture, or sharper visual consistency across devices.",
         },
       ],
     },
     howWeWork: [
       {
         phase: "01",
-        title: "Scope & Flow Mapping",
+        title: "Scope & Architecture",
         window: "Week 1",
         detail:
-          "We define core user tasks, navigation hierarchy, platform targets, and key states such as loading, empty, and offline.",
-        checkpoint: "App map and core user flows approved.",
+          "We define core journeys, device targets, API requirements, and navigation hierarchy before coding begins.",
+        checkpoint: "App map and tech stack confirmed.",
         barStartPct: 0,
-        barWidthPct: 20,
+        barWidthPct: 18,
       },
       {
         phase: "02",
-        title: "Wireframes & Prototype",
+        title: "Core Flows & UI Shell",
         window: "Week 2 to 3",
         detail:
-          "We test low-noise layouts and click through key journeys on real phone dimensions to catch friction early.",
-        checkpoint: "Interactive prototype tested and confirmed.",
-        barStartPct: 18,
+          "We build navigation, authentication shells, and primary screens on real phone viewports to test ergonomics early.",
+        checkpoint: "Interactive test build reviewed.",
+        barStartPct: 16,
         barWidthPct: 26,
       },
       {
         phase: "03",
-        title: "Visual System & Screens",
+        title: "Feature Engineering",
         window: "Week 3 to 5",
         detail:
-          "We craft the final UI system, typography scale, dark/light surfaces, icons, and micro-interaction states across screens.",
-        checkpoint: "Full screen set reviewed and refined.",
-        barStartPct: 42,
-        barWidthPct: 36,
+          "We connect live APIs, handle edge cases, add responsive feedback, and refine typography and spacing across screen sizes.",
+        checkpoint: "Feature-complete beta verified.",
+        barStartPct: 40,
+        barWidthPct: 38,
       },
       {
         phase: "04",
-        title: "Specs & Handoff",
+        title: "QA & Release Prep",
         window: "Week 6 to 7",
         detail:
-          "Every component, spacing rule, asset export, and transition note ships clean for your engineering team or next build phase.",
-        checkpoint: "Handoff kit verified and delivered.",
+          "Device testing, bug fixing, build packaging, and documentation handoff prepared for smooth store submission.",
+        checkpoint: "Release candidate signed off.",
         barStartPct: 76,
         barWidthPct: 24,
       },
     ],
     relatedProjectIds: ["terava", "plainly"],
     privateArchiveNote:
-      "Additional mobile app studies and private prototype walkthroughs are available on request during discovery.",
+      "Private mobile builds and technical walkthroughs are available on request during discovery.",
     whyWorkWithUs: [
       {
         index: "01",
-        title: "Tactile, human ergonomics",
+        title: "One studio across Web & Mobile",
         detail:
-          "Every screen prioritizes safe areas, reachable primary actions, readable contrast, and calm progressive disclosure.",
+          "Your app shares engineering conventions and visual discipline directly with your web platform under one roof.",
       },
       {
         index: "02",
-        title: "System thinking from screen one",
+        title: "Built for real hands",
         detail:
-          "We design scalable component libraries instead of isolated static mockups, cutting future build time sharply.",
+          "We test touch spacing, contrast, keyboard handling, and safe areas directly on phone dimensions from week one.",
       },
       {
         index: "03",
-        title: "Aligned with Web & Motion",
+        title: "Clear phase sign-offs",
         detail:
-          "Your mobile product stays visually tied to your marketing site and motion cues inside one compact three-founder studio.",
+          "No black-box development. Every milestone opens for hands-on testing before moving to the next phase.",
       },
     ],
   },
-  motion: {
-    wingIndex: "03",
-    wingLabel: "Motion & 3D",
-    typicalTimeline: "2 to 3 weeks",
+  "saas-systems": {
+    wingIndex: "02",
+    wingLabel: "Systems & AI",
+    typicalTimeline: "5 to 7 weeks",
     overview:
-      "Thoughtful motion explains what changed, directs attention calmly, and gives a digital product physical weight. We build restrained motion languages, kinetic typography, and web-ready choreography that feel crisp rather than distracting.",
+      "Operational software succeeds when complex data feels calm and reliable every day. We architect and engineer SaaS platforms, ERP dashboards, and enterprise extensions such as Atlassian apps built for speed, permissions, and maintainability.",
     whatYouGet: [
       {
         index: "01",
-        title: "Motion Language",
+        title: "System Architecture",
         detail:
-          "Shared easing curves, spring presets, and timing ratios calibrated to match your brand personality without bouncy clichés.",
+          "Structured module boundaries, data flow design, and clean folder architecture built so future features stay easy to add.",
       },
       {
         index: "02",
-        title: "Kinetic Typography",
+        title: "Dashboard & CRUD Views",
         detail:
-          "Masked line reveals, title pacing, and editorial headline sequences built for web heroes, launches, and video intros.",
+          "Fast, scannable tables, filters, detail panels, and form flows designed for teams working inside the tool all day.",
       },
       {
         index: "03",
-        title: "UI Choreography",
+        title: "Role & Data Workflows",
         detail:
-          "Stateful transitions for menus, tabs, drawers, hover previews, and scroll-driven storytelling that clarify spatial flow.",
+          "Clear state transitions, validation feedback, permission-aware views, and predictable error recovery across modules.",
       },
       {
         index: "04",
-        title: "Web Motion Specs",
+        title: "Enterprise Extensions",
         detail:
-          "Production-ready Motion/React snippets, CSS guidelines, and reduced-motion fallbacks ready for smooth 60fps shipping.",
+          "Purpose-built integrations and ecosystem apps including Atlassian tooling designed to fit native host workflows cleanly.",
       },
     ],
     whoItsFor: {
       startingCue:
-        "Start in this room if your brand or interface looks clean when still, yet feels flat or abrupt the moment people interact with it.",
+        "Start in this room if spreadsheets or scattered tools are slowing operations down and you need custom software built around your process.",
       profiles: [
         {
-          title: "Web & product teams",
+          title: "SaaS founders scaling product",
           detail:
-            "Digital products needing seamless transitions, tactile micro-interactions, and interruptible gestures that hold 60fps.",
+            "Teams shipping multi-module subscription platforms that need clean frontend architecture and fast data views.",
         },
         {
-          title: "Studios launching flagship pages",
+          title: "Operations teams building ERP",
           detail:
-            "Brands seeking one signature choreographed sequence, like a scroll-linked frame or morphing surface, instead of noisy effects.",
+            "Businesses replacing manual tracking with tailored internal dashboards, approvals, and reporting workflows.",
         },
         {
-          title: "Marketing & social campaigns",
+          title: "Enterprise ecosystem builders",
           detail:
-            "Launches that benefit from clean kinetic title cards and concise animated product teasers aligned with the brand.",
+            "Companies developing custom Jira, Confluence, or internal extensions built for strict clarity and reliability.",
         },
       ],
     },
     howWeWork: [
       {
         phase: "01",
-        title: "Motion Audit & Feel",
+        title: "Domain & Data Mapping",
         window: "Week 1",
         detail:
-          "We identify the one focal moment and the supporting states worth animating, cutting any decorative movement that adds noise.",
-        checkpoint: "Motion thesis and timing direction aligned.",
+          "We document user roles, core entities, status workflows, and integration edges before writing UI or API glue.",
+        checkpoint: "Data model and module map approved.",
+        barStartPct: 0,
+        barWidthPct: 18,
+      },
+      {
+        phase: "02",
+        title: "Core Shell & Permissions",
+        window: "Week 2",
+        detail:
+          "We build navigation, layout primitives, reusable table patterns, and role-aware route guards.",
+        checkpoint: "Core workspace shell verified.",
+        barStartPct: 16,
+        barWidthPct: 24,
+      },
+      {
+        phase: "03",
+        title: "Modules & Workflow Build",
+        window: "Week 3 to 5",
+        detail:
+          "We ship iterative vertical slices covering CRUD operations, validation, filtering, and external API syncing.",
+        checkpoint: "Each module reviewed in staging.",
+        barStartPct: 38,
+        barWidthPct: 40,
+      },
+      {
+        phase: "04",
+        title: "Hardening & Handover",
+        window: "Week 6 to 7",
+        detail:
+          "Edge-case QA, error state audits, performance tuning, and clear technical documentation for ongoing ownership.",
+        checkpoint: "System signed off for production.",
+        barStartPct: 76,
+        barWidthPct: 24,
+      },
+    ],
+    relatedProjectIds: ["axentra", "bankku", "pmw-inbis"],
+    privateArchiveNote:
+      "Private ERP modules, multi-tenant SaaS dashboards, and Atlassian app demos can be walked through on request.",
+    whyWorkWithUs: [
+      {
+        index: "01",
+        title: "Built for real daily load",
+        detail:
+          "We design information density cleanly with tabular numbers, fast filtering, and clear feedback instead of decorative clutter.",
+      },
+      {
+        index: "02",
+        title: "Direct doors to AI & Web",
+        detail:
+          "Connect your system straight to AI automation workflows or customer-facing web portals inside one compact studio.",
+      },
+      {
+        index: "03",
+        title: "Clean ownership from day one",
+        detail:
+          "Well-typed, maintainable code delivered via direct invoice or structured Fiverr Escrow milestones.",
+      },
+    ],
+  },
+  "ai-automation": {
+    wingIndex: "02",
+    wingLabel: "Systems & AI",
+    typicalTimeline: "3 to 4 weeks",
+    overview:
+      "AI features only earn trust when they solve concrete bottlenecks reliably. We integrate language models, automated pipelines, and clear human-in-the-loop interfaces alongside modern Web3 frontend tooling built with engineering discipline.",
+    whatYouGet: [
+      {
+        index: "01",
+        title: "LLM & API Integrations",
+        detail:
+          "Structured integration with model providers, streaming responses, prompt guards, and dependable error fallbacks.",
+      },
+      {
+        index: "02",
+        title: "Workflow Automation",
+        detail:
+          "Repeatable pipelines connecting forms, APIs, webhooks, and internal tools to cut manual repetitive work.",
+      },
+      {
+        index: "03",
+        title: "AI Product Interfaces",
+        detail:
+          "Calm, transparent interfaces showing progress states, editable outputs, confidence cues, and fast user overrides.",
+      },
+      {
+        index: "04",
+        title: "Web3 Frontend Tooling",
+        detail:
+          "Clean wallet states, transaction feedback, and trustworthy protocol interfaces engineered without noisy hype.",
+      },
+    ],
+    whoItsFor: {
+      startingCue:
+        "Start in this room if you want to embed practical AI capabilities, automate manual workflows, or ship a reliable Web3 interface.",
+      profiles: [
+        {
+          title: "SaaS teams adding AI features",
+          detail:
+            "Existing platforms integrating assistants, summarization, or smart routing directly into current workflows.",
+        },
+        {
+          title: "Operations cutting manual tasks",
+          detail:
+            "Teams replacing copy-paste routines across tools with clean, observable automated pipelines.",
+        },
+        {
+          title: "AI & Web3 product builders",
+          detail:
+            "Founders launching new technical products who need credible, uncluttered interfaces that build instant trust.",
+        },
+      ],
+    },
+    howWeWork: [
+      {
+        phase: "01",
+        title: "Use-Case & Feasibility",
+        window: "Week 1",
+        detail:
+          "We define clear input/output contracts, latency expectations, and failure fallbacks before building prompts or pipelines.",
+        checkpoint: "Technical flow and constraints agreed.",
+        barStartPct: 0,
+        barWidthPct: 24,
+      },
+      {
+        phase: "02",
+        title: "Prototype & Integration",
+        window: "Week 2",
+        detail:
+          "We connect live APIs or model endpoints inside a working vertical slice to verify output quality early.",
+        checkpoint: "Working integration tested on real inputs.",
+        barStartPct: 22,
+        barWidthPct: 28,
+      },
+      {
+        phase: "03",
+        title: "Interface & Guardrails",
+        window: "Week 3",
+        detail:
+          "We craft clear loading, retry, review, and override states so users stay in control at every step.",
+        checkpoint: "Edge cases and UX states reviewed.",
+        barStartPct: 48,
+        barWidthPct: 28,
+      },
+      {
+        phase: "04",
+        title: "Verification & Handover",
+        window: "Week 4",
+        detail:
+          "End-to-end validation, rate-limit handling, and concise setup documentation delivered cleanly.",
+        checkpoint: "Automation ready for production use.",
+        barStartPct: 74,
+        barWidthPct: 26,
+      },
+    ],
+    relatedProjectIds: ["pmw-inbis", "axentra", "oopedia"],
+    privateArchiveNote:
+      "Private AI integration demos and Web3 frontend samples are available on request during discovery.",
+    whyWorkWithUs: [
+      {
+        index: "01",
+        title: "Pragmatic, not hype-driven",
+        detail:
+          "We focus on dependable pipelines, transparent UX, and predictable error states over fragile novelty demos.",
+      },
+      {
+        index: "02",
+        title: "Wired into your core system",
+        detail:
+          "Direct doors connect AI & Automation to our SaaS & Custom Systems room so features fit real data workflows.",
+      },
+      {
+        index: "03",
+        title: "Direct founder collaboration",
+        detail:
+          "Speak straight to the engineers implementing the integration, directly via invoice or Fiverr Escrow.",
+      },
+    ],
+  },
+  "motion-3d-web": {
+    wingIndex: "03",
+    wingLabel: "Interactive Tech",
+    typicalTimeline: "2 to 3 weeks",
+    overview:
+      "Purposeful motion and lightweight browser 3D elevate how a digital product feels without hurting performance. We engineer GPU-composited choreography, scroll narratives, and restrained interactive 3D with full reduced-motion care.",
+    whatYouGet: [
+      {
+        index: "01",
+        title: "Motion Language",
+        detail:
+          "Shared easing curves, damped spring presets, and timing tokens calibrated to give your product consistent physical feel.",
+      },
+      {
+        index: "02",
+        title: "UI & Scroll Choreography",
+        detail:
+          "Seamless view transitions, morphing states, and scroll-linked storytelling built to stay crisp at 60fps.",
+      },
+      {
+        index: "03",
+        title: "Interactive Web 3D",
+        detail:
+          "Optimized browser 3D scenes and spatial elements tailored to load cleanly without weighing down mobile devices.",
+      },
+      {
+        index: "04",
+        title: "Reduced-Motion Fallbacks",
+        detail:
+          "Intentional accessibility paths preserving clarity and feedback for visitors who prefer gentler movement.",
+      },
+    ],
+    whoItsFor: {
+      startingCue:
+        "Start in this room if your web product works well functionally, yet feels flat, abrupt, or visually forgettable when users interact.",
+      profiles: [
+        {
+          title: "Flagship sites & launches",
+          detail:
+            "Teams anchoring a hero or product story with one memorable, choreographed sequence instead of scattered noise.",
+        },
+        {
+          title: "Interactive SaaS & web apps",
+          detail:
+            "Products wanting interruptible drawers, smooth state transitions, and tactile micro-feedback across key controls.",
+        },
+        {
+          title: "Creative tech concepts",
+          detail:
+            "Brands integrating subtle spatial 3D visuals directly into responsive web layouts.",
+        },
+      ],
+    },
+    howWeWork: [
+      {
+        phase: "01",
+        title: "Motion Thesis & Budget",
+        window: "Week 1",
+        detail:
+          "We identify the one focal moment and the supporting states worth animating while respecting real frame budgets.",
+        checkpoint: "Interaction direction and targets aligned.",
         barStartPct: 0,
         barWidthPct: 26,
       },
       {
         phase: "02",
-        title: "Timing & Physics Study",
+        title: "Browser Physics Study",
         window: "Week 1 to 2",
         detail:
-          "We tune real easing curves and damped springs directly in the browser so interruption and repeated clicks feel natural.",
-        checkpoint: "Live motion studies reviewed.",
+          "We tune springs, curves, and scroll timing directly inside real DOM layouts so rapid clicks feel responsive.",
+        checkpoint: "Live prototype reviewed.",
         barStartPct: 22,
         barWidthPct: 30,
       },
       {
         phase: "03",
-        title: "Choreography Build",
+        title: "Build & Optimization",
         window: "Week 2",
         detail:
-          "We implement GPU-composited transitions, scroll bindings, and intentional prefers-reduced-motion alternatives.",
-        checkpoint: "Interactive prototype tested on devices.",
+          "We ship GPU-friendly transforms, clip paths, lightweight 3D integration, and thoughtful reduced-motion fallbacks.",
+        checkpoint: "Device performance and feel verified.",
         barStartPct: 48,
         barWidthPct: 30,
       },
       {
         phase: "04",
-        title: "Specs & Handover",
+        title: "Tokens & Handover",
         window: "Week 3",
         detail:
-          "Clean motion tokens, reusable components, and concise implementation notes ship ready for ongoing product growth.",
+          "Clean motion primitives, shared timing constants, and concise integration docs delivered inside your codebase.",
         checkpoint: "Final motion package signed off.",
         barStartPct: 74,
         barWidthPct: 26,
@@ -754,149 +754,149 @@ export const SERVICE_DETAILS: Record<string, ServiceDetailData> = {
     ],
     relatedProjectIds: ["fishingpedia", "terava", "axentra"],
     privateArchiveNote:
-      "Private motion reels and interactive browser prototypes are available on request during briefing.",
+      "Private motion prototypes and browser-based 3D experiments are available on request during briefing.",
     whyWorkWithUs: [
       {
         index: "01",
-        title: "Prototype in the real browser",
+        title: "Coded in the real browser",
         detail:
-          "Instead of hand-waving with static videos, we test motion directly against real DOM layout, scroll, and touch input.",
+          "No unbuildable video mockups. Every curve and transition is tested straight against real layout, scroll, and touch input.",
       },
       {
         index: "02",
         title: "Restraint over spectacle",
         detail:
-          "Every animation explains cause and effect or anchors a signature moment, keeping your interface fast and dignified.",
+          "Every animation clarifies state or builds signature character, separating A3Flow from generic template sites.",
       },
       {
         index: "03",
-        title: "Accessibility built in",
+        title: "Performance and access built in",
         detail:
-          "Every sequence includes a thoughtful reduced-motion path so meaning and feedback stay crystal clear for every visitor.",
+          "We prioritize smooth frame pacing and clean reduced-motion behavior on every single interaction.",
       },
     ],
   },
-  "3d-design": {
+  "game-interactive": {
     wingIndex: "03",
-    wingLabel: "Motion & 3D",
-    typicalTimeline: "3 to 4 weeks",
+    wingLabel: "Interactive Tech",
+    typicalTimeline: "4 to 6 weeks",
     overview:
-      "Three-dimensional visuals earn attention when light, material, and space feel believable and quiet. We craft architectural scenes, product renders, and interactive web 3D moments shaped with the same restraint as our brand work.",
+      "Interactive web experiences and browser games demand tight loops, clear feedback, and smooth performance across devices. We engineer game mechanics, real-time interfaces, and crisp HUD systems built to run cleanly in modern browsers.",
     whatYouGet: [
       {
         index: "01",
-        title: "Spatial Art Direction",
+        title: "Game Logic & Loops",
         detail:
-          "Lighting mood, camera framing, composition studies, and visual references establishing the exact tone of every scene.",
+          "Structured state machines, timing loops, scoring rules, and deterministic mechanics engineered for reliability.",
       },
       {
         index: "02",
-        title: "Product & Scene Renders",
+        title: "Canvas & HUD Interfaces",
         detail:
-          "High-resolution still frames and multi-angle product visuals tailored for hero sections, pitch decks, and campaigns.",
+          "Readable overlays, responsive controls, and clear visual feedback tuned for both desktop pointers and touch input.",
       },
       {
         index: "03",
-        title: "Material Studies",
+        title: "Progression Systems",
         detail:
-          "Custom shaders and tactile surface treatments across stone, metal, glass, matte plaster, and product finishes.",
+          "Inventory, unlock states, local or synced saves, and clear onboarding flows that keep players oriented.",
       },
       {
         index: "04",
-        title: "Interactive Web 3D",
+        title: "Browser Optimization",
         detail:
-          "Lightweight, optimized 3D assets and integration guidance ready for smooth web playback without dragging down load time.",
+          "Frame-rate stability, efficient asset loading, and cross-device QA so experiences stay snappy without heavy installs.",
       },
     ],
     whoItsFor: {
       startingCue:
-        "Start in this room if photography alone cannot capture your product, concept, or spatial atmosphere cleanly.",
+        "Start in this room if you are building a browser game, gamified learning platform, or playful interactive campaign in code.",
       profiles: [
         {
-          title: "Product & hardware launches",
+          title: "Web game founders & teams",
           detail:
-            "Teams showcasing physical or digital objects from controlled studio angles before or alongside manufacturing.",
+            "Builders turning a core mechanic or encyclopedia concept into a playable, shareable browser experience.",
         },
         {
-          title: "Flagship web & brand worlds",
+          title: "EdTech & interactive learning",
           detail:
-            "Studios and tech brands anchoring a hero section or campaign with sculptural architectural imagery.",
+            "Platforms using real-time challenges, progression, and responsive HUDs to make learning stick.",
         },
         {
-          title: "Game & interactive concepts",
+          title: "Brands running interactive launches",
           detail:
-            "Builders visualizing environments, assets, and material mood boards early in product development.",
+            "Teams shipping memorable browser-based mini-games or playable product demos for campaigns.",
         },
       ],
     },
     howWeWork: [
       {
         phase: "01",
-        title: "Direction & Blockout",
+        title: "Core Mechanic & Spec",
         window: "Week 1",
         detail:
-          "We define camera ratios, key sightlines, and rough greybox geometry to lock composition before spending time on shading.",
-        checkpoint: "Camera angles and scene blockout approved.",
+          "We define game rules, win/loss states, controls, and target devices so scope stays focused and playable early.",
+        checkpoint: "Core loop specification approved.",
         barStartPct: 0,
-        barWidthPct: 24,
+        barWidthPct: 20,
       },
       {
         phase: "02",
-        title: "Lighting & Materials",
+        title: "Playable Prototype",
         window: "Week 2",
         detail:
-          "We craft surface textures, shadow softness, and tonal contrast aligned directly to your brand palette.",
-        checkpoint: "Look-development test frame signed off.",
-        barStartPct: 22,
-        barWidthPct: 28,
+          "We ship a barebones playable build fast so feel, pacing, and responsiveness are validated by real playtesting.",
+        checkpoint: "Playable core loop confirmed.",
+        barStartPct: 18,
+        barWidthPct: 24,
       },
       {
         phase: "03",
-        title: "Detail & Final Renders",
-        window: "Week 3",
+        title: "HUD, Progression & Polish",
+        window: "Week 3 to 5",
         detail:
-          "We polish fine geometry, run high-resolution renders, and export optimized web or campaign crops across ratios.",
-        checkpoint: "Rendered frames reviewed and refined.",
-        barStartPct: 48,
-        barWidthPct: 28,
+          "We layer interface polish, audio/visual feedback, progression states, and mobile touch controls.",
+        checkpoint: "Full playable build reviewed.",
+        barStartPct: 40,
+        barWidthPct: 38,
       },
       {
         phase: "04",
-        title: "Packaging & Web Prep",
-        window: "Week 4",
+        title: "Optimization & Launch",
+        window: "Week 6",
         detail:
-          "Final stills, transparent cutouts, or optimized 3D exports arrive organized and ready for immediate web or campaign use.",
-        checkpoint: "Final 3D asset package delivered.",
-        barStartPct: 74,
-        barWidthPct: 26,
+          "Frame-rate checks, bug fixes, asset optimization, and clean deployment handover across modern browsers.",
+        checkpoint: "Production build signed off.",
+        barStartPct: 76,
+        barWidthPct: 24,
       },
     ],
-    relatedProjectIds: ["fishingpedia", "basement-ready"],
+    relatedProjectIds: ["fishingpedia", "oopedia"],
     privateArchiveNote:
-      "Private 3D explorations, architectural renders, and interactive game environment samples are available on request.",
+      "Additional interactive web prototypes and game logic demos are available on request during discovery.",
     whyWorkWithUs: [
       {
         index: "01",
-        title: "Architectural restraint",
+        title: "Playable early, refined cleanly",
         detail:
-          "No noisy neon renders or generic floating blobs. We focus on light, shadow, proportion, and honest material feel.",
+          "We validate the core loop in the browser fast rather than burying mechanics under endless design documents.",
       },
       {
         index: "02",
-        title: "Direct link to Web & Motion",
+        title: "Linked to Motion & Web",
         detail:
-          "Every render and angle is framed with real responsive breakpoints, hero crops, and motion transitions in mind.",
+          "Open doors connect Game & Interactive Web directly to our Motion & 3D Web engineering room for crisp feel.",
       },
       {
         index: "03",
-        title: "Clear milestone approvals",
+        title: "Direct founder execution",
         detail:
-          "Blockout, look-dev, and final renders close one gate at a time, commissioned directly or via Fiverr Escrow.",
+          "Collaborate directly with A3Flow's engineering team via direct invoice or Fiverr Escrow milestones.",
       },
     ],
   },
 };
 
 export function getServiceDetail(id: string): ServiceDetailData {
-  return SERVICE_DETAILS[id] ?? SERVICE_DETAILS.web;
+  return SERVICE_DETAILS[id] ?? SERVICE_DETAILS["web-platforms"];
 }
