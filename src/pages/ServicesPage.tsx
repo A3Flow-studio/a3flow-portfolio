@@ -14,11 +14,14 @@ import {
   SERVICES_CONTENT,
   SERVICES_FAQ,
   type ServicePillarId,
-  STUDIO_DOMAINS,
 } from "../data/a3flowContent";
 import { useReducedMotion } from "../lib/motion";
 import { PageBreadcrumb } from "../components/layout/PageBreadcrumb";
 import { useSmoothScroll } from "../components/layout/SmoothScrollProvider";
+import {
+  SelectedDomainsSection,
+  type SelectedDomainsRequest,
+} from "../components/services/SelectedDomainsSection";
 import { StudioFloorplan } from "../components/services/StudioFloorplan";
 import { MaskedLineReveal, STUDIO_EASE } from "../components/ui/MotionPrimitives";
 
@@ -120,6 +123,18 @@ export function ServicesPage({ onNavigate, onCarryBrief }: ServicesPageProps) {
     };
   }, [activeMode.speedFactor, selectedIds]);
 
+  const handleRequestDomainSamples = (request: SelectedDomainsRequest) => {
+    nonceRef.current += 1;
+    onCarryBrief({
+      scopes: request.scopes,
+      engagement: activeMode.contactPath,
+      timeline: "Flexible",
+      note: request.note,
+      nonce: nonceRef.current,
+    });
+    scrollToHash("#contact");
+  };
+
   const handleCarryBrief = () => {
     const chosen = SERVICES_CONTENT.items.filter((item) =>
       selectedIds.includes(item.id)
@@ -173,41 +188,7 @@ export function ServicesPage({ onNavigate, onCarryBrief }: ServicesPageProps) {
         onOpenService={(serviceId) => onNavigate(`/services/${serviceId}`)}
       />
 
-      {/* Selected Domains Band */}
-      <section
-        aria-labelledby="domains-heading"
-        className="mt-20 border-y border-[var(--a3-line)] py-16 lg:mt-28 lg:py-24"
-      >
-        <div className="flex flex-col items-start justify-between gap-6 pb-12 md:flex-row md:items-end">
-          <h2
-            id="domains-heading"
-            className="m-0 font-display text-[clamp(2.15rem,4vw,3.5rem)] font-medium leading-[1.02] tracking-[-0.032em] text-[var(--a3-ink)]"
-          >
-            Selected{" "}
-            <span className="font-light text-[var(--a3-mute)]">Domains</span>
-          </h2>
-          <p className="m-0 max-w-md text-sm leading-[1.6] text-[var(--a3-soft)] md:text-right">
-            Our public archive highlights a curated subset. Private samples
-            across these industries are available on request.
-          </p>
-        </div>
-
-        <ul className="m-0 grid list-none grid-cols-1 border-l border-t border-[var(--a3-line)] p-0 sm:grid-cols-2 lg:grid-cols-3">
-          {STUDIO_DOMAINS.map((domain, idx) => (
-            <li
-              key={domain}
-              className="flex min-h-[88px] items-baseline justify-between gap-4 border-b border-r border-[var(--a3-line)] px-6 py-7 transition-colors duration-250 hover:bg-[var(--a3-ink)] hover:text-[var(--a3-on-ink)]"
-            >
-              <span className="font-display text-lg font-normal tracking-[-0.02em]">
-                {domain}
-              </span>
-              <span className="text-xs opacity-55 tabular-nums">
-                {String(idx + 1).padStart(2, "0")}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <SelectedDomainsSection onRequestSamples={handleRequestDomainSamples} />
 
       {/* Interactive Scope & Rhythm Planner */}
       <section
