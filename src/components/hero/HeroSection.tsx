@@ -270,14 +270,18 @@ export function HeroSection({
                   transition={{ duration: 0.65, delay: 0.2, ease: STUDIO_EASE }}
                   className="flex flex-col items-end gap-1.5 text-right"
                 >
-                  <p className="m-0 text-xs tracking-[0.02em] text-[var(--a3-mute)]">
-                    {HERO_CONTENT.availability}
+                  <p className="m-0 inline-flex items-center gap-2 text-xs tracking-[0.02em] text-[var(--a3-mute)]">
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 rounded-full bg-[var(--a3-vermilion)]"
+                    />
+                    <span>{HERO_CONTENT.availability}</span>
                   </p>
                   <a
                     href={HERO_CONTENT.secondaryCta.href}
                     target="_blank"
                     rel="noreferrer"
-                    className="a3-link-line text-[0.8125rem] font-medium text-[var(--a3-ink)]"
+                    className="a3-link-line text-[0.8125rem] font-medium text-[var(--a3-ink)] transition-colors hover:text-[var(--a3-cobalt-ink)]"
                   >
                     <span>{HERO_CONTENT.secondaryCta.label}</span>
                     <ArrowUpRight aria-hidden="true" className="size-3.5" />

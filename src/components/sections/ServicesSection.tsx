@@ -18,6 +18,27 @@ import { STUDIO_EASE } from "../ui/MotionPrimitives";
 
 const JUMP_STOPS = [0.04, 0.5, 0.96] as const;
 
+const PILLAR_ACCENTS: Record<
+  ServicePillarId,
+  { badge: string; arrow: string; rail: string }
+> = {
+  "product-web": {
+    badge: "bg-[var(--a3-cobalt)] text-[var(--a3-cobalt-on)]",
+    arrow: "text-[var(--a3-cobalt-ink)]",
+    rail: "bg-[var(--a3-cobalt)]",
+  },
+  "systems-ai": {
+    badge: "bg-[var(--a3-vermilion)] text-[var(--a3-vermilion-on)]",
+    arrow: "text-[var(--a3-vermilion-ink)]",
+    rail: "bg-[var(--a3-vermilion)]",
+  },
+  "interactive-tech": {
+    badge: "bg-[var(--a3-lime)] text-[var(--a3-lime-on)]",
+    arrow: "text-[var(--a3-lime-ink)]",
+    rail: "bg-[var(--a3-ink)]",
+  },
+};
+
 function getServicesByPillar(pillarId: ServicePillarId): ServiceItem[] {
   return SERVICES_CONTENT.items.filter((item) => item.pillarId === pillarId);
 }
@@ -95,7 +116,9 @@ function ServicesCinemaStage() {
         <div className="grid flex-1 grid-cols-12 items-center gap-6">
           {/* Left Margin: Live Counter + Vertical Chapter Rail */}
           <div className="col-span-3 flex flex-col items-start justify-center gap-6">
-            <span className="text-xs tracking-[0.06em] text-[var(--a3-mute)] tabular-nums">
+            <span
+              className={`inline-flex items-center px-2.5 py-1 text-xs font-medium tracking-[0.06em] tabular-nums transition-colors duration-300 ${PILLAR_ACCENTS[activePillar.id].badge}`}
+            >
               {activePillar.index} / 03
             </span>
 
@@ -120,8 +143,10 @@ function ServicesCinemaStage() {
                   >
                     <span
                       aria-hidden="true"
-                      className={`h-px bg-current transition-[width] duration-300 ${
-                        isActive ? "w-8" : "w-4 opacity-50"
+                      className={`transition-[width,background-color] duration-300 ${
+                        isActive
+                          ? `h-[2px] w-8 ${PILLAR_ACCENTS[pillar.id].rail}`
+                          : "h-px w-4 bg-current opacity-50"
                       }`}
                     />
                     <span>{pillar.index}</span>
@@ -187,7 +212,7 @@ function ServicesCinemaStage() {
                       </span>
                       <ArrowUpRight
                         aria-hidden="true"
-                        className="size-3.5 shrink-0 text-[var(--a3-mute)] opacity-0 transition-[opacity,transform] duration-250 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100"
+                        className={`size-3.5 shrink-0 opacity-0 transition-[opacity,transform] duration-250 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 ${PILLAR_ACCENTS[activePillar.id].arrow}`}
                       />
                     </a>
                   </li>

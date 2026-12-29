@@ -1,5 +1,11 @@
 import { MotionConfig } from "motion/react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type {
   A3Theme,
   ContactPrefill,
@@ -14,6 +20,12 @@ import { Footer } from "../components/layout/Footer";
 import { Header } from "../components/layout/Header";
 import { HeroSection } from "../components/hero/HeroSection";
 import { IntroChoreography } from "../components/layout/IntroChoreography";
+import {
+  APERTURE_TIMINGS,
+  getTransitionMeta,
+  PageTransitionOverlay,
+  type TransitionPhase,
+} from "../components/layout/PageTransitionOverlay";
 import {
   SmoothScrollProvider,
   useSmoothScroll,
@@ -47,6 +59,39 @@ function RouteScrollSync({ routePath }: { routePath: string }) {
   return null;
 }
 
+function getMainTransitionStyle(
+  phase: TransitionPhase
+): CSSProperties | undefined {
+  if (phase === "idle") {
+    return undefined;
+  }
+
+  if (phase === "entering") {
+    return {
+      opacity: 0,
+      transform: "scale(0.992)",
+      transformOrigin: "50% 24vh",
+      transition:
+        "opacity 170ms cubic-bezier(0.22, 1, 0.36, 1), transform 170ms cubic-bezier(0.22, 1, 0.36, 1)",
+    };
+  }
+  if (phase === "swapping") {
+    return {
+      opacity: 0,
+      transform: "scale(1.006)",
+      transformOrigin: "50% 24vh",
+      transition: "none",
+    };
+  }
+  return {
+    opacity: 1,
+    transform: "scale(1)",
+    transformOrigin: "50% 24vh",
+    transition:
+      "opacity 310ms cubic-bezier(0.22, 1, 0.36, 1), transform 310ms cubic-bezier(0.22, 1, 0.36, 1)",
+  };
+}
+
 interface A3FlowPageProps {
   defaultTheme?: A3Theme;
   onContactSubmit?: (submission: ContactSubmission) => Promise<void> | void;
@@ -74,6 +119,41 @@ export function A3FlowPage({
   const [contactPrefill, setContactPrefill] = useState<ContactPrefill | null>(
     null
   );
+  const [transitionState, setTransitionState] = useState<{
+    phase: TransitionPhase;
+    accentClass: string;
+    runId: number;
+  }>({
+    phase: "idle",
+    accentClass: "bg-[var(--a3-cobalt)]",
+    runId: 0,
+  });
+
+  const coverTimerRef = useRef<number | null>(null);
+  const revealTimerRef = useRef<number | null>(null);
+  const idleTimerRef = useRef<number | null>(null);
+  const transitionRunRef = useRef(0);
+
+  const clearTransitionTimers = useCallback(() => {
+    if (coverTimerRef.current !== null) {
+      window.clearTimeout(coverTimerRef.current);
+      coverTimerRef.current = null;
+    }
+    if (revealTimerRef.current !== null) {
+      window.clearTimeout(revealTimerRef.current);
+      revealTimerRef.current = null;
+    }
+    if (idleTimerRef.current !== null) {
+      window.clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearTransitionTimers();
+    };
+  }, [clearTransitionTimers]);
 
   const handleIntroComplete = useCallback(() => {
     setIntroDone(true);
@@ -96,28 +176,75 @@ export function A3FlowPage({
         window.history.pushState(null, "", targetUrl);
       }
 
-      setRoute(nextRoute);
-      setIntroDone(true);
-      setNavHiddenByPortal(false);
+      clearTransitionTimers();
 
-      if (cleanHash && nextRoute.path === route.path) {
-        window.requestAnimationFrame(() => {
+      if (nextRoute.path === route.path || reducedMotion) {
+        setTransitionState((prev) =>
+          prev.phase === "idle" ? prev : { ...prev, phase: "idle" }
+        );
+        setRoute(nextRoute);
+        setIntroDone(true);
+        setNavHiddenByPortal(false);
+
+        if (cleanHash && nextRoute.path === route.path) {
           window.requestAnimationFrame(() => {
-            const el = document.getElementById(cleanHash.slice(1));
-            if (el) {
-              el.scrollIntoView({
-                behavior: reducedMotion ? "instant" : "smooth",
-              });
-            }
+            window.requestAnimationFrame(() => {
+              const el = document.getElementById(cleanHash.slice(1));
+              if (el) {
+                el.scrollIntoView({
+                  behavior: reducedMotion ? "instant" : "smooth",
+                });
+              }
+            });
           });
-        });
+        }
+        return;
       }
+
+      const meta = getTransitionMeta(nextRoute);
+      const { coverMs, swapHoldMs, revealMs } = APERTURE_TIMINGS;
+      transitionRunRef.current += 1;
+      const runId = transitionRunRef.current;
+
+      setTransitionState({
+        phase: "entering",
+        accentClass: meta.accentClass,
+        runId,
+      });
+
+      coverTimerRef.current = window.setTimeout(() => {
+        setRoute(nextRoute);
+        setIntroDone(true);
+        setNavHiddenByPortal(false);
+        setTransitionState((prev) =>
+          prev.runId === runId ? { ...prev, phase: "swapping" } : prev
+        );
+        coverTimerRef.current = null;
+      }, coverMs);
+
+      revealTimerRef.current = window.setTimeout(() => {
+        setTransitionState((prev) =>
+          prev.runId === runId ? { ...prev, phase: "exiting" } : prev
+        );
+        revealTimerRef.current = null;
+      }, coverMs + swapHoldMs);
+
+      idleTimerRef.current = window.setTimeout(() => {
+        setTransitionState((prev) =>
+          prev.runId === runId ? { ...prev, phase: "idle" } : prev
+        );
+        idleTimerRef.current = null;
+      }, coverMs + swapHoldMs + revealMs);
     },
-    [reducedMotion, route.path]
+    [clearTransitionTimers, reducedMotion, route.path]
   );
 
   useEffect(() => {
     const handlePopState = () => {
+      clearTransitionTimers();
+      setTransitionState((prev) =>
+        prev.phase === "idle" ? prev : { ...prev, phase: "idle" }
+      );
       const nextRoute = resolveRoute(window.location.pathname);
       setRoute(nextRoute);
       setNavHiddenByPortal(false);
@@ -127,7 +254,7 @@ export function A3FlowPage({
     };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
+  }, [clearTransitionTimers]);
 
   useEffect(() => {
     document.title = getPageTitle(route);
@@ -175,7 +302,11 @@ export function A3FlowPage({
             }
           />
 
-          <main id="a3-main" className="relative z-10 bg-[var(--a3-bg)]">
+          <main
+            id="a3-main"
+            style={getMainTransitionStyle(transitionState.phase)}
+            className="relative z-10 bg-[var(--a3-bg)]"
+          >
             {route.kind === "works" ? (
               <WorksArchivePage onNavigate={navigateTo} />
             ) : route.kind === "work-detail" ? (
@@ -221,6 +352,12 @@ export function A3FlowPage({
           </main>
 
           <Footer onNavigate={navigateTo} />
+
+          <PageTransitionOverlay
+            phase={transitionState.phase}
+            accentClass={transitionState.accentClass}
+            runId={transitionState.runId}
+          />
         </div>
       </SmoothScrollProvider>
     </MotionConfig>

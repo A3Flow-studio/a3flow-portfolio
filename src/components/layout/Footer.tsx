@@ -223,7 +223,24 @@ export function Footer({ onNavigate }: FooterProps) {
           <span>{FOOTER_CONTENT.copyright}</span>
         </div>
         <span>{BRAND.category}</span>
-        <span className="tabular-nums">Indonesia · {studioTime}</span>
+        <span className="inline-flex items-center gap-2 tabular-nums">
+          <span
+            aria-hidden="true"
+            className="size-1.5 rounded-full bg-[var(--a3-lime)]"
+          />
+          <span>Indonesia · {studioTime}</span>
+        </span>
+      </div>
+
+      {/* Signature 85/15 Swiss Composition Ratio Strip */}
+      <div
+        aria-hidden="true"
+        className="grid h-[3px] w-full grid-cols-[85fr_5fr_5fr_5fr]"
+      >
+        <span className="bg-[var(--a3-footer-line)]" />
+        <span className="bg-[var(--a3-vermilion)]" />
+        <span className="bg-[var(--a3-lime)]" />
+        <span className="bg-[var(--a3-cobalt)]" />
       </div>
     </footer>
   );

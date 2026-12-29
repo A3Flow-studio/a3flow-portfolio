@@ -234,12 +234,18 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
             const isActive = activeIndex === idx;
             const isDimmed = activeIndex !== null && !isActive;
             const displayYear = formatYear(project.year);
-            const rowClasses = `group flex w-full items-center justify-between gap-6 border-0 px-2 py-9 text-left transition-[opacity,background-color] duration-300 focus-visible:outline-offset-[-2px] lg:px-4 lg:py-11 ${
+            const rowClasses = `group relative flex w-full items-center justify-between gap-6 border-0 px-2 py-9 text-left transition-[opacity,background-color] duration-300 focus-visible:outline-offset-[-2px] lg:px-4 lg:py-11 ${
               onSelect ? "cursor-pointer" : "cursor-default"
             } ${isActive ? "bg-[var(--a3-subtle)]/55" : "bg-transparent"}`;
 
             const rowContent = (
               <>
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-y-0 left-0 w-[2px] origin-top bg-[var(--a3-cobalt)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    isActive ? "scale-y-100" : "scale-y-0"
+                  }`}
+                />
                 <span
                   className={`flex items-baseline gap-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:gap-6 ${
                     isActive
@@ -247,7 +253,13 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
                       : "translate-x-0 translate-y-0"
                   }`}
                 >
-                  <span className="text-xs font-normal tracking-[0.02em] text-[var(--a3-mute)] tabular-nums">
+                  <span
+                    className={`text-xs font-normal tracking-[0.02em] tabular-nums transition-colors duration-300 ${
+                      isActive
+                        ? "text-[var(--a3-cobalt-ink)]"
+                        : "text-[var(--a3-mute)]"
+                    }`}
+                  >
                     {project.index}
                   </span>
                   <span className="relative block">

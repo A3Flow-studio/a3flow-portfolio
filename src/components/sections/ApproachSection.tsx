@@ -10,6 +10,29 @@ import {
 
 const RESTING_HEIGHTS = ["50%", "66.666%", "83.333%", "100%"] as const;
 
+const STAGE_ACCENTS = [
+  {
+    bar: "bg-[var(--a3-vermilion)]",
+    dot: "bg-[var(--a3-vermilion)]",
+    activeIndex: "text-[var(--a3-vermilion-on-dark)]",
+  },
+  {
+    bar: "bg-[var(--a3-cobalt)]",
+    dot: "bg-[var(--a3-cobalt)]",
+    activeIndex: "text-[var(--a3-cobalt-on-dark)]",
+  },
+  {
+    bar: "bg-[var(--a3-cobalt)]",
+    dot: "bg-[var(--a3-cobalt)]",
+    activeIndex: "text-[var(--a3-cobalt-on-dark)]",
+  },
+  {
+    bar: "bg-[var(--a3-lime)]",
+    dot: "bg-[var(--a3-lime)]",
+    activeIndex: "text-[var(--a3-lime)]",
+  },
+] as const;
+
 export function ApproachSection() {
   const reducedMotion = useReducedMotion();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -99,7 +122,13 @@ export function ApproachSection() {
           {/* Left 25% Dynamic Stage Explanation */}
           <div className="col-span-1 flex flex-col justify-between border-r border-[var(--a3-line)] bg-[var(--a3-bg)] p-7 lg:p-10">
             <div className="flex items-center justify-between gap-2 text-[0.6875rem] text-[var(--a3-mute)]">
-              <span>{activePhotoStage.title}</span>
+              <span className="inline-flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`size-1.5 rounded-full transition-colors duration-300 ${STAGE_ACCENTS[lastPhotoIndex].dot}`}
+                />
+                <span>{activePhotoStage.title}</span>
+              </span>
               <span className="tabular-nums">{activePhotoStage.index} / 04</span>
             </div>
 
@@ -204,6 +233,12 @@ export function ApproachSection() {
                     isActive ? "scale-y-100" : "scale-y-0"
                   }`}
                 />
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] origin-left transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${STAGE_ACCENTS[idx].bar} ${
+                    isActive ? "scale-x-100" : "scale-x-0"
+                  }`}
+                />
 
                 {/* Column Typography & Baseline-Aligned Deliverable */}
                 <div className="relative z-10 flex flex-1 flex-col justify-between p-7 lg:p-10">
@@ -211,7 +246,7 @@ export function ApproachSection() {
                     <span
                       className={`text-xs tracking-[0.04em] tabular-nums transition-colors duration-300 ${
                         isActive
-                          ? "text-[var(--a3-on-ink)]/60"
+                          ? STAGE_ACCENTS[idx].activeIndex
                           : "text-[var(--a3-mute)]"
                       }`}
                     >

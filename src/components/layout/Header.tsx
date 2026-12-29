@@ -293,7 +293,7 @@ export function Header({
                 className="inline-flex items-center gap-2.5 rounded-full bg-[var(--a3-ink)] py-1.5 pl-4 pr-1.5 text-[0.8125rem] font-medium text-[var(--a3-on-ink)] transition-opacity hover:opacity-88"
               >
                 <span>{NAV_CTA.label}</span>
-                <span className="inline-flex size-7 items-center justify-center rounded-full bg-[var(--a3-on-ink)] text-[var(--a3-ink)]">
+                <span className="inline-flex size-7 items-center justify-center rounded-full bg-[var(--a3-lime)] text-[var(--a3-lime-on)]">
                   <ArrowRight aria-hidden="true" className="size-3.5" />
                 </span>
               </a>

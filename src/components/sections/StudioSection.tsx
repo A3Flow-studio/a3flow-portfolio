@@ -64,8 +64,12 @@ export function StudioSection() {
           {/* Subtle Editorial Index Label */}
           <div className="lg:col-span-3">
             <div className="flex flex-col gap-1.5 pt-2 text-xs text-[var(--a3-mute)]">
-              <span className="font-medium text-[var(--a3-ink)]">
-                {STUDIO_CONTENT.label}
+              <span className="inline-flex items-center gap-2 font-medium text-[var(--a3-ink)]">
+                <span
+                  aria-hidden="true"
+                  className="size-1.5 bg-[var(--a3-vermilion)]"
+                />
+                <span>{STUDIO_CONTENT.label}</span>
               </span>
               <span>{STUDIO_CONTENT.meta}</span>
             </div>
@@ -100,7 +104,7 @@ export function StudioSection() {
             <a
               href={STUDIO_CONTENT.cta.href}
               onClick={handleAnchor}
-              className="a3-link-line font-display text-lg font-medium text-[var(--a3-ink)]"
+              className="a3-link-line font-display text-lg font-medium text-[var(--a3-ink)] transition-colors hover:text-[var(--a3-vermilion-ink)]"
             >
               <span>{STUDIO_CONTENT.cta.label}</span>
               <ArrowDownRight aria-hidden="true" className="size-4" />

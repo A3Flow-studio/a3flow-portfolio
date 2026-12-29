@@ -82,7 +82,7 @@ export function WorksSection({
                 event.preventDefault();
                 onOpenArchive();
               }}
-              className="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-[var(--a3-line-strong)] bg-transparent px-5 py-2.5 text-[0.8125rem] font-medium text-[var(--a3-ink)] transition-colors hover:border-[var(--a3-ink)] hover:bg-[var(--a3-ink)] hover:text-[var(--a3-on-ink)]"
+              className="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-[var(--a3-line-strong)] bg-transparent px-5 py-2.5 text-[0.8125rem] font-medium text-[var(--a3-ink)] transition-colors hover:border-[var(--a3-cobalt)] hover:bg-[var(--a3-cobalt)] hover:text-[var(--a3-cobalt-on)]"
             >
               <span>{WORKS_CONTENT.viewAllLabel}</span>
               <ArrowUpRight aria-hidden="true" className="size-4" />
