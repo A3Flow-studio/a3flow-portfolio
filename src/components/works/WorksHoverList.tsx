@@ -1,14 +1,21 @@
-import { motion, useMotionValue, useSpring } from "motion/react";
+import { ArrowUpRight } from "lucide-react";
+import {
+  LayoutGroup,
+  motion,
+  useInView,
+  useMotionValue,
+  useSpring,
+} from "motion/react";
 import {
   type FocusEvent,
   type PointerEvent,
   useEffect,
+  useId,
   useRef,
   useState,
 } from "react";
 import type { WorkProject } from "../../data/a3flowContent";
 import { useMediaQuery, useReducedMotion } from "../../lib/motion";
-import { STUDIO_EASE } from "../ui/MotionPrimitives";
 import { WorkPreviewVisual } from "./WorkPreviewVisual";
 
 interface WorksHoverListProps {
@@ -16,8 +23,9 @@ interface WorksHoverListProps {
   onSelect?: (project: WorkProject) => void;
 }
 
-const PREVIEW_W = 340;
-const PREVIEW_H = 232;
+const CALM_WORKS_EASE = [0.16, 1, 0.3, 1] as const;
+const PREVIEW_W = 360;
+const PREVIEW_H = 244;
 const VIEWPORT_MARGIN = 18;
 
 function clamp(value: number, min: number, max: number): number {
@@ -45,16 +53,16 @@ function formatYear(year?: string): string | null {
 }
 
 /**
- * Option 01 — Cursor-Following Hover Reel:
- * Minimalist hairline editorial index list paired with a spring-physics
- * floating preview frame containing a vertical film-reel slide of every
- * project's UI preview.
+ * Interactive hairline editorial index paired with a spring-gliding Warm Stone
+ * row slab, Klein Cobalt hairline sweeps, and an optical-shutter cursor-following
+ * vertical film-reel preview viewfinder.
  */
 export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
   const isFineHover = useMediaQuery("(hover: hover) and (pointer: fine)");
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const reducedMotion = useReducedMotion();
   const useFloatingReel = isFineHover && isDesktop;
+  const listGroupId = useId();
 
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const activeIndexRef = useRef<number | null>(null);
@@ -63,15 +71,21 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
   const lastPointerXRef = useRef<number | null>(null);
   const pointerClientRef = useRef<{ x: number; y: number } | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const mobileRef = useRef<HTMLDivElement>(null);
   const tiltResetTimerRef = useRef<number | null>(null);
+
+  const listInView = useInView(listRef, { once: true, amount: 0.12 });
+  const mobileInView = useInView(mobileRef, { once: true, amount: 0.08 });
+  const showList = listInView || reducedMotion;
+  const showMobile = mobileInView || reducedMotion;
 
   activeIndexRef.current = activeIndex;
   if (activeIndex !== null) {
     lastActiveIndexRef.current = activeIndex;
   }
 
-  const rawX = useMotionValue(-400);
-  const rawY = useMotionValue(-400);
+  const rawX = useMotionValue(-420);
+  const rawY = useMotionValue(-420);
   const rawTilt = useMotionValue(0);
 
   const frameX = useSpring(rawX, { stiffness: 220, damping: 28, mass: 0.55 });
@@ -103,7 +117,6 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
       const pointer = pointerClientRef.current;
       const listEl = listRef.current;
 
-      /* Keep preview alive if Lenis scroll tail settles while pointer rests on list */
       if (pointer && listEl) {
         const rect = listEl.getBoundingClientRect();
         const stillInside =
@@ -216,132 +229,228 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
     setActiveIndex(null);
   };
 
-  const reelIndex = activeIndex ?? lastActiveIndexRef.current;
+  const rawReelIndex = activeIndex ?? lastActiveIndexRef.current;
+  const safeReelIndex = Math.min(
+    Math.max(0, rawReelIndex),
+    Math.max(0, projects.length - 1)
+  );
+  const activeProject = projects[safeReelIndex];
+  const totalLabel = String(projects.length).padStart(2, "0");
   const isPreviewOpen = useFloatingReel && activeIndex !== null;
 
   return (
     <>
-      {/* Desktop Hairline Index List (Option 01 — fine pointer only) */}
       {useFloatingReel ? (
         <div
           ref={listRef}
           onPointerMove={handleContainerPointerMove}
           onPointerLeave={handleContainerPointerLeave}
-          className="border-t border-[var(--a3-line)]"
+          className="relative"
         >
-        <ul className="m-0 list-none p-0">
-          {projects.map((project, idx) => {
-            const isActive = activeIndex === idx;
-            const isDimmed = activeIndex !== null && !isActive;
-            const displayYear = formatYear(project.year);
-            const rowClasses = `group relative flex w-full items-center justify-between gap-6 border-0 px-2 py-9 text-left transition-[opacity,background-color] duration-300 focus-visible:outline-offset-[-2px] lg:px-4 lg:py-11 ${
-              onSelect ? "cursor-pointer" : "cursor-default"
-            } ${isActive ? "bg-[var(--a3-subtle)]/55" : "bg-transparent"}`;
+          <motion.div
+            aria-hidden="true"
+            initial={reducedMotion ? false : { scaleX: 0 }}
+            animate={showList ? { scaleX: 1 } : { scaleX: 0 }}
+            transition={{ duration: 0.72, ease: CALM_WORKS_EASE }}
+            className="h-px w-full origin-left bg-[var(--a3-line)]"
+          />
 
-            const rowContent = (
-              <>
-                <span
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute inset-y-0 left-0 w-[2px] origin-top bg-[var(--a3-cobalt)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                    isActive ? "scale-y-100" : "scale-y-0"
-                  }`}
-                />
-                <span
-                  className={`flex items-baseline gap-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:gap-6 ${
-                    isActive
-                      ? "translate-x-3 -translate-y-2.5"
-                      : "translate-x-0 translate-y-0"
-                  }`}
-                >
-                  <span
-                    className={`text-xs font-normal tracking-[0.02em] tabular-nums transition-colors duration-300 ${
-                      isActive
-                        ? "text-[var(--a3-cobalt-ink)]"
-                        : "text-[var(--a3-mute)]"
-                    }`}
-                  >
-                    {project.index}
-                  </span>
-                  <span className="relative block">
-                    <span className="block font-display text-[clamp(1.65rem,3.3vw,2.85rem)] font-medium leading-[1.05] tracking-[-0.03em] text-[var(--a3-ink)]">
-                      {project.name}
-                    </span>
+          <LayoutGroup id={listGroupId}>
+            <ul className="m-0 list-none p-0">
+              {projects.map((project, idx) => {
+                const isActive = activeIndex === idx;
+                const isDimmed = activeIndex !== null && !isActive;
+                const displayYear = formatYear(project.year);
+                const rowClasses = `group relative isolate flex w-full items-center justify-between gap-6 border-0 bg-transparent px-2 py-9 text-left transition-opacity duration-300 focus-visible:outline-offset-[-2px] lg:px-4 lg:py-11 ${
+                  onSelect ? "cursor-pointer" : "cursor-default"
+                }`;
+
+                const rowContent = (
+                  <>
+                    {isActive ? (
+                      <motion.span
+                        layoutId={`${listGroupId}-slab`}
+                        aria-hidden="true"
+                        transition={{
+                          type: "spring",
+                          stiffness: 340,
+                          damping: 32,
+                        }}
+                        className="pointer-events-none absolute inset-0 -z-10 bg-[var(--a3-floor-wing)]/75"
+                      />
+                    ) : null}
+
+                    <motion.span
+                      aria-hidden="true"
+                      initial={false}
+                      animate={{
+                        scaleX: isActive ? 1 : 0,
+                        opacity: isActive ? 1 : 0,
+                      }}
+                      transition={{ duration: 0.42, ease: CALM_WORKS_EASE }}
+                      className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[1.5px] origin-left bg-[var(--a3-cobalt)]"
+                    />
+
                     <span
-                      className={`pointer-events-none absolute left-0 top-full mt-1 block w-[min(28rem,40vw)] line-clamp-2 text-[0.8125rem] font-normal leading-[1.45] text-[var(--a3-soft)] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      className={`relative z-10 flex items-baseline gap-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:gap-6 ${
                         isActive
-                          ? "translate-y-0 opacity-100"
-                          : "translate-y-2 opacity-0"
+                          ? "-translate-y-2.5 translate-x-2.5"
+                          : "translate-x-0 translate-y-0"
                       }`}
                     >
-                      {project.shortDescription}
-                    </span>
-                  </span>
-                </span>
+                      <span className="overflow-hidden py-0.5">
+                        <motion.span
+                          initial={reducedMotion ? false : { y: "115%" }}
+                          animate={showList ? { y: "0%" } : { y: "115%" }}
+                          transition={{
+                            duration: 0.58,
+                            delay: idx * 0.06,
+                            ease: CALM_WORKS_EASE,
+                          }}
+                          className={`block text-xs font-normal tracking-[0.02em] tabular-nums transition-colors duration-300 ${
+                            isActive
+                              ? "text-[var(--a3-cobalt-ink)]"
+                              : "text-[var(--a3-mute)]"
+                          }`}
+                        >
+                          {project.index}
+                        </motion.span>
+                      </span>
 
-                <span
-                  className={`flex shrink-0 items-center gap-6 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    isActive ? "-translate-x-3" : "translate-x-0"
-                  }`}
-                >
-                  <span className="text-sm font-normal text-[var(--a3-soft)]">
-                    {project.category}
-                  </span>
-                  {displayYear ? (
-                    <span className="hidden text-xs text-[var(--a3-mute)] tabular-nums lg:inline">
-                      {displayYear}
+                      <span className="relative block">
+                        <span className="block overflow-hidden py-[0.08em] -my-[0.08em]">
+                          <motion.span
+                            initial={reducedMotion ? false : { y: "112%" }}
+                            animate={showList ? { y: "0%" } : { y: "112%" }}
+                            transition={{
+                              duration: 0.72,
+                              delay: idx * 0.07,
+                              ease: CALM_WORKS_EASE,
+                            }}
+                            className="block font-display text-[clamp(1.65rem,3.3vw,2.85rem)] font-medium leading-[1.06] tracking-[-0.03em] text-[var(--a3-ink)]"
+                          >
+                            {project.name}
+                          </motion.span>
+                        </span>
+                        <span
+                          className={`pointer-events-none absolute left-0 top-full mt-1 block w-[min(28rem,40vw)] line-clamp-2 text-[0.8125rem] font-normal leading-[1.45] text-[var(--a3-soft)] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                            isActive
+                              ? "translate-y-0 opacity-100"
+                              : "translate-y-2 opacity-0"
+                          }`}
+                        >
+                          {project.shortDescription}
+                        </span>
+                      </span>
                     </span>
-                  ) : null}
-                </span>
-              </>
-            );
 
-            return (
-              <li
-                key={project.id}
-                className="border-b border-[var(--a3-line)]"
-              >
-                {onSelect ? (
-                  <button
-                    type="button"
-                    onPointerEnter={(event) =>
-                      activateRowAtPointer(idx, event.clientX, event.clientY)
-                    }
-                    onPointerMove={(event) =>
-                      activateRowAtPointer(idx, event.clientX, event.clientY)
-                    }
-                    onFocus={(event) => handleRowFocus(idx, event)}
-                    onBlur={() => handleRowBlur(idx)}
-                    onClick={() => onSelect(project)}
-                    style={{ opacity: isDimmed ? 0.3 : 1 }}
-                    className={rowClasses}
-                  >
-                    {rowContent}
-                  </button>
-                ) : (
-                  <div
-                    tabIndex={0}
-                    onPointerEnter={(event) =>
-                      activateRowAtPointer(idx, event.clientX, event.clientY)
-                    }
-                    onPointerMove={(event) =>
-                      activateRowAtPointer(idx, event.clientX, event.clientY)
-                    }
-                    onFocus={(event) => handleRowFocus(idx, event)}
-                    onBlur={() => handleRowBlur(idx)}
-                    style={{ opacity: isDimmed ? 0.3 : 1 }}
-                    className={rowClasses}
-                  >
-                    {rowContent}
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+                    <span
+                      className={`relative z-10 flex shrink-0 items-center gap-5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:gap-6 ${
+                        isActive ? "-translate-x-2" : "translate-x-0"
+                      }`}
+                    >
+                      <span className="text-sm font-normal text-[var(--a3-soft)]">
+                        {project.category}
+                      </span>
+                      {displayYear ? (
+                        <span className="hidden text-xs text-[var(--a3-mute)] tabular-nums lg:inline">
+                          {displayYear}
+                        </span>
+                      ) : null}
+                      {onSelect ? (
+                        <motion.span
+                          aria-hidden="true"
+                          initial={false}
+                          animate={{
+                            scale: isActive ? 1 : 0.6,
+                            opacity: isActive ? 1 : 0,
+                            x: isActive ? 0 : 8,
+                          }}
+                          transition={{
+                            duration: 0.34,
+                            ease: CALM_WORKS_EASE,
+                          }}
+                          className="inline-flex size-8 items-center justify-center rounded-full bg-[var(--a3-cobalt)] text-[var(--a3-cobalt-on)]"
+                        >
+                          <ArrowUpRight className="size-4" />
+                        </motion.span>
+                      ) : null}
+                    </span>
+                  </>
+                );
+
+                return (
+                  <li key={project.id} className="relative">
+                    {onSelect ? (
+                      <button
+                        type="button"
+                        onPointerEnter={(event) =>
+                          activateRowAtPointer(
+                            idx,
+                            event.clientX,
+                            event.clientY
+                          )
+                        }
+                        onPointerMove={(event) =>
+                          activateRowAtPointer(
+                            idx,
+                            event.clientX,
+                            event.clientY
+                          )
+                        }
+                        onFocus={(event) => handleRowFocus(idx, event)}
+                        onBlur={() => handleRowBlur(idx)}
+                        onClick={() => onSelect(project)}
+                        style={{ opacity: isDimmed ? 0.32 : 1 }}
+                        className={rowClasses}
+                      >
+                        {rowContent}
+                      </button>
+                    ) : (
+                      <div
+                        tabIndex={0}
+                        onPointerEnter={(event) =>
+                          activateRowAtPointer(
+                            idx,
+                            event.clientX,
+                            event.clientY
+                          )
+                        }
+                        onPointerMove={(event) =>
+                          activateRowAtPointer(
+                            idx,
+                            event.clientX,
+                            event.clientY
+                          )
+                        }
+                        onFocus={(event) => handleRowFocus(idx, event)}
+                        onBlur={() => handleRowBlur(idx)}
+                        style={{ opacity: isDimmed ? 0.32 : 1 }}
+                        className={rowClasses}
+                      >
+                        {rowContent}
+                      </div>
+                    )}
+
+                    <motion.div
+                      aria-hidden="true"
+                      initial={reducedMotion ? false : { scaleX: 0 }}
+                      animate={showList ? { scaleX: 1 } : { scaleX: 0 }}
+                      transition={{
+                        duration: 0.72,
+                        delay: idx * 0.06,
+                        ease: CALM_WORKS_EASE,
+                      }}
+                      className="h-px w-full origin-left bg-[var(--a3-line)]"
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </LayoutGroup>
         </div>
       ) : null}
 
-      {/* Floating Cursor-Following Vertical Film-Reel Preview (Desktop fine-pointer) */}
       {useFloatingReel ? (
         <motion.div
           aria-hidden="true"
@@ -355,56 +464,126 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
           initial={false}
           animate={{
             opacity: isPreviewOpen ? 1 : 0,
-            scale: isPreviewOpen ? 1 : 0.84,
+            scale: isPreviewOpen ? 1 : 0.88,
+            clipPath: isPreviewOpen
+              ? "inset(0% 0% 0% 0% round 16px)"
+              : "inset(10% 0% 10% 0% round 16px)",
           }}
           transition={{
-            duration: reducedMotion ? 0.16 : 0.28,
-            ease: STUDIO_EASE,
+            duration: reducedMotion ? 0.14 : 0.34,
+            ease: CALM_WORKS_EASE,
           }}
           className="pointer-events-none fixed left-0 top-0 z-[65] overflow-hidden rounded-2xl border border-[var(--a3-line-strong)] bg-[var(--a3-surface)] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.42)]"
         >
           <motion.div
             initial={false}
-            animate={{ y: `${-reelIndex * 100}%` }}
+            animate={{ y: `${-safeReelIndex * 100}%` }}
             transition={{
-              duration: reducedMotion ? 0 : 0.52,
-              ease: STUDIO_EASE,
+              duration: reducedMotion ? 0 : 0.58,
+              ease: CALM_WORKS_EASE,
             }}
             className="size-full"
           >
-            {projects.map((project) => (
-              <div key={project.id} className="size-full shrink-0">
-                <WorkPreviewVisual project={project} />
+            {projects.map((project, idx) => (
+              <div key={project.id} className="size-full shrink-0 overflow-hidden">
+                <motion.div
+                  initial={false}
+                  animate={{
+                    scale: safeReelIndex === idx || reducedMotion ? 1 : 1.08,
+                  }}
+                  transition={{ duration: 0.65, ease: CALM_WORKS_EASE }}
+                  className="size-full"
+                >
+                  <WorkPreviewVisual project={project} />
+                </motion.div>
               </div>
             ))}
           </motion.div>
+
+          {activeProject ? (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between p-3">
+              <span className="rounded-full bg-[var(--a3-footer-bg)]/82 px-2.5 py-1 text-[11px] font-medium text-[var(--a3-footer-ink)] backdrop-blur-sm tabular-nums">
+                {activeProject.index} / {totalLabel}
+              </span>
+              {onSelect ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--a3-cobalt)] px-2.5 py-1 text-[11px] font-medium text-[var(--a3-cobalt-on)]">
+                  <span>View</span>
+                  <ArrowUpRight className="size-3" />
+                </span>
+              ) : null}
+            </div>
+          ) : null}
         </motion.div>
       ) : null}
 
-      {/* Mobile & Coarse-Pointer Inline Preview Stack (zero hover required) */}
       {!useFloatingReel ? (
-        <div className="flex flex-col gap-10">
-          {projects.map((project) => {
+        <div ref={mobileRef} className="flex flex-col gap-10">
+          {projects.map((project, idx) => {
             const displayYear = formatYear(project.year);
             const metaLabel = displayYear
               ? `${project.index} · ${project.category} · ${displayYear}`
               : `${project.index} · ${project.category}`;
 
             return (
-              <article key={project.id} className="flex flex-col gap-3.5">
+              <motion.article
+                key={project.id}
+                initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+                animate={
+                  showMobile ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }
+                }
+                transition={{
+                  duration: 0.65,
+                  delay: Math.min(idx * 0.08, 0.28),
+                  ease: CALM_WORKS_EASE,
+                }}
+                className="flex flex-col gap-3.5"
+              >
                 {onSelect ? (
-                  <button
+                  <motion.button
                     type="button"
                     aria-label={`Open ${project.name}`}
                     onClick={() => onSelect(project)}
+                    whileTap={reducedMotion ? undefined : { scale: 0.985 }}
+                    initial={
+                      reducedMotion
+                        ? false
+                        : { clipPath: "inset(8% 0% 0% 0% round 12px)" }
+                    }
+                    animate={
+                      showMobile
+                        ? { clipPath: "inset(0% 0% 0% 0% round 12px)" }
+                        : { clipPath: "inset(8% 0% 0% 0% round 12px)" }
+                    }
+                    transition={{
+                      duration: 0.78,
+                      delay: Math.min(idx * 0.08, 0.28),
+                      ease: CALM_WORKS_EASE,
+                    }}
                     className="group relative block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-xl border border-[var(--a3-line)] bg-[var(--a3-subtle)] p-0 text-left"
                   >
                     <WorkPreviewVisual project={project} />
-                  </button>
+                  </motion.button>
                 ) : (
-                  <div className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--a3-line)] bg-[var(--a3-subtle)]">
+                  <motion.div
+                    initial={
+                      reducedMotion
+                        ? false
+                        : { clipPath: "inset(8% 0% 0% 0% round 12px)" }
+                    }
+                    animate={
+                      showMobile
+                        ? { clipPath: "inset(0% 0% 0% 0% round 12px)" }
+                        : { clipPath: "inset(8% 0% 0% 0% round 12px)" }
+                    }
+                    transition={{
+                      duration: 0.78,
+                      delay: Math.min(idx * 0.08, 0.28),
+                      ease: CALM_WORKS_EASE,
+                    }}
+                    className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--a3-line)] bg-[var(--a3-subtle)]"
+                  >
                     <WorkPreviewVisual project={project} />
-                  </div>
+                  </motion.div>
                 )}
 
                 <div className="flex flex-col gap-1">
@@ -412,9 +591,13 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
                     <button
                       type="button"
                       onClick={() => onSelect(project)}
-                      className="cursor-pointer border-0 bg-transparent p-0 text-left font-display text-xl font-medium tracking-[-0.02em] text-[var(--a3-ink)]"
+                      className="flex cursor-pointer items-center justify-between gap-3 border-0 bg-transparent p-0 text-left font-display text-xl font-medium tracking-[-0.02em] text-[var(--a3-ink)]"
                     >
-                      {project.name}
+                      <span>{project.name}</span>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-[var(--a3-cobalt-ink)]"
+                      />
                     </button>
                   ) : (
                     <h3 className="m-0 font-display text-xl font-medium tracking-[-0.02em] text-[var(--a3-ink)]">
@@ -428,7 +611,7 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
                     {project.shortDescription}
                   </p>
                 </div>
-              </article>
+              </motion.article>
             );
           })}
         </div>

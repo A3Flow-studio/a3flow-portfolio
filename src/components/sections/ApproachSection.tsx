@@ -1,14 +1,20 @@
-import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import {
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+  useInView,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "motion/react";
+import { type PointerEvent, useEffect, useId, useRef, useState } from "react";
 import { APPROACH_CONTENT } from "../../data/a3flowContent";
 import { useReducedMotion } from "../../lib/motion";
-import {
-  HairlineDraw,
-  MaskedLineReveal,
-  STUDIO_EASE,
-} from "../ui/MotionPrimitives";
+import { HairlineDraw } from "../ui/MotionPrimitives";
 
+const CALM_APPROACH_EASE = [0.16, 1, 0.3, 1] as const;
 const RESTING_HEIGHTS = ["50%", "66.666%", "83.333%", "100%"] as const;
+const SEGMENT_INDICES = [0, 1, 2, 3] as const;
 
 const STAGE_ACCENTS = [
   {
@@ -35,6 +41,19 @@ const STAGE_ACCENTS = [
 
 export function ApproachSection() {
   const reducedMotion = useReducedMotion();
+  const ledgerGroupId = useId();
+  const headerRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const mobileRef = useRef<HTMLDivElement>(null);
+
+  const headerInView = useInView(headerRef, { once: true, amount: 0.25 });
+  const stageInView = useInView(stageRef, { once: true, amount: 0.2 });
+  const mobileInView = useInView(mobileRef, { once: true, amount: 0.1 });
+
+  const showHeader = headerInView || reducedMotion;
+  const showStage = stageInView || reducedMotion;
+  const showMobile = mobileInView || reducedMotion;
+
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [lastPhotoIndex, setLastPhotoIndex] = useState(0);
   const [prevPhotoIndex, setPrevPhotoIndex] = useState(0);
@@ -42,6 +61,15 @@ export function ApproachSection() {
   const [mobileActiveIndex, setMobileActiveIndex] = useState<number | null>(
     null
   );
+  const [hasStaircaseSettled, setHasStaircaseSettled] = useState(reducedMotion);
+
+  const photoPx = useMotionValue(0);
+  const photoSpringX = useSpring(photoPx, {
+    stiffness: 120,
+    damping: 24,
+    mass: 0.6,
+  });
+  const photoParallaxX = useTransform(photoSpringX, [-1, 1], [12, -12]);
 
   useEffect(() => {
     APPROACH_CONTENT.stages.forEach((stage) => {
@@ -50,7 +78,18 @@ export function ApproachSection() {
     });
   }, []);
 
+  useEffect(() => {
+    if (!showStage || hasStaircaseSettled) return;
+    const timerId = window.setTimeout(() => {
+      setHasStaircaseSettled(true);
+    }, 950);
+    return () => window.clearTimeout(timerId);
+  }, [showStage, hasStaircaseSettled]);
+
   const activateStage = (idx: number) => {
+    if (!hasStaircaseSettled) {
+      setHasStaircaseSettled(true);
+    }
     if (hoveredIndex !== null && hoveredIndex !== idx) {
       setPrevPhotoIndex(hoveredIndex);
       setWipeDirection(idx > hoveredIndex ? "right" : "left");
@@ -59,6 +98,19 @@ export function ApproachSection() {
     }
     setHoveredIndex(idx);
     setLastPhotoIndex(idx);
+  };
+
+  const handleStagePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (reducedMotion) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    photoPx.set(nx);
+  };
+
+  const handleStageMouseLeave = () => {
+    setHoveredIndex(null);
+    photoPx.set(0);
   };
 
   const isExpanded = hoveredIndex !== null;
@@ -71,39 +123,75 @@ export function ApproachSection() {
       aria-labelledby="approach-heading"
       className="bg-[var(--a3-bg)] pt-24 lg:pt-32"
     >
-      {/* Top Header Row */}
       <div className="px-[5vw]">
         <HairlineDraw />
-        <div className="flex flex-col items-start justify-between gap-6 pb-12 pt-10 md:flex-row md:items-baseline md:pb-8 lg:pb-10">
+        <div
+          ref={headerRef}
+          className="flex flex-col items-start justify-between gap-6 pb-12 pt-10 md:flex-row md:items-baseline md:pb-8 lg:pb-10"
+        >
           <h2
             id="approach-heading"
-            className="m-0 font-display text-[clamp(2.75rem,6vw,5.25rem)] font-light leading-[0.95] tracking-[-0.035em] text-[var(--a3-ink)]"
+            className="m-0 font-display text-[clamp(2.75rem,6vw,5.25rem)] font-light leading-[0.98] tracking-[-0.035em] text-[var(--a3-ink)]"
           >
-            <MaskedLineReveal>
-              <span className="font-normal">How We</span>{" "}
-              <span className="text-[var(--a3-mute)]">Work</span>
-            </MaskedLineReveal>
+            <span className="inline-block overflow-hidden py-[0.08em] -my-[0.08em] [margin-right:0.22em]">
+              <motion.span
+                initial={reducedMotion ? false : { y: "112%" }}
+                animate={showHeader ? { y: "0%" } : { y: "112%" }}
+                transition={{
+                  duration: 0.78,
+                  delay: 0.04,
+                  ease: CALM_APPROACH_EASE,
+                }}
+                className="inline-block font-normal"
+              >
+                How We
+              </motion.span>
+            </span>
+            <span className="inline-block overflow-hidden py-[0.08em] -my-[0.08em]">
+              <motion.span
+                initial={reducedMotion ? false : { y: "112%" }}
+                animate={showHeader ? { y: "0%" } : { y: "112%" }}
+                transition={{
+                  duration: 0.78,
+                  delay: 0.12,
+                  ease: CALM_APPROACH_EASE,
+                }}
+                className="inline-block text-[var(--a3-mute)]"
+              >
+                Work
+              </motion.span>
+            </span>
           </h2>
 
-          <p className="m-0 max-w-sm text-[0.9375rem] leading-[1.55] text-[var(--a3-soft)] md:text-right">
+          <motion.p
+            initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+            animate={showHeader ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+            transition={{
+              duration: 0.65,
+              delay: 0.16,
+              ease: CALM_APPROACH_EASE,
+            }}
+            className="m-0 max-w-sm text-[0.9375rem] leading-[1.55] text-[var(--a3-soft)] md:text-right"
+          >
             {APPROACH_CONTENT.description}
-          </p>
+          </motion.p>
         </div>
       </div>
 
-      {/* Desktop Fixed-Height Morphing Stage: Staircase at rest -> Studio Photo Band + Equal Ledger on hover */}
       <div
-        onMouseLeave={() => setHoveredIndex(null)}
+        ref={stageRef}
+        onPointerMove={handleStagePointerMove}
+        onMouseLeave={handleStageMouseLeave}
         onBlurCapture={(event) => {
           if (
             !event.currentTarget.contains(event.relatedTarget as Node | null)
           ) {
             setHoveredIndex(null);
+            photoPx.set(0);
           }
         }}
         className="relative hidden h-[540px] w-full overflow-hidden border-b border-[var(--a3-line)] md:block lg:h-[640px]"
       >
-        {/* Layer A: Upper 50% Studio Photo Band (unveils cleanly on hover) */}
         <motion.div
           aria-hidden={!isExpanded || undefined}
           initial={false}
@@ -114,22 +202,50 @@ export function ApproachSection() {
               : "inset(0% 0% 100% 0%)",
           }}
           transition={{
-            duration: reducedMotion ? 0.01 : 0.45,
-            ease: STUDIO_EASE,
+            duration: reducedMotion ? 0.01 : 0.52,
+            ease: CALM_APPROACH_EASE,
           }}
           className="pointer-events-none absolute inset-x-0 top-0 z-10 grid h-1/2 grid-cols-4 border-t border-[var(--a3-line)]"
         >
-          {/* Left 25% Dynamic Stage Explanation */}
           <div className="col-span-1 flex flex-col justify-between border-r border-[var(--a3-line)] bg-[var(--a3-bg)] p-7 lg:p-10">
-            <div className="flex items-center justify-between gap-2 text-[0.6875rem] text-[var(--a3-mute)]">
-              <span className="inline-flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className={`size-1.5 rounded-full transition-colors duration-300 ${STAGE_ACCENTS[lastPhotoIndex].dot}`}
-                />
-                <span>{activePhotoStage.title}</span>
-              </span>
-              <span className="tabular-nums">{activePhotoStage.index} / 04</span>
+            <div>
+              <div className="flex items-center justify-between gap-2 text-[0.6875rem] text-[var(--a3-mute)]">
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className={`size-1.5 rounded-full transition-colors duration-300 ${STAGE_ACCENTS[lastPhotoIndex].dot}`}
+                  />
+                  <span>{activePhotoStage.title}</span>
+                </span>
+                <span className="tabular-nums">
+                  {activePhotoStage.index} / 04
+                </span>
+              </div>
+
+              <div
+                aria-hidden="true"
+                className="mt-3 grid grid-cols-4 gap-1.5"
+              >
+                {SEGMENT_INDICES.map((segIdx) => {
+                  const filled = segIdx <= lastPhotoIndex;
+                  return (
+                    <span
+                      key={segIdx}
+                      className="h-[2px] overflow-hidden bg-[var(--a3-line)]"
+                    >
+                      <motion.span
+                        initial={false}
+                        animate={{ scaleX: filled ? 1 : 0 }}
+                        transition={{
+                          duration: reducedMotion ? 0.01 : 0.42,
+                          ease: CALM_APPROACH_EASE,
+                        }}
+                        className={`block h-full w-full origin-left transition-colors duration-300 ${STAGE_ACCENTS[lastPhotoIndex].bar}`}
+                      />
+                    </span>
+                  );
+                })}
+              </div>
             </div>
 
             <AnimatePresence mode="wait">
@@ -140,7 +256,7 @@ export function ApproachSection() {
                 exit={{ opacity: 0, y: reducedMotion ? 0 : -6 }}
                 transition={{
                   duration: reducedMotion ? 0.01 : 0.28,
-                  ease: STUDIO_EASE,
+                  ease: CALM_APPROACH_EASE,
                 }}
                 className="flex flex-col gap-3"
               >
@@ -154,160 +270,239 @@ export function ApproachSection() {
             </AnimatePresence>
           </div>
 
-          {/* Right 75% Full-Bleed Leica Documentary Studio Frame */}
-          <div className="relative col-span-3 overflow-hidden bg-[#141417]">
-            <img
-              src={prevPhotoStage.image}
-              alt=""
-              aria-hidden="true"
-              draggable={false}
-              className="absolute inset-0 size-full object-cover object-[50%_28%]"
-            />
-
+          <div className="relative col-span-3 overflow-hidden bg-[var(--a3-footer-bg)]">
             <motion.div
-              key={activePhotoStage.index}
-              initial={{
-                clipPath:
-                  prevPhotoIndex === lastPhotoIndex || reducedMotion
-                    ? "inset(0% 0% 0% 0%)"
-                    : wipeDirection === "right"
-                      ? "inset(0% 0% 0% 100%)"
-                      : "inset(0% 100% 0% 0%)",
-              }}
-              animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
-              transition={{
-                duration: reducedMotion ? 0.01 : 0.52,
-                ease: STUDIO_EASE,
-              }}
-              className="absolute inset-0 overflow-hidden"
+              style={reducedMotion ? undefined : { x: photoParallaxX }}
+              className="absolute inset-y-0 -inset-x-[2%]"
             >
-              <motion.img
-                src={activePhotoStage.image}
-                alt={activePhotoStage.imageAlt}
+              <img
+                src={prevPhotoStage.image}
+                alt=""
+                aria-hidden="true"
                 draggable={false}
-                initial={{
-                  scale:
-                    prevPhotoIndex === lastPhotoIndex || reducedMotion
-                      ? 1
-                      : 1.05,
-                }}
-                animate={{ scale: 1 }}
-                transition={{
-                  duration: reducedMotion ? 0.01 : 0.65,
-                  ease: STUDIO_EASE,
-                }}
-                className="size-full object-cover object-[50%_28%]"
+                className="absolute inset-0 size-full object-cover object-[50%_28%]"
               />
+
+              <motion.div
+                key={activePhotoStage.index}
+                initial={{
+                  clipPath:
+                    prevPhotoIndex === lastPhotoIndex || reducedMotion
+                      ? "inset(0% 0% 0% 0%)"
+                      : wipeDirection === "right"
+                        ? "inset(0% 0% 0% 100%)"
+                        : "inset(0% 100% 0% 0%)",
+                }}
+                animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
+                transition={{
+                  duration: reducedMotion ? 0.01 : 0.56,
+                  ease: CALM_APPROACH_EASE,
+                }}
+                className="absolute inset-0 overflow-hidden"
+              >
+                <motion.img
+                  src={activePhotoStage.image}
+                  alt={activePhotoStage.imageAlt}
+                  draggable={false}
+                  initial={{
+                    scale:
+                      prevPhotoIndex === lastPhotoIndex || reducedMotion
+                        ? 1
+                        : 1.06,
+                  }}
+                  animate={{ scale: 1 }}
+                  transition={{
+                    duration: reducedMotion ? 0.01 : 0.7,
+                    ease: CALM_APPROACH_EASE,
+                  }}
+                  className="size-full object-cover object-[50%_28%]"
+                />
+              </motion.div>
             </motion.div>
           </div>
         </motion.div>
 
-        {/* Layer B: 4-Column Ascending Staircase morphing into Equal 50% Bottom Ledger */}
-        <div className="relative z-20 grid h-full w-full grid-cols-4 items-end">
-          {APPROACH_CONTENT.stages.map((stage, idx) => {
-            const isActive = hoveredIndex === idx;
-            return (
-              <motion.article
-                key={stage.index}
-                tabIndex={0}
-                initial={false}
-                animate={{
-                  height: isExpanded ? "50%" : RESTING_HEIGHTS[idx],
-                }}
-                transition={{
-                  duration: reducedMotion ? 0.01 : 0.45,
-                  ease: STUDIO_EASE,
-                }}
-                onMouseEnter={() => activateStage(idx)}
-                onFocus={() => activateStage(idx)}
-                className={`relative flex cursor-default flex-col overflow-hidden border-t transition-colors duration-300 focus-visible:outline-offset-[-3px] ${
-                  isExpanded
-                    ? "border-[var(--a3-line)]"
-                    : "border-[var(--a3-ink)]/75"
-                } ${idx < 3 ? "border-r border-[var(--a3-line)]" : ""}`}
-              >
-                {/* Rising Obsidian Fill Curtain (active strictly on hover/focus) */}
-                <div
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute inset-0 origin-bottom bg-[var(--a3-ink)] transition-transform duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                    isActive ? "scale-y-100" : "scale-y-0"
-                  }`}
-                />
-                <div
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] origin-left transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${STAGE_ACCENTS[idx].bar} ${
-                    isActive ? "scale-x-100" : "scale-x-0"
-                  }`}
-                />
+        <LayoutGroup id={ledgerGroupId}>
+          <div className="relative z-20 grid h-full w-full grid-cols-4 items-end">
+            {APPROACH_CONTENT.stages.map((stage, idx) => {
+              const isActive = hoveredIndex === idx;
+              const isInactivePeer = isExpanded && !isActive;
 
-                {/* Column Typography & Baseline-Aligned Deliverable */}
-                <div className="relative z-10 flex flex-1 flex-col justify-between p-7 lg:p-10">
-                  <div className="flex flex-col">
-                    <span
-                      className={`text-xs tracking-[0.04em] tabular-nums transition-colors duration-300 ${
-                        isActive
-                          ? STAGE_ACCENTS[idx].activeIndex
-                          : "text-[var(--a3-mute)]"
-                      }`}
-                    >
-                      {stage.index}
-                    </span>
-                    <h3
-                      className={`m-0 mt-5 font-display text-[clamp(1.65rem,2.3vw,2.25rem)] font-normal leading-[1.06] tracking-[-0.025em] transition-colors duration-300 lg:mt-6 ${
-                        isActive
-                          ? "text-[var(--a3-on-ink)]"
-                          : "text-[var(--a3-ink)]"
-                      }`}
-                    >
-                      {stage.title}
-                    </h3>
-                    <p
-                      className={`m-0 mt-2.5 max-w-[26ch] text-[0.9rem] leading-[1.55] transition-colors duration-300 ${
-                        isActive
-                          ? "text-[var(--a3-on-ink)]/75"
-                          : "text-[var(--a3-soft)]"
-                      }`}
-                    >
-                      {stage.lead}
-                    </p>
-                  </div>
+              return (
+                <motion.article
+                  key={stage.index}
+                  tabIndex={0}
+                  initial={false}
+                  animate={{
+                    height: !showStage
+                      ? "0%"
+                      : isExpanded
+                        ? "50%"
+                        : RESTING_HEIGHTS[idx],
+                  }}
+                  transition={{
+                    duration: reducedMotion
+                      ? 0.01
+                      : hasStaircaseSettled || isExpanded
+                        ? 0.48
+                        : 0.85,
+                    delay:
+                      reducedMotion || isExpanded || hasStaircaseSettled
+                        ? 0
+                        : idx * 0.08,
+                    ease: CALM_APPROACH_EASE,
+                  }}
+                  onMouseEnter={() => activateStage(idx)}
+                  onFocus={() => activateStage(idx)}
+                  className={`relative flex cursor-default flex-col overflow-hidden border-t transition-colors duration-300 focus-visible:outline-offset-[-3px] ${
+                    isExpanded
+                      ? "border-[var(--a3-line)]"
+                      : "border-[var(--a3-ink)]/75"
+                  } ${idx < 3 ? "border-r border-[var(--a3-line)]" : ""}`}
+                >
+                  {isActive ? (
+                    <motion.div
+                      layoutId={`${ledgerGroupId}-obsidian`}
+                      aria-hidden="true"
+                      transition={{
+                        type: "spring",
+                        stiffness: 320,
+                        damping: 32,
+                      }}
+                      className="pointer-events-none absolute inset-0 bg-[var(--a3-ink)]"
+                    />
+                  ) : null}
 
-                  <div>
-                    <span
-                      className={`block text-[0.6875rem] transition-colors duration-300 ${
-                        isActive
-                          ? "text-[var(--a3-on-ink)]/55"
-                          : "text-[var(--a3-mute)]"
-                      }`}
-                    >
-                      Deliverable
-                    </span>
-                    <span
-                      className={`mt-1 block text-[0.875rem] font-normal tracking-[-0.01em] transition-colors duration-300 ${
-                        isActive
-                          ? "text-[var(--a3-on-ink)]"
-                          : "text-[var(--a3-ink)]"
-                      }`}
-                    >
-                      {stage.milestone}
-                    </span>
+                  {isActive ? (
+                    <motion.div
+                      layoutId={`${ledgerGroupId}-accent`}
+                      aria-hidden="true"
+                      transition={{
+                        type: "spring",
+                        stiffness: 360,
+                        damping: 30,
+                      }}
+                      className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] transition-colors duration-300 ${STAGE_ACCENTS[idx].bar}`}
+                    />
+                  ) : null}
+
+                  <div
+                    className={`relative z-10 flex flex-1 flex-col justify-between p-7 transition-opacity duration-300 lg:p-10 ${
+                      isInactivePeer ? "opacity-50" : "opacity-100"
+                    }`}
+                  >
+                    <div className="flex flex-col">
+                      <span className="overflow-hidden py-0.5">
+                        <motion.span
+                          initial={reducedMotion ? false : { y: "115%" }}
+                          animate={showStage ? { y: "0%" } : { y: "115%" }}
+                          transition={{
+                            duration: 0.58,
+                            delay: hasStaircaseSettled ? 0 : idx * 0.08 + 0.14,
+                            ease: CALM_APPROACH_EASE,
+                          }}
+                          className={`block text-xs tracking-[0.04em] tabular-nums transition-colors duration-300 ${
+                            isActive
+                              ? STAGE_ACCENTS[idx].activeIndex
+                              : "text-[var(--a3-mute)]"
+                          }`}
+                        >
+                          {stage.index}
+                        </motion.span>
+                      </span>
+
+                      <span className="mt-5 block overflow-hidden py-[0.06em] -my-[0.06em] lg:mt-6">
+                        <motion.h3
+                          initial={reducedMotion ? false : { y: "112%" }}
+                          animate={
+                            showStage
+                              ? {
+                                  y:
+                                    isActive && !reducedMotion
+                                      ? -3
+                                      : 0,
+                                }
+                              : { y: "112%" }
+                          }
+                          transition={
+                            hasStaircaseSettled
+                              ? { type: "spring", stiffness: 360, damping: 28 }
+                              : {
+                                  duration: 0.68,
+                                  delay: idx * 0.08 + 0.2,
+                                  ease: CALM_APPROACH_EASE,
+                                }
+                          }
+                          className={`m-0 font-display text-[clamp(1.65rem,2.3vw,2.25rem)] font-normal leading-[1.06] tracking-[-0.025em] transition-colors duration-300 ${
+                            isActive
+                              ? "text-[var(--a3-on-ink)]"
+                              : "text-[var(--a3-ink)]"
+                          }`}
+                        >
+                          {stage.title}
+                        </motion.h3>
+                      </span>
+
+                      <p
+                        className={`m-0 mt-2.5 max-w-[26ch] text-[0.9rem] leading-[1.55] transition-colors duration-300 ${
+                          isActive
+                            ? "text-[var(--a3-on-ink)]/75"
+                            : "text-[var(--a3-soft)]"
+                        }`}
+                      >
+                        {stage.lead}
+                      </p>
+                    </div>
+
+                    <div>
+                      <span
+                        className={`block text-[0.6875rem] transition-colors duration-300 ${
+                          isActive
+                            ? "text-[var(--a3-on-ink)]/55"
+                            : "text-[var(--a3-mute)]"
+                        }`}
+                      >
+                        Deliverable
+                      </span>
+                      <span
+                        className={`mt-1 block text-[0.875rem] font-normal tracking-[-0.01em] transition-colors duration-300 ${
+                          isActive
+                            ? "text-[var(--a3-on-ink)]"
+                            : "text-[var(--a3-ink)]"
+                        }`}
+                      >
+                        {stage.milestone}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </motion.article>
-            );
-          })}
-        </div>
+                </motion.article>
+              );
+            })}
+          </div>
+        </LayoutGroup>
       </div>
 
-      {/* Mobile & Small Tablet Responsive Architectural Plinth Grid */}
-      <div className="grid grid-cols-1 border-b border-[var(--a3-line)] sm:grid-cols-2 md:hidden">
+      <div
+        ref={mobileRef}
+        className="grid grid-cols-1 border-b border-[var(--a3-line)] sm:grid-cols-2 md:hidden"
+      >
         {APPROACH_CONTENT.stages.map((stage, idx) => {
           const isActive = mobileActiveIndex === idx;
           return (
-            <button
+            <motion.button
               key={stage.index}
               type="button"
               aria-pressed={isActive}
+              initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+              animate={
+                showMobile ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }
+              }
+              transition={{
+                duration: 0.62,
+                delay: idx * 0.07,
+                ease: CALM_APPROACH_EASE,
+              }}
+              whileTap={reducedMotion ? undefined : { scale: 0.99 }}
               onClick={() =>
                 setMobileActiveIndex((prev) => (prev === idx ? null : idx))
               }
@@ -321,13 +516,19 @@ export function ApproachSection() {
                   isActive ? "scale-y-100" : "scale-y-0"
                 }`}
               />
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] origin-left transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${STAGE_ACCENTS[idx].bar} ${
+                  isActive ? "scale-x-100" : "scale-x-0"
+                }`}
+              />
 
               <div className="relative z-10 flex flex-1 flex-col justify-between p-6">
                 <div className="flex flex-col">
                   <span
                     className={`text-xs tracking-[0.04em] tabular-nums transition-colors duration-300 ${
                       isActive
-                        ? "text-[var(--a3-on-ink)]/60"
+                        ? STAGE_ACCENTS[idx].activeIndex
                         : "text-[var(--a3-mute)]"
                     }`}
                   >
@@ -359,19 +560,31 @@ export function ApproachSection() {
                         animate={{ height: "auto", opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}
                         transition={{
-                          duration: reducedMotion ? 0.01 : 0.3,
-                          ease: STUDIO_EASE,
+                          duration: reducedMotion ? 0.01 : 0.34,
+                          ease: CALM_APPROACH_EASE,
                         }}
                         className="overflow-hidden"
                       >
-                        <div className="mt-4 overflow-hidden bg-[#141417]">
+                        <motion.div
+                          initial={
+                            reducedMotion
+                              ? false
+                              : { clipPath: "inset(12% 0% 0% 0%)" }
+                          }
+                          animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
+                          transition={{
+                            duration: reducedMotion ? 0.01 : 0.45,
+                            ease: CALM_APPROACH_EASE,
+                          }}
+                          className="mt-4 overflow-hidden bg-[var(--a3-footer-bg)]"
+                        >
                           <img
                             src={stage.image}
                             alt={stage.imageAlt}
                             loading="lazy"
                             className="aspect-[16/10] w-full object-cover object-[50%_28%]"
                           />
-                        </div>
+                        </motion.div>
                         <p className="m-0 mt-3 text-[0.875rem] leading-[1.6] text-[var(--a3-on-ink)]/78">
                           {stage.description}
                         </p>
@@ -401,7 +614,7 @@ export function ApproachSection() {
                   </span>
                 </div>
               </div>
-            </button>
+            </motion.button>
           );
         })}
       </div>
