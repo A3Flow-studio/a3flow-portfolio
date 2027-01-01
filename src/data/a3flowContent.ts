@@ -585,11 +585,11 @@ export interface ContactSubmission {
 }
 
 export const CONTACT_CONTENT = {
-  email: "hello@a3flow.studio",
+  email: "a3flow.studio@gmail.com",
   fiverrLabel: "Commission via Fiverr",
   fiverrUrl: "https://www.fiverr.com/",
   socials: [
-    { label: "Instagram", href: "https://www.instagram.com/" },
+    { label: "Instagram", href: "https://www.instagram.com/a3flow.co" },
     { label: "LinkedIn", href: "https://www.linkedin.com/" },
   ],
 } as const;
@@ -598,10 +598,10 @@ export const FOOTER_CONTENT = {
   statement: "Built by Three. Shipped as One.",
   description:
     "A3Flow® is an independent creative technology studio uniting design, engineering, and product thinking.",
-  email: "hello@a3flow.studio",
+  email: "a3flow.studio@gmail.com",
   copyright: "© 2026 A3Flow®. All rights reserved.",
   channels: [
-    { label: "Instagram", href: "https://www.instagram.com/" },
+    { label: "Instagram", href: "https://www.instagram.com/a3flow.co" },
     { label: "Fiverr", href: "https://www.fiverr.com/" },
     { label: "LinkedIn", href: "https://www.linkedin.com/" },
   ],

@@ -250,7 +250,7 @@ export function ContactSection({ onSubmit, prefill }: ContactSectionProps) {
       if (!onSubmit) {
         setStatus("error");
         setSubmitError(
-          "Direct submission is not connected yet. Copy hello@a3flow.studio or open our Fiverr profile to start immediately."
+          `Direct submission is not connected yet. Copy ${CONTACT_CONTENT.email} or open our Fiverr profile to start immediately.`
         );
         return;
       }
