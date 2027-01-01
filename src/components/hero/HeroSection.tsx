@@ -603,6 +603,9 @@ export function HeroSection({
                   src={HERO_PAVILION_SCENE.image}
                   alt={HERO_PAVILION_SCENE.imageAlt}
                   draggable={false}
+                  loading="eager"
+                  decoding="sync"
+                  fetchPriority="high"
                   style={{
                     scale: exteriorScale,
                     x: canHover ? exteriorParallaxX : 0,
@@ -1098,6 +1101,9 @@ export function HeroSection({
               <img
                 src={HERO_PAVILION_SCENE.image}
                 alt={HERO_PAVILION_SCENE.imageAlt}
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
                 className="size-full object-cover"
               />
               <div

@@ -570,6 +570,9 @@ export function ArchWindowPortal({
             src={image}
             alt={imageAlt}
             draggable={false}
+            loading="eager"
+            decoding="sync"
+            fetchPriority="high"
             className="absolute inset-0 size-full object-cover object-[38%_52%] md:object-center"
           />
         </div>

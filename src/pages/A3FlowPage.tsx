@@ -6,10 +6,11 @@ import {
   useRef,
   useState,
 } from "react";
-import type {
-  A3Theme,
-  ContactPrefill,
-  ContactSubmission,
+import {
+  type A3Theme,
+  type ContactPrefill,
+  type ContactSubmission,
+  HERO_PAVILION_SCENE,
 } from "../data/a3flowContent";
 import { useReducedMotion } from "../lib/motion";
 import { getPageTitle, type ResolvedRoute, resolveRoute } from "../lib/routes";
@@ -92,6 +93,8 @@ function getMainTransitionStyle(
   };
 }
 
+const CRITICAL_HERO_IMAGES = [HERO_PAVILION_SCENE.image] as const;
+
 interface A3FlowPageProps {
   defaultTheme?: A3Theme;
   onContactSubmit?: (submission: ContactSubmission) => Promise<void> | void;
@@ -114,7 +117,8 @@ export function A3FlowPage({
     (typeof window !== "undefined" && window.scrollY > 40);
 
   const [theme, setTheme] = useState<A3Theme>(defaultTheme);
-  const [introDone, setIntroDone] = useState(initialSkipIntro);
+  const [introReady, setIntroReady] = useState(initialSkipIntro);
+  const [introMounted, setIntroMounted] = useState(!initialSkipIntro);
   const [navHiddenByPortal, setNavHiddenByPortal] = useState(false);
   const [contactPrefill, setContactPrefill] = useState<ContactPrefill | null>(
     null
@@ -155,8 +159,13 @@ export function A3FlowPage({
     };
   }, [clearTransitionTimers]);
 
+  const handleIntroRevealStart = useCallback(() => {
+    setIntroReady(true);
+  }, []);
+
   const handleIntroComplete = useCallback(() => {
-    setIntroDone(true);
+    setIntroReady(true);
+    setIntroMounted(false);
   }, []);
 
   const navigateTo = useCallback(
@@ -183,7 +192,8 @@ export function A3FlowPage({
           prev.phase === "idle" ? prev : { ...prev, phase: "idle" }
         );
         setRoute(nextRoute);
-        setIntroDone(true);
+        setIntroReady(true);
+        setIntroMounted(false);
         setNavHiddenByPortal(false);
 
         if (cleanHash && nextRoute.path === route.path) {
@@ -214,7 +224,8 @@ export function A3FlowPage({
 
       coverTimerRef.current = window.setTimeout(() => {
         setRoute(nextRoute);
-        setIntroDone(true);
+        setIntroReady(true);
+        setIntroMounted(false);
         setNavHiddenByPortal(false);
         setTransitionState((prev) =>
           prev.runId === runId ? { ...prev, phase: "swapping" } : prev
@@ -249,7 +260,8 @@ export function A3FlowPage({
       setRoute(nextRoute);
       setNavHiddenByPortal(false);
       if (nextRoute.kind !== "home") {
-        setIntroDone(true);
+        setIntroReady(true);
+        setIntroMounted(false);
       }
     };
     window.addEventListener("popstate", handlePopState);
@@ -262,7 +274,8 @@ export function A3FlowPage({
 
   useEffect(() => {
     if (reducedMotion || route.kind !== "home") {
-      setIntroDone(true);
+      setIntroReady(true);
+      setIntroMounted(false);
     }
   }, [reducedMotion, route.kind]);
 
@@ -287,13 +300,17 @@ export function A3FlowPage({
             Skip to content
           </a>
 
-          {route.kind === "home" && !introDone ? (
-            <IntroChoreography onComplete={handleIntroComplete} />
+          {route.kind === "home" && introMounted ? (
+            <IntroChoreography
+              criticalImages={CRITICAL_HERO_IMAGES}
+              onRevealStart={handleIntroRevealStart}
+              onComplete={handleIntroComplete}
+            />
           ) : null}
 
           <Header
             theme={theme}
-            ready={introDone}
+            ready={introReady}
             hidden={route.kind === "home" && navHiddenByPortal}
             currentRoute={route}
             onNavigate={navigateTo}
@@ -330,7 +347,7 @@ export function A3FlowPage({
             ) : (
               <>
                 <HeroSection
-                  ready={introDone}
+                  ready={introReady}
                   onPortalZoomChange={setNavHiddenByPortal}
                 />
                 <StudioSection />

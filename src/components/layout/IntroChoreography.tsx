@@ -1,9 +1,12 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "../../lib/motion";
 import { STUDIO_EASE } from "../ui/MotionPrimitives";
+import { useSmoothScroll } from "./SmoothScrollProvider";
 
 interface IntroChoreographyProps {
+  criticalImages?: readonly string[];
+  onRevealStart: () => void;
   onComplete: () => void;
 }
 
@@ -13,39 +16,121 @@ const INTRO_PATHS = [
   "M 64 82 L 68 72 Q 70 67 75 67 L 84 67",
 ] as const;
 
-export function IntroChoreography({ onComplete }: IntroChoreographyProps) {
+const MIN_INTRO_MS = 640;
+const MAX_WAIT_MS = 3500;
+const EMPTY_IMAGES: readonly string[] = [];
+
+function preloadAndDecodeImage(src: string): Promise<void> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      resolve();
+    };
+
+    const img = new Image();
+    img.decoding = "sync";
+
+    const decodeAndFinish = () => {
+      if (typeof img.decode === "function") {
+        img.decode().then(finish, finish);
+      } else {
+        finish();
+      }
+    };
+
+    img.onload = decodeAndFinish;
+    img.onerror = finish;
+    img.src = src;
+
+    if (img.complete && img.naturalWidth > 0) {
+      decodeAndFinish();
+    }
+  });
+}
+
+function waitForFonts(): Promise<void> {
+  if (typeof document === "undefined" || !("fonts" in document)) {
+    return Promise.resolve();
+  }
+  return document.fonts.ready.then(
+    () => undefined,
+    () => undefined
+  );
+}
+
+export function IntroChoreography({
+  criticalImages = EMPTY_IMAGES,
+  onRevealStart,
+  onComplete,
+}: IntroChoreographyProps) {
   const reducedMotion = useReducedMotion();
+  const { stop, start } = useSmoothScroll();
   const shouldBypass = () =>
     reducedMotion || (typeof window !== "undefined" && window.scrollY > 40);
 
   const [visible, setVisible] = useState(() => !shouldBypass());
   const [skipped, setSkipped] = useState(false);
 
-  const exitTimerRef = useRef<number | null>(null);
-  const completeTimerRef = useRef<number | null>(null);
+  const minTimerRef = useRef<number | null>(null);
+  const safetyTimerRef = useRef<number | null>(null);
+  const revealStartedRef = useRef(false);
+  const exitingRef = useRef(false);
   const completedRef = useRef(false);
+  const scrollLockedRef = useRef(false);
   const prevOverflowRef = useRef("");
 
-  const clearTimers = () => {
-    if (exitTimerRef.current !== null) {
-      window.clearTimeout(exitTimerRef.current);
-      exitTimerRef.current = null;
+  const clearTimers = useCallback(() => {
+    if (minTimerRef.current !== null) {
+      window.clearTimeout(minTimerRef.current);
+      minTimerRef.current = null;
     }
-    if (completeTimerRef.current !== null) {
-      window.clearTimeout(completeTimerRef.current);
-      completeTimerRef.current = null;
+    if (safetyTimerRef.current !== null) {
+      window.clearTimeout(safetyTimerRef.current);
+      safetyTimerRef.current = null;
     }
-  };
+  }, []);
 
-  const triggerComplete = () => {
+  const releaseScrollLock = useCallback(() => {
+    if (!scrollLockedRef.current) return;
+    scrollLockedRef.current = false;
+    document.body.style.overflow = prevOverflowRef.current;
+    start();
+  }, [start]);
+
+  const startExit = useCallback(
+    (isSkipped: boolean) => {
+      if (exitingRef.current) return;
+      exitingRef.current = true;
+      clearTimers();
+      releaseScrollLock();
+      if (isSkipped) {
+        setSkipped(true);
+      }
+      if (!revealStartedRef.current) {
+        revealStartedRef.current = true;
+        onRevealStart();
+      }
+      setVisible(false);
+    },
+    [clearTimers, onRevealStart, releaseScrollLock]
+  );
+
+  const triggerComplete = useCallback(() => {
     if (completedRef.current) return;
     completedRef.current = true;
-    document.body.style.overflow = prevOverflowRef.current;
+    releaseScrollLock();
+    if (!revealStartedRef.current) {
+      revealStartedRef.current = true;
+      onRevealStart();
+    }
     onComplete();
-  };
+  }, [onComplete, onRevealStart, releaseScrollLock]);
 
   useEffect(() => {
-    if (completedRef.current) return;
+    if (completedRef.current || exitingRef.current) return;
+
     if (shouldBypass()) {
       clearTimers();
       setVisible(false);
@@ -53,33 +138,54 @@ export function IntroChoreography({ onComplete }: IntroChoreographyProps) {
       return;
     }
 
+    let cancelled = false;
     prevOverflowRef.current = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    scrollLockedRef.current = true;
+    stop();
 
-    exitTimerRef.current = window.setTimeout(() => {
-      setVisible(false);
-    }, 640);
+    const minDelayPromise = new Promise<void>((resolve) => {
+      minTimerRef.current = window.setTimeout(() => {
+        minTimerRef.current = null;
+        resolve();
+      }, MIN_INTRO_MS);
+    });
 
-    completeTimerRef.current = window.setTimeout(() => {
-      triggerComplete();
-    }, 740);
+    const safetyTimeoutPromise = new Promise<void>((resolve) => {
+      safetyTimerRef.current = window.setTimeout(() => {
+        safetyTimerRef.current = null;
+        resolve();
+      }, MAX_WAIT_MS);
+    });
+
+    const assetsReadyPromise = Promise.all([
+      waitForFonts(),
+      ...criticalImages.map(preloadAndDecodeImage),
+    ]);
+
+    void Promise.all([
+      minDelayPromise,
+      Promise.race([assetsReadyPromise, safetyTimeoutPromise]),
+    ]).then(() => {
+      if (!cancelled) {
+        startExit(false);
+      }
+    });
 
     return () => {
+      cancelled = true;
       clearTimers();
-      document.body.style.overflow = prevOverflowRef.current;
+      releaseScrollLock();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reducedMotion]);
+  }, [reducedMotion, criticalImages]);
 
   const handleSkip = () => {
-    clearTimers();
-    setSkipped(true);
-    setVisible(false);
-    triggerComplete();
+    startExit(true);
   };
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={triggerComplete}>
       {visible ? (
         <motion.div
           key="a3flow-intro-aperture"
@@ -182,7 +288,7 @@ export function IntroChoreography({ onComplete }: IntroChoreographyProps) {
           <button
             type="button"
             onClick={handleSkip}
-            className="absolute bottom-7 right-[5vw] cursor-pointer border-0 bg-transparent p-1 text-xs tracking-[0.02em] text-[var(--a3-mute)] transition-colors hover:text-[var(--a3-ink)]"
+            className="absolute bottom-5 right-[5vw] inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center border-0 bg-transparent px-2 text-xs tracking-[0.02em] text-[var(--a3-mute)] transition-colors hover:text-[var(--a3-ink)]"
           >
             Skip
           </button>
