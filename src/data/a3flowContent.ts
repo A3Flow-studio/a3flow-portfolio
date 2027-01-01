@@ -40,6 +40,8 @@ export const HERO_CONTENT = {
   introPrefix: "A3Flow®",
   introBody:
     " is a creative technology studio uniting design, engineering, and product thinking. Built by three, shipped as one.",
+  mobileSummary:
+    "A creative technology studio uniting design, engineering, and product thinking.",
   secondaryCta: { label: "Commission via Fiverr", href: "https://www.fiverr.com/" },
   availability: "Open for Commissions · Worldwide",
 } as const;

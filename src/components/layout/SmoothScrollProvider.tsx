@@ -12,6 +12,7 @@ import { useReducedMotion } from "../../lib/motion";
 
 interface SmoothScrollContextValue {
   scrollToHash: (hash: string) => void;
+  scrollToY: (top: number) => void;
   scrollToTopImmediate: () => void;
   handleAnchor: (event: MouseEvent<HTMLAnchorElement>) => void;
   stop: () => void;
@@ -79,6 +80,17 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     [reducedMotion]
   );
 
+  const scrollToY = useCallback(
+    (top: number) => {
+      if (lenisRef.current) {
+        lenisRef.current.scrollTo(top, { force: true });
+      } else {
+        window.scrollTo({ top, behavior: reducedMotion ? "auto" : "smooth" });
+      }
+    },
+    [reducedMotion]
+  );
+
   const scrollToTopImmediate = useCallback(() => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { immediate: true, force: true });
@@ -117,7 +129,14 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
 
   return (
     <SmoothScrollContext.Provider
-      value={{ scrollToHash, scrollToTopImmediate, handleAnchor, stop, start }}
+      value={{
+        scrollToHash,
+        scrollToY,
+        scrollToTopImmediate,
+        handleAnchor,
+        stop,
+        start,
+      }}
     >
       {children}
     </SmoothScrollContext.Provider>
@@ -136,6 +155,9 @@ export function useSmoothScroll(): SmoothScrollContextValue {
       target.scrollIntoView({ behavior: "smooth" });
       focusAnchorTarget(target);
       history.replaceState(null, "", hash);
+    },
+    scrollToY: (top: number) => {
+      window.scrollTo({ top, behavior: "smooth" });
     },
     scrollToTopImmediate: () => {
       window.scrollTo({ top: 0, behavior: "auto" });

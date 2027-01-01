@@ -148,6 +148,11 @@
     color: var(--a3-cobalt-on);
   }
 
+  a,
+  button {
+    touch-action: manipulation;
+  }
+
   a {
     text-underline-offset: 4px;
   }
@@ -188,9 +193,11 @@
     font-weight 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.a3-hero-glyph:hover {
-  font-weight: 400;
-  font-variation-settings: "wght" 400;
+@media (hover: hover) and (pointer: fine) {
+  .a3-hero-glyph:hover {
+    font-weight: 400;
+    font-variation-settings: "wght" 400;
+  }
 }
 
 @keyframes a3-beacon-pulse {

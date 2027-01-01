@@ -42,9 +42,9 @@ export function WorksSection({
     <section
       id="works"
       aria-labelledby="works-heading"
-      className="bg-[var(--a3-bg)] px-[5vw] py-24 lg:py-32"
+      className="bg-[var(--a3-bg)] px-5 py-20 md:px-[5vw] md:py-24 lg:py-32"
     >
-      <div className="flex flex-col gap-10">
+      <div className="mx-auto flex w-full max-w-[1680px] flex-col gap-8 md:gap-10">
         <div
           ref={headerRef}
           className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end"
@@ -98,7 +98,7 @@ export function WorksSection({
                 damping: 24,
                 delay: 0.16,
               }}
-              className="size-1.5 shrink-0 bg-[var(--a3-cobalt)]"
+              className="hidden size-1.5 shrink-0 bg-[var(--a3-cobalt)] md:inline-block"
             />
             <span className="overflow-hidden py-0.5">
               <motion.span
@@ -123,18 +123,18 @@ export function WorksSection({
 
         <div
           ref={footerRef}
-          className="flex flex-col items-start justify-between gap-6 pt-2 sm:flex-row sm:items-center"
+          className="flex flex-col items-stretch justify-between gap-6 pt-2 sm:flex-row sm:items-center"
         >
           <motion.p
             initial={reducedMotion ? false : { opacity: 0, y: 12 }}
             animate={showFooter ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
             transition={{ duration: 0.62, ease: CALM_WORKS_EASE }}
-            className="m-0 max-w-md text-xs leading-[1.6] text-[var(--a3-mute)]"
+            className="m-0 hidden max-w-md text-xs leading-[1.6] text-[var(--a3-mute)] md:block"
           >
             {WORKS_CONTENT.description}
           </motion.p>
 
-          <MagneticButton strength={0.18}>
+          <MagneticButton className="w-full md:w-auto md:inline-flex" strength={0.18}>
             <motion.a
               href="/works"
               onClick={(event) => {
@@ -152,7 +152,7 @@ export function WorksSection({
               }}
               whileTap={reducedMotion ? undefined : { scale: 0.97 }}
               transition={{ type: "spring", stiffness: 420, damping: 28 }}
-              className="group inline-flex shrink-0 items-center gap-2.5 rounded-full border border-[var(--a3-line-strong)] bg-transparent px-5 py-2.5 text-[0.8125rem] font-medium text-[var(--a3-ink)] transition-colors duration-300 hover:border-[var(--a3-cobalt)] hover:bg-[var(--a3-cobalt)] hover:text-[var(--a3-cobalt-on)]"
+              className="group inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2.5 rounded-full border border-[var(--a3-line-strong)] bg-transparent px-6 py-3 text-[0.875rem] font-medium text-[var(--a3-ink)] transition-colors duration-300 hover:border-[var(--a3-cobalt)] hover:bg-[var(--a3-cobalt)] hover:text-[var(--a3-cobalt-on)] md:min-h-11 md:w-auto md:px-5 md:py-2.5 md:text-[0.8125rem]"
             >
               <span>{WORKS_CONTENT.viewAllLabel}</span>
               <span

@@ -59,6 +59,7 @@ export function Header({
   const [menuOpen, setMenuOpen] = useState(false);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [hasRevealedOnce, setHasRevealedOnce] = useState(false);
+  const [homeActiveHref, setHomeActiveHref] = useState<string | null>(null);
   const lastScrollYRef = useRef(0);
   const scrollIdleTimerRef = useRef<number | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -114,6 +115,44 @@ export function Header({
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (currentRoute.kind !== "home") {
+      setHomeActiveHref(null);
+      return;
+    }
+
+    const targets: Array<{ el: HTMLElement; href: string }> = [];
+    const worksEl = document.getElementById("works");
+    const servicesEl = document.getElementById("services");
+    if (worksEl) targets.push({ el: worksEl, href: "/works" });
+    if (servicesEl) targets.push({ el: servicesEl, href: "/services" });
+    if (targets.length === 0) return;
+
+    const visibleMap = new Map<string, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const href =
+            entry.target.id === "works" ? "/works" : "/services";
+          visibleMap.set(href, entry.isIntersecting ? entry.intersectionRatio : 0);
+        }
+        let bestHref: string | null = null;
+        let bestRatio = 0;
+        for (const [href, ratio] of visibleMap.entries()) {
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            bestHref = href;
+          }
+        }
+        setHomeActiveHref(bestRatio > 0.08 ? bestHref : null);
+      },
+      { threshold: [0, 0.1, 0.25, 0.5], rootMargin: "-15% 0px -30% 0px" }
+    );
+
+    targets.forEach((t) => observer.observe(t.el));
+    return () => observer.disconnect();
+  }, [currentRoute.kind]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -191,6 +230,15 @@ export function Header({
     handleAnchor(event);
   };
 
+  const showBottomPill = ready && !menuOpen;
+
+  const isMobilePillActive = (href: string): boolean => {
+    if (currentRoute.kind === "home") {
+      return homeActiveHref === href;
+    }
+    return isNavItemActive(currentRoute, href);
+  };
+
   return (
     <>
       <motion.div
@@ -239,7 +287,7 @@ export function Header({
           className="pointer-events-none absolute inset-0 -z-10 bg-[var(--a3-bg)]/88 backdrop-blur-md"
         />
 
-        <div className="relative flex items-center justify-between gap-4 px-[5vw] py-4 sm:py-5">
+        <div className="relative mx-auto flex w-full max-w-[1680px] items-center justify-between gap-3 px-5 py-3.5 sm:gap-4 sm:px-8 sm:py-5 lg:px-[5vw]">
           <motion.div
             initial={{ opacity: 0, x: 24 }}
             animate={
@@ -400,7 +448,7 @@ export function Header({
                 ease: isVisible ? CALM_NAV_EASE : STUDIO_EASE,
               }}
               whileTap={{ scale: 0.92 }}
-              className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-[var(--a3-line-strong)] bg-[var(--a3-bg)]/90 text-[var(--a3-ink)] transition-colors hover:border-[var(--a3-ink)]"
+              className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-[var(--a3-line-strong)] bg-[var(--a3-bg)]/90 text-[var(--a3-ink)] transition-colors hover:border-[var(--a3-ink)] lg:size-10"
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
@@ -420,7 +468,7 @@ export function Header({
               </AnimatePresence>
             </motion.button>
 
-            <MagneticButton className="hidden sm:inline-flex" strength={0.18}>
+            <MagneticButton className="hidden md:inline-flex" strength={0.18}>
               <motion.a
                 href={NAV_CTA.href}
                 onClick={(event) => handleLinkClick(event, NAV_CTA.href)}
@@ -476,7 +524,7 @@ export function Header({
               onClick={() => setMenuOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={menuOpen}
-              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-[var(--a3-line-strong)] bg-[var(--a3-bg)]/90 px-4 text-[0.8125rem] font-medium text-[var(--a3-ink)] transition-colors hover:border-[var(--a3-ink)] lg:hidden"
+              className="hidden h-11 cursor-pointer items-center gap-2 rounded-full border border-[var(--a3-line-strong)] bg-[var(--a3-bg)]/90 px-4 text-[0.8125rem] font-medium text-[var(--a3-ink)] transition-colors hover:border-[var(--a3-ink)] md:inline-flex lg:hidden"
             >
               <Menu aria-hidden="true" className="size-4" />
               <span>Menu</span>
@@ -499,6 +547,66 @@ export function Header({
           className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-center bg-[var(--a3-line)]"
         />
       </header>
+
+      <AnimatePresence>
+        {showBottomPill ? (
+          <motion.nav
+            key="mobile-bottom-pill-nav"
+            aria-label="Mobile primary navigation"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ duration: 0.42, ease: CALM_NAV_EASE }}
+            className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] md:hidden"
+          >
+            <div className="pointer-events-auto mx-auto flex w-full max-w-[372px] items-center justify-between gap-1 rounded-full border border-[var(--a3-footer-line)] bg-[var(--a3-footer-bg)]/95 p-1.5 pl-2 text-[var(--a3-footer-ink)] shadow-[0_14px_34px_-12px_rgba(0,0,0,0.45)] backdrop-blur-md">
+              <ul className="m-0 flex flex-1 list-none items-center justify-between gap-0.5 p-0">
+                {NAV_ITEMS.map((item) => {
+                  const active = isMobilePillActive(item.href);
+                  return (
+                    <li key={item.href} className="relative flex-1">
+                      <a
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        onClick={(event) => handleLinkClick(event, item.href)}
+                        className={`relative z-10 flex min-h-11 w-full items-center justify-center rounded-full px-3 text-[0.8125rem] font-medium tracking-[-0.01em] transition-colors ${
+                          active
+                            ? "text-[var(--a3-footer-ink)]"
+                            : "text-[var(--a3-footer-ink)]/78 hover:text-[var(--a3-footer-ink)]"
+                        }`}
+                      >
+                        {active ? (
+                          <motion.span
+                            layoutId="mobile-bottom-nav-active"
+                            transition={{
+                              type: "spring",
+                              stiffness: 420,
+                              damping: 32,
+                            }}
+                            className="absolute inset-0 -z-10 rounded-full bg-[var(--a3-footer-ink)]/16"
+                          />
+                        ) : null}
+                        <span>{item.label}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <motion.a
+                href={NAV_CTA.href}
+                onClick={(event) => handleLinkClick(event, NAV_CTA.href)}
+                whileTap={{ scale: 0.94 }}
+                transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                aria-label="Let's Talk — go to contact"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--a3-lime)] text-[var(--a3-lime-on)] transition-opacity hover:opacity-92"
+              >
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </motion.a>
+            </div>
+          </motion.nav>
+        ) : null}
+      </AnimatePresence>
 
       <AnimatePresence>
         {menuOpen ? (
@@ -595,14 +703,14 @@ export function Header({
                 href={CONTACT_CONTENT.fiverrUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-[var(--a3-footer-ink)] underline underline-offset-4"
+                className="inline-flex min-h-11 items-center gap-1.5 text-[var(--a3-footer-ink)] underline underline-offset-4"
               >
                 <span>{CONTACT_CONTENT.fiverrLabel}</span>
                 <ArrowUpRight aria-hidden="true" className="size-4" />
               </a>
               <a
                 href={`mailto:${CONTACT_CONTENT.email}`}
-                className="text-[var(--a3-footer-mute)] hover:text-[var(--a3-footer-ink)]"
+                className="inline-flex min-h-11 items-center text-[var(--a3-footer-mute)] hover:text-[var(--a3-footer-ink)]"
               >
                 {CONTACT_CONTENT.email}
               </a>

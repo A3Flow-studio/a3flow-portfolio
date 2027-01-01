@@ -214,7 +214,7 @@ export function Footer({ onNavigate }: FooterProps) {
       </span>
 
       {/* Bottom Legal & Live Time Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 px-[5vw] py-6 text-xs text-[var(--a3-footer-mute)]">
+      <div className="flex flex-wrap items-center justify-between gap-4 px-[5vw] py-6 pb-[calc(5.25rem+env(safe-area-inset-bottom))] text-xs text-[var(--a3-footer-mute)] md:pb-6">
         <div className="inline-flex items-center gap-2.5">
           <A3FlowMark
             className="size-4 shrink-0 text-[var(--a3-footer-ink)]"

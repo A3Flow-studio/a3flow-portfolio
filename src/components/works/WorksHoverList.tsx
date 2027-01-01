@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import {
+  AnimatePresence,
   LayoutGroup,
   motion,
   useInView,
@@ -65,6 +66,7 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
   const listGroupId = useId();
 
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [expandedIndex, setExpandedIndex] = useState<number>(0);
   const activeIndexRef = useRef<number | null>(null);
   const focusedIndexRef = useRef<number | null>(null);
   const lastActiveIndexRef = useRef(0);
@@ -517,100 +519,100 @@ export function WorksHoverList({ projects, onSelect }: WorksHoverListProps) {
       ) : null}
 
       {!useFloatingReel ? (
-        <div ref={mobileRef} className="flex flex-col gap-10">
+        <div
+          ref={mobileRef}
+          className="flex flex-col divide-y divide-[var(--a3-line)] border-b border-[var(--a3-line)]"
+        >
           {projects.map((project, idx) => {
-            const displayYear = formatYear(project.year);
-            const metaLabel = displayYear
-              ? `${project.index} · ${project.category} · ${displayYear}`
-              : `${project.index} · ${project.category}`;
+            const isExpanded = expandedIndex === idx;
+            const panelId = `${listGroupId}-mobile-panel-${project.id}`;
 
             return (
               <motion.article
                 key={project.id}
-                initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+                initial={reducedMotion ? false : { opacity: 0, y: 12 }}
                 animate={
-                  showMobile ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }
+                  showMobile ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }
                 }
                 transition={{
-                  duration: 0.65,
-                  delay: Math.min(idx * 0.08, 0.28),
+                  duration: 0.55,
+                  delay: Math.min(idx * 0.06, 0.22),
                   ease: CALM_WORKS_EASE,
                 }}
-                className="flex flex-col gap-3.5"
+                className="flex flex-col"
               >
-                {onSelect ? (
-                  <motion.button
-                    type="button"
-                    aria-label={`Open ${project.name}`}
-                    onClick={() => onSelect(project)}
-                    whileTap={reducedMotion ? undefined : { scale: 0.985 }}
-                    initial={
-                      reducedMotion
-                        ? false
-                        : { clipPath: "inset(8% 0% 0% 0% round 12px)" }
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  aria-controls={panelId}
+                  onClick={() => {
+                    if (isExpanded && onSelect) {
+                      onSelect(project);
+                    } else {
+                      setExpandedIndex(idx);
                     }
-                    animate={
-                      showMobile
-                        ? { clipPath: "inset(0% 0% 0% 0% round 12px)" }
-                        : { clipPath: "inset(8% 0% 0% 0% round 12px)" }
-                    }
-                    transition={{
-                      duration: 0.78,
-                      delay: Math.min(idx * 0.08, 0.28),
-                      ease: CALM_WORKS_EASE,
-                    }}
-                    className="group relative block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-xl border border-[var(--a3-line)] bg-[var(--a3-subtle)] p-0 text-left"
-                  >
-                    <WorkPreviewVisual project={project} />
-                  </motion.button>
-                ) : (
-                  <motion.div
-                    initial={
-                      reducedMotion
-                        ? false
-                        : { clipPath: "inset(8% 0% 0% 0% round 12px)" }
-                    }
-                    animate={
-                      showMobile
-                        ? { clipPath: "inset(0% 0% 0% 0% round 12px)" }
-                        : { clipPath: "inset(8% 0% 0% 0% round 12px)" }
-                    }
-                    transition={{
-                      duration: 0.78,
-                      delay: Math.min(idx * 0.08, 0.28),
-                      ease: CALM_WORKS_EASE,
-                    }}
-                    className="relative block aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--a3-line)] bg-[var(--a3-subtle)]"
-                  >
-                    <WorkPreviewVisual project={project} />
-                  </motion.div>
-                )}
-
-                <div className="flex flex-col gap-1">
-                  {onSelect ? (
-                    <button
-                      type="button"
-                      onClick={() => onSelect(project)}
-                      className="flex cursor-pointer items-center justify-between gap-3 border-0 bg-transparent p-0 text-left font-display text-xl font-medium tracking-[-0.02em] text-[var(--a3-ink)]"
+                  }}
+                  className="flex min-h-[58px] w-full cursor-pointer items-baseline justify-between gap-4 border-0 bg-transparent py-4 text-left transition-colors focus-visible:outline-offset-[-2px]"
+                >
+                  <span className="flex min-w-0 items-baseline gap-3">
+                    <span className="w-6 shrink-0 text-xs font-normal tracking-[0.02em] text-[var(--a3-mute)] tabular-nums">
+                      {project.index}
+                    </span>
+                    <span
+                      className={`truncate font-display text-[1.45rem] leading-[1.15] tracking-[-0.025em] transition-colors ${
+                        isExpanded
+                          ? "font-medium text-[var(--a3-ink)]"
+                          : "font-normal text-[var(--a3-mute)]"
+                      }`}
                     >
-                      <span>{project.name}</span>
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        className="size-4 shrink-0 text-[var(--a3-cobalt-ink)]"
-                      />
-                    </button>
-                  ) : (
-                    <h3 className="m-0 font-display text-xl font-medium tracking-[-0.02em] text-[var(--a3-ink)]">
                       {project.name}
-                    </h3>
-                  )}
-                  <span className="text-xs text-[var(--a3-mute)]">
-                    {metaLabel}
+                    </span>
                   </span>
-                  <p className="m-0 line-clamp-2 text-xs leading-[1.55] text-[var(--a3-soft)]">
-                    {project.shortDescription}
-                  </p>
-                </div>
+
+                  <span className="shrink-0 text-xs text-[var(--a3-mute)]">
+                    {project.category}
+                  </span>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isExpanded ? (
+                    <motion.div
+                      id={panelId}
+                      key={panelId}
+                      initial={
+                        reducedMotion
+                          ? { opacity: 1, height: "auto" }
+                          : { opacity: 0, height: 0 }
+                      }
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={
+                        reducedMotion
+                          ? { opacity: 0, height: 0 }
+                          : { opacity: 0, height: 0 }
+                      }
+                      transition={{
+                        duration: reducedMotion ? 0 : 0.36,
+                        ease: CALM_WORKS_EASE,
+                      }}
+                      className="overflow-hidden"
+                    >
+                      {onSelect ? (
+                        <button
+                          type="button"
+                          aria-label={`Open ${project.name}`}
+                          onClick={() => onSelect(project)}
+                          className="group mb-5 block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-[4px] border border-[var(--a3-line)] bg-[var(--a3-subtle)] p-0 text-left"
+                        >
+                          <WorkPreviewVisual project={project} />
+                        </button>
+                      ) : (
+                        <div className="mb-5 block aspect-[16/10] w-full overflow-hidden rounded-[4px] border border-[var(--a3-line)] bg-[var(--a3-subtle)]">
+                          <WorkPreviewVisual project={project} />
+                        </div>
+                      )}
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
               </motion.article>
             );
           })}

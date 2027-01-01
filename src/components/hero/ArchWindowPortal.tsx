@@ -15,6 +15,95 @@ interface ArchWindowPortalProps {
 /* Tall graceful Roman arch proportions matching the limewash plaster reference */
 const VB_W = 300;
 const VB_H = 430;
+const ASPECT = VB_W / VB_H;
+
+export type ArchViewportMode =
+  | "mobile"
+  | "landscape-short"
+  | "tablet"
+  | "desktop";
+
+export interface ArchLayout {
+  mode: ArchViewportMode;
+  baseW: number;
+  baseH: number;
+  cx: number;
+  cy: number;
+  topY: number;
+  bottomY: number;
+}
+
+/**
+ * Dual-axis safe-zone calculation for the carved Roman arch opening.
+ * Guarantees zero overlap against top editorial copy and bottom wordmark /
+ * mobile thumb dock across short phones, tablets, 720p laptops, and ultrawides.
+ */
+export function computeArchLayout(W: number, H: number): ArchLayout {
+  let mode: ArchViewportMode;
+  let baseW: number;
+  let baseH: number;
+  let cx: number;
+  let cy: number;
+
+  if (H < 500) {
+    mode = "landscape-short";
+    const topSafe = Math.max(76, H * 0.24);
+    const botSafe = Math.max(52, H * 0.16);
+    const availH = Math.max(120, H - topSafe - botSafe);
+    const maxArchH = availH * 0.88;
+    const maxArchW = Math.min(210, W * 0.26);
+    baseW = Math.max(100, Math.min(maxArchW, maxArchH * ASPECT));
+    baseH = baseW / ASPECT;
+    cx = W * 0.5;
+    cy = topSafe + availH * 0.5;
+  } else if (W < 768) {
+    mode = "mobile";
+    const topSafe = Math.max(114, Math.min(148, H * 0.165));
+    const botSafe = Math.max(256, Math.min(340, H * 0.39));
+    const availH = Math.max(190, H - topSafe - botSafe);
+    const maxArchH = availH * 0.9;
+    const maxArchW = Math.min(256, Math.max(168, W * 0.56));
+    baseW = Math.min(maxArchW, maxArchH * ASPECT);
+    baseH = baseW / ASPECT;
+    cx = W * 0.5;
+    cy = topSafe + availH * 0.49;
+  } else if (W < 1024) {
+    mode = "tablet";
+    const topSafe = Math.max(182, Math.min(224, H * 0.205));
+    const botSafe = Math.max(138, Math.min(215, W * 0.21));
+    const availH = Math.max(220, H - topSafe - botSafe);
+    const maxArchH = availH * 0.84;
+    const maxArchW = Math.min(316, Math.max(200, W * 0.37));
+    baseW = Math.min(maxArchW, maxArchH * ASPECT);
+    baseH = baseW / ASPECT;
+    cx = W * 0.5;
+    cy = topSafe + availH * 0.49;
+  } else {
+    mode = "desktop";
+    const topSafe = Math.max(164, Math.min(224, H * 0.22));
+    const botSafe = Math.max(
+      148,
+      Math.min(265, Math.min(W * 0.165, H * 0.26))
+    );
+    const availH = Math.max(200, H - topSafe - botSafe);
+    const maxArchH = availH * 0.88;
+    const maxArchW = Math.min(340, Math.max(196, Math.min(W, 1680) * 0.205));
+    baseW = Math.min(maxArchW, maxArchH * ASPECT);
+    baseH = baseW / ASPECT;
+    cx = W * 0.5;
+    cy = topSafe + availH * 0.49;
+  }
+
+  return {
+    mode,
+    baseW,
+    baseH,
+    cx,
+    cy,
+    topY: cy - baseH * 0.5,
+    bottomY: cy + baseH * 0.5,
+  };
+}
 
 /* Outer wall cutout, completely flush with the room wall (zero strokes, zero shadow) */
 const OUTER_X1 = 10;
@@ -85,6 +174,7 @@ export interface ArchPortalWallSvgProps {
   outsideArchClipId?: string;
   ready?: boolean;
   reducedMotion?: boolean;
+  onLayoutChange?: (layout: ArchLayout) => void;
 }
 
 /**
@@ -100,6 +190,7 @@ export function ArchPortalWallSvg({
   outsideArchClipId,
   ready = true,
   reducedMotion = false,
+  onLayoutChange,
 }: ArchPortalWallSvgProps) {
   const rawId = useId();
   const idPrefix = rawId.replace(/[^a-zA-Z0-9_-]/g, "");
@@ -139,6 +230,9 @@ export function ArchPortalWallSvg({
     const svg = svgRef.current;
     if (!svg) return;
 
+    const hoverMq = window.matchMedia("(hover: hover) and (pointer: fine)");
+    let canHover = hoverMq.matches;
+
     let size = {
       w: svg.clientWidth || 1440,
       h: svg.clientHeight || 900,
@@ -148,9 +242,10 @@ export function ArchPortalWallSvg({
     let latestY = springY.get();
     let latestOpen = apertureOpen.get();
 
-    const apply = (p: number, nx: number, ny: number, open: number) => {
+    const apply = (rawP: number, nx: number, ny: number, open: number) => {
       const W = size.w;
       const H = size.h;
+      const p = Math.max(0, Math.min(1, rawP));
 
       if (p >= 0.85) {
         svg.style.opacity = "0";
@@ -166,23 +261,27 @@ export function ArchPortalWallSvg({
       const openScale = 0.64 + 0.36 * effectiveOpen;
       const openYOffset = (1 - effectiveOpen) * 32;
 
-      const baseW = Math.min(296, Math.max(192, W * 0.205));
-      const baseH = baseW * (VB_H / VB_W);
-      const maxZoom = Math.max((W * 1.42) / baseW, (H * 1.55) / baseH);
+      const layout = computeArchLayout(W, H);
+      const maxZoom = Math.max(
+        (W * 1.44) / layout.baseW,
+        (H * 1.58) / layout.baseH
+      );
       const t = Math.max(0, Math.min(1, p / 0.84));
       const zoom = 1 + (maxZoom - 1) * Math.pow(t, 2.15);
 
-      const cx = W * 0.5;
-      const cy = H * (0.46 + 0.04 * Math.min(1, p * 2)) + openYOffset;
-      const curW = baseW * openScale * zoom;
-      const curH = baseH * openScale * zoom;
+      const cx = layout.cx;
+      const cy =
+        layout.cy + (H * 0.5 - layout.cy) * Math.min(1, p * 2.2) + openYOffset;
+      const curW = layout.baseW * openScale * zoom;
+      const curH = layout.baseH * openScale * zoom;
       const s = curW / VB_W;
       const ox = cx - curW * 0.5;
       const oy = cy - curH * 0.5;
 
       const damp = Math.max(0, 1 - p * 2.5);
-      const dx = reducedMotion ? 0 : -nx * 7.5 * damp;
-      const dy = reducedMotion ? 0 : -ny * 5.2 * damp;
+      const allowParallax = canHover && !reducedMotion;
+      const dx = allowParallax ? -nx * 7.5 * damp : 0;
+      const dy = allowParallax ? -ny * 5.2 * damp : 0;
 
       const g = buildPlasterReveal(dx, dy, ox, oy, s);
       const wallPath = `M 0 0 H ${W.toFixed(1)} V ${H.toFixed(1)} H 0 Z ${g.outer}`;
@@ -203,10 +302,17 @@ export function ArchPortalWallSvg({
 
     const syncViewBox = () => {
       svg.setAttribute("viewBox", `0 0 ${size.w} ${size.h}`);
+      onLayoutChange?.(computeArchLayout(size.w, size.h));
       apply(latestP, latestX, latestY, latestOpen);
     };
 
     syncViewBox();
+
+    const onHoverChange = () => {
+      canHover = hoverMq.matches;
+      apply(latestP, latestX, latestY, latestOpen);
+    };
+    hoverMq.addEventListener("change", onHoverChange);
 
     const ro = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect;
@@ -240,21 +346,21 @@ export function ArchPortalWallSvg({
         });
 
     return () => {
+      hoverMq.removeEventListener("change", onHoverChange);
       ro.disconnect();
       unsubP();
       unsubX();
       unsubY();
       unsubOpen();
     };
-  }, [scrollYProgress, springX, springY, apertureOpen, reducedMotion]);
+  }, [scrollYProgress, springX, springY, apertureOpen, reducedMotion, onLayoutChange]);
 
   const initW = 1440;
   const initH = 900;
-  const initBaseW = Math.min(296, Math.max(192, initW * 0.205));
-  const initBaseH = initBaseW * (VB_H / VB_W);
-  const initScale = initBaseW / VB_W;
-  const initOx = initW * 0.5 - initBaseW * 0.5;
-  const initOy = initH * 0.46 - initBaseH * 0.5;
+  const initLayout = computeArchLayout(initW, initH);
+  const initScale = initLayout.baseW / VB_W;
+  const initOx = initLayout.cx - initLayout.baseW * 0.5;
+  const initOy = initLayout.cy - initLayout.baseH * 0.5;
   const initial = buildPlasterReveal(0, 0, initOx, initOy, initScale);
   const initialWallPath = `M 0 0 H ${initW} V ${initH} H 0 Z ${initial.outer}`;
 
