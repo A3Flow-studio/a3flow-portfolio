@@ -3,6 +3,7 @@ import {
   type CSSProperties,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -43,17 +44,16 @@ function RouteScrollSync({ routePath }: { routePath: string }) {
   const { scrollToTopImmediate, scrollToHash } = useSmoothScroll();
   const prevPathRef = useRef(routePath);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (prevPathRef.current === routePath) return;
     prevPathRef.current = routePath;
 
+    scrollToTopImmediate();
     const hash = window.location.hash;
     if (hash && hash.length > 1) {
       window.requestAnimationFrame(() => {
         window.requestAnimationFrame(() => scrollToHash(hash));
       });
-    } else {
-      scrollToTopImmediate();
     }
   }, [routePath, scrollToHash, scrollToTopImmediate]);
 
@@ -321,9 +321,9 @@ export function A3FlowPage({
 
           <main
             id="a3-main"
-            style={getMainTransitionStyle(transitionState.phase)}
-            className="relative z-10 bg-[var(--a3-bg)]"
+            className="relative z-10 min-h-svh bg-[var(--a3-bg)]"
           >
+            <div style={getMainTransitionStyle(transitionState.phase)}>
             {route.kind === "works" ? (
               <WorksArchivePage onNavigate={navigateTo} />
             ) : route.kind === "work-detail" ? (
@@ -366,6 +366,7 @@ export function A3FlowPage({
               onSubmit={onContactSubmit}
               prefill={contactPrefill}
             />
+            </div>
           </main>
 
           <Footer onNavigate={navigateTo} />
