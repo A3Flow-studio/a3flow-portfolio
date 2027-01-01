@@ -145,9 +145,9 @@ export function Header({
             bestHref = href;
           }
         }
-        setHomeActiveHref(bestRatio > 0.08 ? bestHref : null);
+        setHomeActiveHref(bestRatio >= 0.08 ? bestHref : null);
       },
-      { threshold: [0, 0.1, 0.25, 0.5], rootMargin: "-15% 0px -30% 0px" }
+      { threshold: [0, 0.08, 0.1, 0.25, 0.5], rootMargin: "-15% 0px -30% 0px" }
     );
 
     targets.forEach((t) => observer.observe(t.el));
@@ -287,7 +287,7 @@ export function Header({
           className="pointer-events-none absolute inset-0 -z-10 bg-[var(--a3-bg)]/88 backdrop-blur-md"
         />
 
-        <div className="relative mx-auto flex w-full max-w-[1680px] items-center justify-between gap-3 px-5 py-3.5 sm:gap-4 sm:px-8 sm:py-5 lg:px-[5vw]">
+        <div className="relative mx-auto flex w-full max-w-[1680px] items-center justify-between gap-3 pl-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5 sm:gap-4 sm:pl-[max(2rem,env(safe-area-inset-left))] sm:pr-[max(2rem,env(safe-area-inset-right))] sm:pt-[max(1.25rem,env(safe-area-inset-top))] sm:pb-5 lg:pl-[max(5vw,env(safe-area-inset-left))] lg:pr-[max(5vw,env(safe-area-inset-right))]">
           <motion.div
             initial={{ opacity: 0, x: 24 }}
             animate={

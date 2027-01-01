@@ -117,10 +117,10 @@ const SERVICE_CHAPTERS: readonly ServiceChapter[] = [
 const TOTAL_SERVICES = SERVICE_CHAPTERS.length;
 const CINEMA_EASE = [0.22, 1, 0.36, 1] as const;
 
-const BUILDING_DARK_SRC = "/images/building-dark.png";
-const BUILDING_LIT_SRC = "/images/building-lit.png";
-const WATER_DARK_SRC = "/images/water-dark.png";
-const WATER_LIT_SRC = "/images/water-lit.png";
+const BUILDING_DARK_SRC = "/images/building-dark.webp";
+const BUILDING_LIT_SRC = "/images/building-lit.webp";
+const WATER_DARK_SRC = "/images/water-dark.webp";
+const WATER_LIT_SRC = "/images/water-lit.webp";
 const GRAIN_TILE_SRC = "/images/film-grain-tile.png";
 
 const BAY_BOUNDS: readonly WaterBayBound[] = SERVICE_CHAPTERS.map((s) => ({
@@ -159,7 +159,7 @@ function SplitServiceTitle({
                         className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] pt-[0.06em] -mt-[0.06em]"
                       >
                         <motion.span
-                          className="inline-block will-change-transform"
+                          className="inline-block"
                           initial={
                             reducedMotion
                               ? { opacity: 0, y: "0%" }
@@ -207,27 +207,51 @@ function ServicesColonnadeStage() {
   const { scrollToY } = useSmoothScroll();
   const reducedMotion = useReducedMotion();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const isMdUp = useMediaQuery("(min-width: 768px)");
   const isFineHover = useMediaQuery("(hover: hover) and (pointer: fine)");
   const isTablet = useMediaQuery("(min-width: 640px) and (max-width: 1023px)");
   const waterRipplesEnabled = isDesktop && isFineHover && !reducedMotion;
 
   const runwayRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const mobileNavRailRef = useRef<HTMLElement | null>(null);
   const mobileTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const desktopTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const isManualJumpRef = useRef(false);
+  const manualJumpTimerRef = useRef<number | null>(null);
   const waterRippleRef = useRef<WaterRippleWebGLHandle>(null);
   const prevBayIndexRef = useRef<number | null>(null);
 
   const [activeIndex, setActiveIndex] = useState(1);
   const [hoveredBayIndex, setHoveredBayIndex] = useState<number | null>(null);
   const [bayIgnited, setBayIgnited] = useState(reducedMotion);
+  const [webglWaterReady, setWebglWaterReady] = useState(false);
   const activeIndexRef = useRef(activeIndex);
   activeIndexRef.current = activeIndex;
 
   const inView = useInView(stageRef, { once: true, amount: 0.16 });
+  const isStageNearViewport = useInView(runwayRef, { margin: "240px 0px" });
+  const hasApproached = useInView(runwayRef, {
+    once: true,
+    margin: "800px 0px",
+  });
   const entered = inView || reducedMotion;
+  const ambientPausedClass = isStageNearViewport ? "" : "a3-anim-paused";
+
+  useEffect(() => {
+    if (!hasApproached) return;
+    [
+      BUILDING_DARK_SRC,
+      BUILDING_LIT_SRC,
+      WATER_DARK_SRC,
+      WATER_LIT_SRC,
+      GRAIN_TILE_SRC,
+    ].forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+  }, [hasApproached]);
 
   const { scrollYProgress } = useScroll({
     target: runwayRef,
@@ -260,14 +284,27 @@ function ServicesColonnadeStage() {
     }
   }, [isDesktop, isFineHover]);
 
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    if (reducedMotion || isManualJumpRef.current) return;
-    const clamped = Math.max(0, Math.min(0.9999, latest));
+  const syncIndexFromProgress = useCallback((progress: number) => {
+    const clamped = Math.max(0, Math.min(0.9999, progress));
     const nextIdx = Math.min(
       TOTAL_SERVICES - 1,
       Math.floor(clamped * TOTAL_SERVICES)
     );
     setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx));
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (manualJumpTimerRef.current !== null) {
+        window.clearTimeout(manualJumpTimerRef.current);
+        manualJumpTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    if (reducedMotion || isManualJumpRef.current) return;
+    syncIndexFromProgress(latest);
   });
 
   useEffect(() => {
@@ -348,21 +385,36 @@ function ServicesColonnadeStage() {
       const targetTop = runwayTop + stopFraction * scrollable;
 
       isManualJumpRef.current = true;
+      if (manualJumpTimerRef.current !== null) {
+        window.clearTimeout(manualJumpTimerRef.current);
+      }
       scrollToY(targetTop);
-      window.setTimeout(() => {
+      manualJumpTimerRef.current = window.setTimeout(() => {
+        manualJumpTimerRef.current = null;
         isManualJumpRef.current = false;
+        syncIndexFromProgress(scrollYProgress.get());
       }, 950);
     },
-    [reducedMotion, scrollToY]
+    [reducedMotion, scrollToY, scrollYProgress, syncIndexFromProgress]
   );
 
   const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    const target = event.target as Node | null;
+    if (target && mobileNavRailRef.current?.contains(target)) {
+      touchStartRef.current = null;
+      return;
+    }
     const touch = event.touches[0];
     if (!touch) return;
     touchStartRef.current = { x: touch.clientX, y: touch.clientY };
   };
 
   const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    const target = event.target as Node | null;
+    if (target && mobileNavRailRef.current?.contains(target)) {
+      touchStartRef.current = null;
+      return;
+    }
     const start = touchStartRef.current;
     touchStartRef.current = null;
     if (!start) return;
@@ -416,7 +468,10 @@ function ServicesColonnadeStage() {
     Math.min(maxCenterPct, activeService.center)
   );
 
-  const renderArchitecturalArtwork = (interactiveDoorways: boolean) => (
+  const renderArchitecturalArtwork = (
+    interactiveDoorways: boolean,
+    skipStaticLitWater: boolean
+  ) => (
     <div className="relative size-full">
       <motion.div
         initial={reducedMotion ? false : { opacity: 0 }}
@@ -442,10 +497,10 @@ function ServicesColonnadeStage() {
           alt=""
           aria-hidden="true"
           draggable={false}
-          className="a3-services-water-dark pointer-events-none absolute inset-0 size-full object-fill"
+          className="a3-services-water-dark pointer-events-none absolute inset-x-0 top-[74.63%] h-[25.37%] w-full object-fill"
         />
 
-        {bayIgnited ? (
+        {bayIgnited && !skipStaticLitWater ? (
           <AnimatePresence mode="sync" initial={false}>
             <motion.div
               key={`water-${activeService.id}`}
@@ -467,35 +522,37 @@ function ServicesColonnadeStage() {
                 src={WATER_LIT_SRC}
                 alt=""
                 draggable={false}
-                className="absolute inset-0 size-full object-fill"
+                className="absolute inset-x-0 top-[74.63%] h-[25.37%] w-full object-fill"
               />
             </motion.div>
           </AnimatePresence>
         ) : null}
 
-        <AnimatePresence>
-          {hoveredService ? (
-            <motion.div
-              key={`water-hover-${hoveredService.id}`}
-              aria-hidden="true"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.28 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.45, ease: CINEMA_EASE }}
-              style={{
-                clipPath: `inset(0% ${(100 - hoveredService.clipRight).toFixed(2)}% 0% ${hoveredService.clipLeft.toFixed(2)}%)`,
-              }}
-              className="pointer-events-none absolute inset-0 will-change-[opacity]"
-            >
-              <img
-                src={WATER_LIT_SRC}
-                alt=""
-                draggable={false}
-                className="absolute inset-0 size-full object-fill"
-              />
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
+        {!skipStaticLitWater ? (
+          <AnimatePresence>
+            {hoveredService ? (
+              <motion.div
+                key={`water-hover-${hoveredService.id}`}
+                aria-hidden="true"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 0.28 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.45, ease: CINEMA_EASE }}
+                style={{
+                  clipPath: `inset(0% ${(100 - hoveredService.clipRight).toFixed(2)}% 0% ${hoveredService.clipLeft.toFixed(2)}%)`,
+                }}
+                className="pointer-events-none absolute inset-0 will-change-[opacity]"
+              >
+                <img
+                  src={WATER_LIT_SRC}
+                  alt=""
+                  draggable={false}
+                  className="absolute inset-x-0 top-[74.63%] h-[25.37%] w-full object-fill"
+                />
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        ) : null}
       </motion.div>
 
       <div
@@ -506,13 +563,13 @@ function ServicesColonnadeStage() {
           initial={reducedMotion ? false : { opacity: 0, y: 28 }}
           animate={{ opacity: entered ? 1 : 0, y: entered ? 0 : 28 }}
           transition={{ duration: 1.05, ease: CINEMA_EASE }}
-          className="relative size-full will-change-[transform,opacity]"
+          className="relative size-full"
         >
           <img
             src={BUILDING_DARK_SRC}
             alt="Minimalist brutalist concrete pavilion with seven recessed doorways"
             draggable={false}
-            className="a3-services-building-dark pointer-events-none absolute inset-0 size-full object-fill"
+            className="a3-services-building-dark pointer-events-none absolute left-[5%] top-[32.5926%] h-[42.037%] w-[90%] object-fill"
           />
 
           <AnimatePresence mode="sync">
@@ -531,14 +588,16 @@ function ServicesColonnadeStage() {
                 style={{
                   clipPath: `inset(0% ${(100 - activeService.clipRight).toFixed(2)}% 0% ${activeService.clipLeft.toFixed(2)}%)`,
                 }}
-                className="pointer-events-none absolute inset-0 will-change-[opacity]"
+                className="pointer-events-none absolute inset-0"
               >
                 <img
                   src={BUILDING_LIT_SRC}
                   alt=""
                   draggable={false}
-                  className={`absolute inset-0 size-full object-fill ${
-                    reducedMotion ? "" : "a3-bay-breathe"
+                  className={`absolute left-[5%] top-[32.5926%] h-[42.037%] w-[90%] object-fill ${
+                    reducedMotion
+                      ? ""
+                      : `a3-bay-breathe ${ambientPausedClass}`
                   }`}
                 />
               </motion.div>
@@ -557,13 +616,13 @@ function ServicesColonnadeStage() {
                 style={{
                   clipPath: `inset(0% ${(100 - hoveredService.clipRight).toFixed(2)}% 0% ${hoveredService.clipLeft.toFixed(2)}%)`,
                 }}
-                className="pointer-events-none absolute inset-0 will-change-[opacity]"
+                className="pointer-events-none absolute inset-0"
               >
                 <img
                   src={BUILDING_LIT_SRC}
                   alt=""
                   draggable={false}
-                  className="absolute inset-0 size-full object-fill"
+                  className="absolute left-[5%] top-[32.5926%] h-[42.037%] w-[90%] object-fill"
                 />
               </motion.div>
             ) : null}
@@ -584,10 +643,10 @@ function ServicesColonnadeStage() {
                   top: "73.2%",
                   height: "2.2%",
                   background:
-                    "radial-gradient(ellipse 65% 100% at 50% 50%, rgba(255, 214, 146, 0.34) 0%, rgba(255, 198, 118, 0.1) 55%, transparent 100%)",
+                    "radial-gradient(ellipse 65% 100% at 50% 50%, rgba(255, 214, 146, 0.28) 0%, rgba(255, 198, 118, 0.08) 55%, transparent 100%)",
                 }}
-                className={`pointer-events-none absolute mix-blend-screen ${
-                  reducedMotion ? "" : "a3-bay-breathe"
+                className={`pointer-events-none absolute ${
+                  reducedMotion ? "" : `a3-bay-breathe ${ambientPausedClass}`
                 }`}
               />
             ) : null}
@@ -596,13 +655,13 @@ function ServicesColonnadeStage() {
           {!reducedMotion ? (
             <div
               aria-hidden="true"
-              className="a3-services-wall-mask pointer-events-none absolute inset-0 overflow-hidden"
+              className="pointer-events-none absolute left-[7.8%] top-[32.6%] h-[42.03%] w-[84.4%] overflow-hidden"
             >
               <div
-                className="a3-concrete-light absolute -inset-y-1/4 left-0 w-1/2 mix-blend-soft-light"
+                className={`a3-concrete-light absolute -inset-y-1/4 left-0 w-1/2 ${ambientPausedClass}`}
                 style={{
                   background:
-                    "linear-gradient(90deg, transparent 0%, rgba(255,252,244,0.44) 48%, rgba(255,252,244,0.06) 76%, transparent 100%)",
+                    "linear-gradient(90deg, transparent 0%, rgba(255,252,244,0.16) 48%, rgba(255,252,244,0.03) 76%, transparent 100%)",
                 }}
               />
             </div>
@@ -705,39 +764,41 @@ function ServicesColonnadeStage() {
               {activeService.description}
             </span>
 
-            <div className="relative hidden min-h-[1.06em] text-[clamp(2.85rem,5.8vw,5.4rem)] md:block">
-              <AnimatePresence mode="sync" initial={false}>
-                {entered ? (
-                  <motion.h3
-                    key={activeService.id}
-                    aria-hidden="true"
-                    className="m-0 font-display text-[1em] font-normal leading-[1.02] tracking-[-0.032em] text-[var(--a3-ink)] [&:not(:first-child)]:absolute [&:not(:first-child)]:inset-x-0 [&:not(:first-child)]:top-0"
-                  >
-                    <SplitServiceTitle
-                      lines={[activeService.title]}
-                      reducedMotion={reducedMotion}
-                    />
-                  </motion.h3>
-                ) : null}
-              </AnimatePresence>
-            </div>
-
-            <div className="relative min-h-[2.05em] text-[clamp(2.25rem,10.2vw,3.35rem)] md:hidden">
-              <AnimatePresence mode="sync" initial={false}>
-                {entered ? (
-                  <motion.h3
-                    key={activeService.id}
-                    aria-hidden="true"
-                    className="m-0 font-display text-[1em] font-normal leading-[1.02] tracking-[-0.032em] text-[var(--a3-ink)] [&:not(:first-child)]:absolute [&:not(:first-child)]:inset-x-0 [&:not(:first-child)]:top-0"
-                  >
-                    <SplitServiceTitle
-                      lines={activeService.mobileLines}
-                      reducedMotion={reducedMotion}
-                    />
-                  </motion.h3>
-                ) : null}
-              </AnimatePresence>
-            </div>
+            {isMdUp ? (
+              <div className="relative min-h-[1.06em] text-[clamp(2.85rem,5.8vw,5.4rem)]">
+                <AnimatePresence mode="sync" initial={false}>
+                  {entered ? (
+                    <motion.h3
+                      key={activeService.id}
+                      aria-hidden="true"
+                      className="m-0 font-display text-[1em] font-normal leading-[1.02] tracking-[-0.032em] text-[var(--a3-ink)] [&:not(:first-child)]:absolute [&:not(:first-child)]:inset-x-0 [&:not(:first-child)]:top-0"
+                    >
+                      <SplitServiceTitle
+                        lines={[activeService.title]}
+                        reducedMotion={reducedMotion}
+                      />
+                    </motion.h3>
+                  ) : null}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <div className="relative min-h-[2.05em] text-[clamp(2.25rem,10.2vw,3.35rem)]">
+                <AnimatePresence mode="sync" initial={false}>
+                  {entered ? (
+                    <motion.h3
+                      key={activeService.id}
+                      aria-hidden="true"
+                      className="m-0 font-display text-[1em] font-normal leading-[1.02] tracking-[-0.032em] text-[var(--a3-ink)] [&:not(:first-child)]:absolute [&:not(:first-child)]:inset-x-0 [&:not(:first-child)]:top-0"
+                    >
+                      <SplitServiceTitle
+                        lines={activeService.mobileLines}
+                        reducedMotion={reducedMotion}
+                      />
+                    </motion.h3>
+                  ) : null}
+                </AnimatePresence>
+              </div>
+            )}
 
             <div className="mx-auto mt-3 min-h-[2.6rem] max-w-xl sm:mt-4">
               <AnimatePresence mode="wait">
@@ -761,26 +822,29 @@ function ServicesColonnadeStage() {
           </div>
         </motion.div>
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden justify-center lg:flex">
-          <div
-            onPointerMove={handleStageWaterPointerMove}
-            onPointerLeave={handleStageWaterPointerLeave}
-            onPointerDown={handleStageWaterPointerDown}
-            className="pointer-events-auto relative aspect-[16/9] w-full max-w-[calc(100svh*2.02)]"
-          >
-            {renderArchitecturalArtwork(true)}
+        {isDesktop ? (
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex justify-center">
+            <div
+              onPointerMove={handleStageWaterPointerMove}
+              onPointerLeave={handleStageWaterPointerLeave}
+              onPointerDown={handleStageWaterPointerDown}
+              className="pointer-events-auto relative aspect-[16/9] w-full max-w-[calc(100svh*2.02)]"
+            >
+              {renderArchitecturalArtwork(true, webglWaterReady)}
 
-            <WaterRippleWebGL
-              ref={waterRippleRef}
-              bays={BAY_BOUNDS}
-              activeIndex={activeIndex}
-              hoveredIndex={waterRipplesEnabled ? hoveredBayIndex : null}
-              litEnabled={bayIgnited}
-              enabled={waterRipplesEnabled}
-              darkSrc={WATER_DARK_SRC}
-              litSrc={WATER_LIT_SRC}
-              className="pointer-events-none absolute inset-x-0 bottom-0 top-[74.63%] z-[15] h-[25.37%] w-full"
-            />
+              <WaterRippleWebGL
+                ref={waterRippleRef}
+                bays={BAY_BOUNDS}
+                activeIndex={activeIndex}
+                hoveredIndex={waterRipplesEnabled ? hoveredBayIndex : null}
+                litEnabled={bayIgnited}
+                enabled={waterRipplesEnabled && hasApproached}
+                active={isStageNearViewport}
+                onReadyChange={setWebglWaterReady}
+                darkSrc={WATER_DARK_SRC}
+                litSrc={WATER_LIT_SRC}
+                className="pointer-events-none absolute inset-x-0 bottom-0 top-[74.63%] z-[15] h-[25.37%] w-full"
+              />
 
             <LayoutGroup id="services-bay-rail-desktop">
               <nav
@@ -864,8 +928,9 @@ function ServicesColonnadeStage() {
             </LayoutGroup>
           </div>
         </div>
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-[6.25rem] z-10 sm:bottom-[3.5rem] lg:hidden">
+        ) : (
+        <>
+        <div className="pointer-events-none absolute inset-x-0 bottom-[6.25rem] z-10 sm:bottom-[3.5rem]">
           <motion.div
             initial={false}
             animate={{ x: `-${clampedCenter.toFixed(2)}%` }}
@@ -876,13 +941,14 @@ function ServicesColonnadeStage() {
             }
             className="relative left-1/2 aspect-[16/9] w-[240vw] sm:w-[165vw] will-change-transform"
           >
-            {renderArchitecturalArtwork(false)}
+            {renderArchitecturalArtwork(false, false)}
           </motion.div>
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 z-30 lg:hidden">
+        <div className="absolute inset-x-0 bottom-0 z-30">
           <LayoutGroup id="services-bay-rail-mobile">
             <nav
+              ref={mobileNavRailRef}
               aria-label="Service disciplines"
               className="a3-no-scrollbar flex items-start gap-6 overflow-x-auto px-6 pb-[calc(5.25rem+env(safe-area-inset-bottom))] pt-2 md:pb-8"
             >
@@ -944,10 +1010,12 @@ function ServicesColonnadeStage() {
             </nav>
           </LayoutGroup>
         </div>
+        </>
+        )}
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[25] opacity-[0.035] mix-blend-overlay"
+          className="pointer-events-none absolute inset-0 z-[25] opacity-[0.024]"
           style={{
             backgroundImage: `url('${GRAIN_TILE_SRC}')`,
             backgroundRepeat: "repeat",
@@ -959,19 +1027,6 @@ function ServicesColonnadeStage() {
 }
 
 export function ServicesSection() {
-  useEffect(() => {
-    [
-      BUILDING_DARK_SRC,
-      BUILDING_LIT_SRC,
-      WATER_DARK_SRC,
-      WATER_LIT_SRC,
-      GRAIN_TILE_SRC,
-    ].forEach((src) => {
-      const img = new Image();
-      img.src = src;
-    });
-  }, []);
-
   return (
     <section
       id="services"

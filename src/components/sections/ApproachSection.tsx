@@ -1,19 +1,20 @@
 import {
   AnimatePresence,
-  LayoutGroup,
   motion,
   useInView,
   useMotionValue,
   useSpring,
   useTransform,
 } from "motion/react";
-import { type PointerEvent, useEffect, useId, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useRef, useState } from "react";
 import { APPROACH_CONTENT } from "../../data/a3flowContent";
 import { useReducedMotion } from "../../lib/motion";
 import { HairlineDraw } from "../ui/MotionPrimitives";
 
 const CALM_APPROACH_EASE = [0.16, 1, 0.3, 1] as const;
-const RESTING_HEIGHTS = ["50%", "66.666%", "83.333%", "100%"] as const;
+const RESTING_HEIGHTS = ["50%", "66.6667%", "83.3333%", "100%"] as const;
+const EXPANDED_DROP_Y = ["0%", "25%", "40%", "50%"] as const;
+const COUNTER_UP_Y = ["0%", "-25%", "-40%", "-50%"] as const;
 const SEGMENT_INDICES = [0, 1, 2, 3] as const;
 const MOBILE_STEP_INDENTS = [
   "ml-0",
@@ -47,13 +48,17 @@ const STAGE_ACCENTS = [
 
 export function ApproachSection() {
   const reducedMotion = useReducedMotion();
-  const ledgerGroupId = useId();
   const headerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const stageRectRef = useRef<DOMRect | null>(null);
   const mobileRef = useRef<HTMLDivElement>(null);
 
   const headerInView = useInView(headerRef, { once: true, amount: 0.25 });
   const stageInView = useInView(stageRef, { once: true, amount: 0.2 });
+  const stageNearViewport = useInView(stageRef, {
+    once: true,
+    margin: "600px 0px",
+  });
   const mobileInView = useInView(mobileRef, { once: true, amount: 0.1 });
 
   const showHeader = headerInView || reducedMotion;
@@ -78,10 +83,27 @@ export function ApproachSection() {
   const photoParallaxX = useTransform(photoSpringX, [-1, 1], [12, -12]);
 
   useEffect(() => {
+    if (!stageNearViewport) return;
     APPROACH_CONTENT.stages.forEach((stage) => {
       const img = new Image();
       img.src = stage.image;
     });
+  }, [stageNearViewport]);
+
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const updateRect = () => {
+      stageRectRef.current = el.getBoundingClientRect();
+    };
+    updateRect();
+    const ro = new ResizeObserver(updateRect);
+    ro.observe(el);
+    window.addEventListener("resize", updateRect, { passive: true });
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", updateRect);
+    };
   }, []);
 
   useEffect(() => {
@@ -108,7 +130,9 @@ export function ApproachSection() {
 
   const handleStagePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (reducedMotion) return;
-    const rect = event.currentTarget.getBoundingClientRect();
+    const rect =
+      stageRectRef.current ?? event.currentTarget.getBoundingClientRect();
+    stageRectRef.current = rect;
     if (rect.width <= 0) return;
     const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     photoPx.set(nx);
@@ -188,6 +212,11 @@ export function ApproachSection() {
 
       <div
         ref={stageRef}
+        onMouseEnter={() => {
+          if (stageRef.current) {
+            stageRectRef.current = stageRef.current.getBoundingClientRect();
+          }
+        }}
         onPointerMove={handleStagePointerMove}
         onMouseLeave={handleStageMouseLeave}
         onBlurCapture={(event) => {
@@ -330,164 +359,156 @@ export function ApproachSection() {
           </div>
         </motion.div>
 
-        <LayoutGroup id={ledgerGroupId}>
-          <div className="relative z-20 grid h-full w-full grid-cols-4 items-end">
-            {APPROACH_CONTENT.stages.map((stage, idx) => {
-              const isActive = hoveredIndex === idx;
-              const isInactivePeer = isExpanded && !isActive;
+        <div className="relative z-20 grid h-full w-full grid-cols-4 items-end">
+          {APPROACH_CONTENT.stages.map((stage, idx) => {
+            const isActive = hoveredIndex === idx;
+            const isInactivePeer = isExpanded && !isActive;
 
-              return (
-                <motion.article
-                  key={stage.index}
-                  tabIndex={0}
-                  initial={false}
-                  animate={{
-                    height: !showStage
-                      ? "0%"
-                      : isExpanded
-                        ? "50%"
-                        : RESTING_HEIGHTS[idx],
-                  }}
-                  transition={{
-                    duration: reducedMotion
-                      ? 0.01
-                      : hasStaircaseSettled || isExpanded
-                        ? 0.48
-                        : 0.85,
-                    delay:
-                      reducedMotion || isExpanded || hasStaircaseSettled
-                        ? 0
-                        : idx * 0.08,
-                    ease: CALM_APPROACH_EASE,
-                  }}
-                  onMouseEnter={() => activateStage(idx)}
-                  onFocus={() => activateStage(idx)}
-                  className={`relative flex cursor-default flex-col overflow-hidden border-t transition-colors duration-300 focus-visible:outline-offset-[-3px] ${
-                    isExpanded
-                      ? "border-[var(--a3-line)]"
-                      : "border-[var(--a3-ink)]/75"
-                  } ${idx < 3 ? "border-r border-[var(--a3-line)]" : ""}`}
+            return (
+              <motion.article
+                key={stage.index}
+                tabIndex={0}
+                style={{ height: RESTING_HEIGHTS[idx] }}
+                initial={false}
+                animate={{
+                  y: !showStage
+                    ? "100%"
+                    : isExpanded
+                      ? EXPANDED_DROP_Y[idx]
+                      : "0%",
+                }}
+                transition={{
+                  duration: reducedMotion
+                    ? 0.01
+                    : hasStaircaseSettled || isExpanded
+                      ? 0.48
+                      : 0.85,
+                  delay:
+                    reducedMotion || isExpanded || hasStaircaseSettled
+                      ? 0
+                      : idx * 0.08,
+                  ease: CALM_APPROACH_EASE,
+                }}
+                onMouseEnter={() => activateStage(idx)}
+                onFocus={() => activateStage(idx)}
+                className={`relative flex cursor-default flex-col overflow-hidden border-t bg-[var(--a3-bg)] transition-colors duration-300 focus-visible:outline-offset-[-3px] ${
+                  isExpanded
+                    ? "border-[var(--a3-line)]"
+                    : "border-[var(--a3-ink)]/75"
+                } ${idx < 3 ? "border-r border-[var(--a3-line)]" : ""}`}
+              >
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-0 bg-[var(--a3-ink)] transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                    isActive ? "opacity-100" : "opacity-0"
+                  }`}
+                />
+
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] origin-left transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${STAGE_ACCENTS[idx].bar} ${
+                    isActive ? "scale-x-100" : "scale-x-0"
+                  }`}
+                />
+
+                <div
+                  className={`relative z-10 flex flex-col p-7 transition-opacity duration-300 lg:p-10 ${
+                    isInactivePeer ? "opacity-50" : "opacity-100"
+                  }`}
                 >
-                  {isActive ? (
-                    <motion.div
-                      layoutId={`${ledgerGroupId}-obsidian`}
-                      aria-hidden="true"
+                  <span className="overflow-hidden py-0.5">
+                    <motion.span
+                      initial={reducedMotion ? false : { y: "115%" }}
+                      animate={showStage ? { y: "0%" } : { y: "115%" }}
                       transition={{
-                        type: "spring",
-                        stiffness: 320,
-                        damping: 32,
+                        duration: 0.58,
+                        delay: hasStaircaseSettled ? 0 : idx * 0.08 + 0.14,
+                        ease: CALM_APPROACH_EASE,
                       }}
-                      className="pointer-events-none absolute inset-0 bg-[var(--a3-ink)]"
-                    />
-                  ) : null}
+                      className={`block text-xs tracking-[0.04em] tabular-nums transition-colors duration-300 ${
+                        isActive
+                          ? STAGE_ACCENTS[idx].activeIndex
+                          : "text-[var(--a3-mute)]"
+                      }`}
+                    >
+                      {stage.index}
+                    </motion.span>
+                  </span>
 
-                  {isActive ? (
-                    <motion.div
-                      layoutId={`${ledgerGroupId}-accent`}
-                      aria-hidden="true"
-                      transition={{
-                        type: "spring",
-                        stiffness: 360,
-                        damping: 30,
-                      }}
-                      className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] transition-colors duration-300 ${STAGE_ACCENTS[idx].bar}`}
-                    />
-                  ) : null}
+                  <span className="mt-5 block overflow-hidden py-[0.06em] -my-[0.06em] lg:mt-6">
+                    <motion.h3
+                      initial={reducedMotion ? false : { y: "112%" }}
+                      animate={
+                        showStage
+                          ? {
+                              y: isActive && !reducedMotion ? -3 : 0,
+                            }
+                          : { y: "112%" }
+                      }
+                      transition={
+                        hasStaircaseSettled
+                          ? { type: "spring", stiffness: 360, damping: 28 }
+                          : {
+                              duration: 0.68,
+                              delay: idx * 0.08 + 0.2,
+                              ease: CALM_APPROACH_EASE,
+                            }
+                      }
+                      className={`m-0 font-display text-[clamp(1.65rem,2.3vw,2.25rem)] font-normal leading-[1.06] tracking-[-0.025em] transition-colors duration-300 ${
+                        isActive
+                          ? "text-[var(--a3-on-ink)]"
+                          : "text-[var(--a3-ink)]"
+                      }`}
+                    >
+                      {stage.title}
+                    </motion.h3>
+                  </span>
 
-                  <div
-                    className={`relative z-10 flex flex-1 flex-col justify-between p-7 transition-opacity duration-300 lg:p-10 ${
-                      isInactivePeer ? "opacity-50" : "opacity-100"
+                  <p
+                    className={`m-0 mt-2.5 max-w-[26ch] text-[0.9rem] leading-[1.55] transition-colors duration-300 ${
+                      isActive
+                        ? "text-[var(--a3-on-ink)]/75"
+                        : "text-[var(--a3-soft)]"
                     }`}
                   >
-                    <div className="flex flex-col">
-                      <span className="overflow-hidden py-0.5">
-                        <motion.span
-                          initial={reducedMotion ? false : { y: "115%" }}
-                          animate={showStage ? { y: "0%" } : { y: "115%" }}
-                          transition={{
-                            duration: 0.58,
-                            delay: hasStaircaseSettled ? 0 : idx * 0.08 + 0.14,
-                            ease: CALM_APPROACH_EASE,
-                          }}
-                          className={`block text-xs tracking-[0.04em] tabular-nums transition-colors duration-300 ${
-                            isActive
-                              ? STAGE_ACCENTS[idx].activeIndex
-                              : "text-[var(--a3-mute)]"
-                          }`}
-                        >
-                          {stage.index}
-                        </motion.span>
-                      </span>
+                    {stage.lead}
+                  </p>
+                </div>
 
-                      <span className="mt-5 block overflow-hidden py-[0.06em] -my-[0.06em] lg:mt-6">
-                        <motion.h3
-                          initial={reducedMotion ? false : { y: "112%" }}
-                          animate={
-                            showStage
-                              ? {
-                                  y:
-                                    isActive && !reducedMotion
-                                      ? -3
-                                      : 0,
-                                }
-                              : { y: "112%" }
-                          }
-                          transition={
-                            hasStaircaseSettled
-                              ? { type: "spring", stiffness: 360, damping: 28 }
-                              : {
-                                  duration: 0.68,
-                                  delay: idx * 0.08 + 0.2,
-                                  ease: CALM_APPROACH_EASE,
-                                }
-                          }
-                          className={`m-0 font-display text-[clamp(1.65rem,2.3vw,2.25rem)] font-normal leading-[1.06] tracking-[-0.025em] transition-colors duration-300 ${
-                            isActive
-                              ? "text-[var(--a3-on-ink)]"
-                              : "text-[var(--a3-ink)]"
-                          }`}
-                        >
-                          {stage.title}
-                        </motion.h3>
-                      </span>
-
-                      <p
-                        className={`m-0 mt-2.5 max-w-[26ch] text-[0.9rem] leading-[1.55] transition-colors duration-300 ${
-                          isActive
-                            ? "text-[var(--a3-on-ink)]/75"
-                            : "text-[var(--a3-soft)]"
-                        }`}
-                      >
-                        {stage.lead}
-                      </p>
-                    </div>
-
-                    <div>
-                      <span
-                        className={`block text-[0.6875rem] transition-colors duration-300 ${
-                          isActive
-                            ? "text-[var(--a3-on-ink)]/55"
-                            : "text-[var(--a3-mute)]"
-                        }`}
-                      >
-                        Deliverable
-                      </span>
-                      <span
-                        className={`mt-1 block text-[0.875rem] font-normal tracking-[-0.01em] transition-colors duration-300 ${
-                          isActive
-                            ? "text-[var(--a3-on-ink)]"
-                            : "text-[var(--a3-ink)]"
-                        }`}
-                      >
-                        {stage.milestone}
-                      </span>
-                    </div>
-                  </div>
-                </motion.article>
-              );
-            })}
-          </div>
-        </LayoutGroup>
+                <motion.div
+                  initial={false}
+                  animate={{ y: isExpanded ? COUNTER_UP_Y[idx] : "0%" }}
+                  transition={{
+                    duration: reducedMotion ? 0.01 : 0.48,
+                    ease: CALM_APPROACH_EASE,
+                  }}
+                  className={`pointer-events-none absolute inset-0 z-10 flex flex-col justify-end p-7 transition-opacity duration-300 lg:p-10 ${
+                    isInactivePeer ? "opacity-50" : "opacity-100"
+                  }`}
+                >
+                  <span
+                    className={`block text-[0.6875rem] transition-colors duration-300 ${
+                      isActive
+                        ? "text-[var(--a3-on-ink)]/55"
+                        : "text-[var(--a3-mute)]"
+                    }`}
+                  >
+                    Deliverable
+                  </span>
+                  <span
+                    className={`mt-1 block text-[0.875rem] font-normal tracking-[-0.01em] transition-colors duration-300 ${
+                      isActive
+                        ? "text-[var(--a3-on-ink)]"
+                        : "text-[var(--a3-ink)]"
+                    }`}
+                  >
+                    {stage.milestone}
+                  </span>
+                </motion.div>
+              </motion.article>
+            );
+          })}
+        </div>
       </div>
 
       <div

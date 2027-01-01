@@ -22,6 +22,8 @@ interface WaterRippleWebGLProps {
   hoveredIndex?: number | null;
   litEnabled?: boolean;
   enabled: boolean;
+  active?: boolean;
+  onReadyChange?: (ready: boolean) => void;
   darkSrc: string;
   litSrc: string;
   className?: string;
@@ -31,7 +33,6 @@ interface WaterRippleWebGLProps {
 const SIM_W = 192;
 const SIM_H = 54;
 const SIM_SIZE = SIM_W * SIM_H;
-const WATER_TOP_RATIO = 0.7463;
 const DAMPING = 0.976;
 const WAVE_C2 = 0.21;
 const BAY_COUNT = 7;
@@ -110,21 +111,6 @@ function compileShader(
   return shader;
 }
 
-function cropWaterCanvas(img: HTMLImageElement): HTMLCanvasElement {
-  const sy = Math.floor(img.height * WATER_TOP_RATIO);
-  const sh = Math.max(1, img.height - sy);
-  const tw = Math.min(2048, img.width);
-  const th = Math.max(1, Math.round(sh * (tw / img.width)));
-  const off = document.createElement("canvas");
-  off.width = tw;
-  off.height = th;
-  const ctx = off.getContext("2d");
-  if (ctx) {
-    ctx.drawImage(img, 0, sy, img.width, sh, 0, 0, tw, th);
-  }
-  return off;
-}
-
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -147,6 +133,8 @@ export function WaterRippleWebGL({
   hoveredIndex = null,
   litEnabled = true,
   enabled,
+  active = true,
+  onReadyChange,
   darkSrc,
   litSrc,
   className,
@@ -154,6 +142,9 @@ export function WaterRippleWebGL({
 }: WaterRippleWebGLProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
+  const [contextEpoch, setContextEpoch] = useState(0);
+  const onReadyChangeRef = useRef(onReadyChange);
+  onReadyChangeRef.current = onReadyChange;
 
   const currRef = useRef<Float32Array>(new Float32Array(SIM_SIZE));
   const prevRef = useRef<Float32Array>(new Float32Array(SIM_SIZE));
@@ -166,6 +157,7 @@ export function WaterRippleWebGL({
   const hoveredIndexRef = useRef(hoveredIndex);
   const litEnabledRef = useRef(litEnabled);
   const enabledRef = useRef(enabled);
+  const activeRef = useRef(active);
   const darkToneRef = useRef(1.0);
   const rafIdRef = useRef(0);
   const lastFrameTimeRef = useRef(0);
@@ -181,6 +173,7 @@ export function WaterRippleWebGL({
   hoveredIndexRef.current = hoveredIndex;
   litEnabledRef.current = litEnabled;
   enabledRef.current = enabled;
+  activeRef.current = active;
 
   if (!initializedWeightsRef.current) {
     initializedWeightsRef.current = true;
@@ -199,8 +192,32 @@ export function WaterRippleWebGL({
   }
 
   useEffect(() => {
+    onReadyChangeRef.current?.(ready);
+  }, [ready]);
+
+  useEffect(() => {
+    return () => {
+      onReadyChangeRef.current?.(false);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!active) {
+      if (rafIdRef.current !== 0) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = 0;
+      }
+      lastFrameTimeRef.current = 0;
+      return;
+    }
     wakeRef.current?.();
-  }, [activeIndex, hoveredIndex, litEnabled]);
+  }, [active]);
+
+  useEffect(() => {
+    if (active) {
+      wakeRef.current?.();
+    }
+  }, [activeIndex, hoveredIndex, litEnabled, active]);
 
   useEffect(() => {
     if (!enabled) {
@@ -218,7 +235,7 @@ export function WaterRippleWebGL({
       stencil: false,
       powerPreference: "low-power",
     });
-    if (!gl) return;
+    if (!gl || gl.isContextLost()) return;
 
     const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SRC);
     const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAG_SRC);
@@ -306,7 +323,29 @@ export function WaterRippleWebGL({
     darkToneRef.current = getThemeDarkTone();
 
     let disposed = false;
+    let contextLost = false;
     let texturesUploaded = false;
+
+    const handleContextLost = (event: Event) => {
+      event.preventDefault();
+      contextLost = true;
+      texturesUploaded = false;
+      if (rafIdRef.current !== 0) {
+        cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = 0;
+      }
+      lastFrameTimeRef.current = 0;
+      setReady(false);
+    };
+
+    const handleContextRestored = () => {
+      if (!disposed) {
+        setContextEpoch((prev) => prev + 1);
+      }
+    };
+
+    canvas.addEventListener("webglcontextlost", handleContextLost, false);
+    canvas.addEventListener("webglcontextrestored", handleContextRestored, false);
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -322,7 +361,7 @@ export function WaterRippleWebGL({
     };
 
     const renderTick = (now: number) => {
-      if (disposed || !texturesUploaded) {
+      if (disposed || contextLost || !texturesUploaded || !activeRef.current) {
         rafIdRef.current = 0;
         return;
       }
@@ -449,7 +488,9 @@ export function WaterRippleWebGL({
     };
 
     const wake = () => {
-      if (disposed || !texturesUploaded) return;
+      if (disposed || contextLost || !texturesUploaded || !activeRef.current) {
+        return;
+      }
       if (rafIdRef.current === 0) {
         lastFrameTimeRef.current = 0;
         rafIdRef.current = requestAnimationFrame(renderTick);
@@ -475,9 +516,7 @@ export function WaterRippleWebGL({
 
     Promise.all([loadImage(darkSrc), loadImage(litSrc)])
       .then(([darkImg, litImg]) => {
-        if (disposed) return;
-        const darkCrop = cropWaterCanvas(darkImg);
-        const litCrop = cropWaterCanvas(litImg);
+        if (disposed || contextLost || gl.isContextLost()) return;
 
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
         gl.activeTexture(gl.TEXTURE0);
@@ -485,10 +524,10 @@ export function WaterRippleWebGL({
         gl.texImage2D(
           gl.TEXTURE_2D,
           0,
-          gl.RGBA,
-          gl.RGBA,
+          gl.RGB,
+          gl.RGB,
           gl.UNSIGNED_BYTE,
-          darkCrop
+          darkImg
         );
 
         gl.activeTexture(gl.TEXTURE1);
@@ -496,10 +535,10 @@ export function WaterRippleWebGL({
         gl.texImage2D(
           gl.TEXTURE_2D,
           0,
-          gl.RGBA,
-          gl.RGBA,
+          gl.RGB,
+          gl.RGB,
           gl.UNSIGNED_BYTE,
-          litCrop
+          litImg
         );
 
         texturesUploaded = true;
@@ -509,6 +548,7 @@ export function WaterRippleWebGL({
         gl.uniform1f(uDarkTone, darkToneRef.current);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         setReady(true);
+        wake();
       })
       .catch(() => {
         if (!disposed) setReady(false);
@@ -517,28 +557,36 @@ export function WaterRippleWebGL({
     return () => {
       disposed = true;
       wakeRef.current = null;
+      canvas.removeEventListener("webglcontextlost", handleContextLost, false);
+      canvas.removeEventListener(
+        "webglcontextrestored",
+        handleContextRestored,
+        false
+      );
       if (rafIdRef.current !== 0) {
         cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = 0;
       }
       ro.disconnect();
       themeObserver.disconnect();
-      gl.deleteTexture(texDark);
-      gl.deleteTexture(texLit);
-      gl.deleteTexture(texSim);
-      gl.deleteBuffer(buf);
-      gl.deleteProgram(program);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
+      if (!contextLost && !gl.isContextLost()) {
+        gl.deleteTexture(texDark);
+        gl.deleteTexture(texLit);
+        gl.deleteTexture(texSim);
+        gl.deleteBuffer(buf);
+        gl.deleteProgram(program);
+        gl.deleteShader(vs);
+        gl.deleteShader(fs);
+      }
       setReady(false);
     };
-  }, [enabled, darkSrc, litSrc]);
+  }, [enabled, darkSrc, litSrc, contextEpoch]);
 
   useImperativeHandle(
     ref,
     () => ({
       disturb(normX: number, normY: number, strength = 0.28, radius = 2.4) {
-        if (!enabledRef.current) return;
+        if (!enabledRef.current || !activeRef.current) return;
         const cx = Math.max(2, Math.min(SIM_W - 3, normX * (SIM_W - 1)));
         const cy = Math.max(2, Math.min(SIM_H - 3, normY * (SIM_H - 1)));
         const curr = currRef.current;

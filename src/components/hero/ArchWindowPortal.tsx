@@ -60,7 +60,7 @@ export function computeArchLayout(W: number, H: number): ArchLayout {
     mode = "mobile";
     const topSafe = Math.max(106, Math.min(126, H * 0.135));
     const botSafe = Math.max(242, Math.min(286, H * 0.335));
-    const availH = Math.max(200, H - topSafe - botSafe);
+    const availH = Math.max(80, H - topSafe - botSafe);
     const maxArchH = availH * 0.88;
     const maxArchW = Math.min(276, Math.max(180, W * 0.64));
     baseW = Math.min(maxArchW, maxArchH * ASPECT);
@@ -71,7 +71,7 @@ export function computeArchLayout(W: number, H: number): ArchLayout {
     mode = "tablet";
     const topSafe = Math.max(182, Math.min(224, H * 0.205));
     const botSafe = Math.max(138, Math.min(215, W * 0.21));
-    const availH = Math.max(220, H - topSafe - botSafe);
+    const availH = Math.max(80, H - topSafe - botSafe);
     const maxArchH = availH * 0.84;
     const maxArchW = Math.min(316, Math.max(200, W * 0.37));
     baseW = Math.min(maxArchW, maxArchH * ASPECT);
@@ -85,7 +85,7 @@ export function computeArchLayout(W: number, H: number): ArchLayout {
       148,
       Math.min(265, Math.min(W * 0.165, H * 0.26))
     );
-    const availH = Math.max(200, H - topSafe - botSafe);
+    const availH = Math.max(80, H - topSafe - botSafe);
     const maxArchH = availH * 0.88;
     const maxArchW = Math.min(340, Math.max(196, Math.min(W, 1680) * 0.205));
     baseW = Math.min(maxArchW, maxArchH * ASPECT);
