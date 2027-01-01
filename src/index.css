@@ -34,6 +34,16 @@
   /* Subtle architectural wing surface (Services Studio Floorplan) */
   --a3-floor-wing: #e5e2d9;
 
+  /* Pale atmospheric overcast sky tokens (Our Services colonnade stage) */
+  --a3-sky-top: #ececeb;
+  --a3-sky-mid: #e6e6e4;
+  --a3-sky-bot: #dcdcd9;
+  --a3-pool-0: #858f88;
+  --a3-pool-1: #6b746f;
+  --a3-pool-2: #454d49;
+  --a3-pool-3: #2e3533;
+  --a3-pool-4: #131918;
+
   /* 85/15 Tri-Accent Signal Tokens (strict WCAG AA/AAA contrast per surface) */
   --a3-vermilion: #ff3b1d;
   --a3-vermilion-ink: #c6230a;
@@ -81,6 +91,15 @@
   --a3-quiet-type-shadow: 0 -1px 0 rgba(0, 0, 0, 0.65);
 
   --a3-floor-wing: #141418;
+
+  --a3-sky-top: #1a1c21;
+  --a3-sky-mid: #14161a;
+  --a3-sky-bot: #0e1013;
+  --a3-pool-0: #5c635f;
+  --a3-pool-1: #4a504d;
+  --a3-pool-2: #2f3532;
+  --a3-pool-3: #1e2322;
+  --a3-pool-4: #0b0f0e;
 
   --a3-vermilion: #ff4f33;
   --a3-vermilion-ink: #ff6952;
@@ -259,8 +278,75 @@
   opacity: 0.6;
 }
 
+[data-theme="dark"] .a3-services-building-dark {
+  filter: brightness(0.76) contrast(1.06);
+}
+
+[data-theme="dark"] .a3-services-water-dark {
+  filter: brightness(0.72);
+}
+
+@keyframes a3-concrete-light {
+  0% {
+    transform: translate3d(-18%, 0, 0) skewX(-16deg);
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.38;
+  }
+  100% {
+    transform: translate3d(28%, 0, 0) skewX(-16deg);
+    opacity: 0.2;
+  }
+}
+
+.a3-concrete-light {
+  animation: a3-concrete-light 16s ease-in-out infinite alternate;
+}
+
+@keyframes a3-bay-breathe {
+  0% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.a3-bay-breathe {
+  animation: a3-bay-breathe 5.8s ease-in-out infinite alternate;
+}
+
+.a3-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.a3-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.a3-services-wall-mask {
+  -webkit-mask-image: url('/images/building-dark.png');
+  mask-image: url('/images/building-dark.png');
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .a3-concrete-light {
+    animation: none;
+    display: none;
+  }
+  .a3-bay-breathe {
+    animation: none;
+    opacity: 1;
   }
 }

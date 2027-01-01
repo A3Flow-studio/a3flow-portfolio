@@ -1,393 +1,984 @@
-import { ArrowUpRight } from "lucide-react";
 import {
   AnimatePresence,
+  LayoutGroup,
   motion,
+  useInView,
   useMotionValueEvent,
   useScroll,
-  useTransform,
 } from "motion/react";
-import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  SERVICES_CONTENT,
-  type ServiceItem,
-  type ServicePillarId,
-} from "../../data/a3flowContent";
+  type KeyboardEvent,
+  type PointerEvent,
+  type TouchEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useMediaQuery, useReducedMotion } from "../../lib/motion";
 import { useSmoothScroll } from "../layout/SmoothScrollProvider";
-import { STUDIO_EASE } from "../ui/MotionPrimitives";
+import {
+  type WaterBayBound,
+  WaterRippleWebGL,
+  type WaterRippleWebGLHandle,
+} from "../services/WaterRippleWebGL";
 
-const JUMP_STOPS = [0.04, 0.5, 0.96] as const;
-
-const PILLAR_ACCENTS: Record<
-  ServicePillarId,
-  { badge: string; arrow: string; rail: string }
-> = {
-  "product-web": {
-    badge: "bg-[var(--a3-cobalt)] text-[var(--a3-cobalt-on)]",
-    arrow: "text-[var(--a3-cobalt-ink)]",
-    rail: "bg-[var(--a3-cobalt)]",
-  },
-  "systems-ai": {
-    badge: "bg-[var(--a3-vermilion)] text-[var(--a3-vermilion-on)]",
-    arrow: "text-[var(--a3-vermilion-ink)]",
-    rail: "bg-[var(--a3-vermilion)]",
-  },
-  "interactive-tech": {
-    badge: "bg-[var(--a3-lime)] text-[var(--a3-lime-on)]",
-    arrow: "text-[var(--a3-lime-ink)]",
-    rail: "bg-[var(--a3-ink)]",
-  },
-};
-
-function getServicesByPillar(pillarId: ServicePillarId): ServiceItem[] {
-  return SERVICES_CONTENT.items.filter((item) => item.pillarId === pillarId);
+interface ServiceChapter {
+  id: string;
+  index: string;
+  title: string;
+  mobileLines: readonly [string, string];
+  description: string;
+  center: number;
+  clipLeft: number;
+  clipRight: number;
 }
 
-function lerp3(p: number, v0: number, v1: number, v2: number): number {
-  const clamped = Math.max(0, Math.min(1, p));
-  if (clamped <= 0.5) {
-    return v0 + (v1 - v0) * (clamped / 0.5);
-  }
-  return v1 + (v2 - v1) * ((clamped - 0.5) / 0.5);
+const SERVICE_CHAPTERS: readonly ServiceChapter[] = [
+  {
+    id: "ui-ux-systems",
+    index: "01",
+    title: "UI/UX & Design Systems",
+    mobileLines: ["UI/UX &", "Design Systems"],
+    description:
+      "Interfaces and design systems shaped for clarity and engineering speed.",
+    center: 13.83,
+    clipLeft: 7.8,
+    clipRight: 19.85,
+  },
+  {
+    id: "web-platforms",
+    index: "02",
+    title: "Web Platforms",
+    mobileLines: ["Web", "Platforms"],
+    description:
+      "Websites and web applications, designed and engineered as one piece.",
+    center: 25.89,
+    clipLeft: 19.85,
+    clipRight: 31.91,
+  },
+  {
+    id: "mobile-apps",
+    index: "03",
+    title: "Mobile Apps",
+    mobileLines: ["Mobile", "Apps"],
+    description:
+      "iOS and Android applications built around touch, speed, and everyday calm.",
+    center: 37.94,
+    clipLeft: 31.91,
+    clipRight: 43.97,
+  },
+  {
+    id: "saas-systems",
+    index: "04",
+    title: "SaaS & Custom Systems",
+    mobileLines: ["SaaS &", "Custom Systems"],
+    description:
+      "Dashboards, internal tools, and custom extensions built for daily load.",
+    center: 50.0,
+    clipLeft: 43.97,
+    clipRight: 56.03,
+  },
+  {
+    id: "ai-automation",
+    index: "05",
+    title: "AI & Automation",
+    mobileLines: ["AI &", "Automation"],
+    description:
+      "Applied AI workflows and integrations that remove repetitive manual work.",
+    center: 62.03,
+    clipLeft: 56.03,
+    clipRight: 68.06,
+  },
+  {
+    id: "motion-3d-web",
+    index: "06",
+    title: "Motion & 3D Web",
+    mobileLines: ["Motion &", "3D Web"],
+    description:
+      "Fluid UI choreography and lightweight 3D crafted for 60fps browsers.",
+    center: 74.09,
+    clipLeft: 68.06,
+    clipRight: 80.12,
+  },
+  {
+    id: "game-interactive",
+    index: "07",
+    title: "Game & Interactive Web",
+    mobileLines: ["Game &", "Interactive Web"],
+    description:
+      "Playful real-time browser experiences with crisp loops and feedback.",
+    center: 86.15,
+    clipLeft: 80.12,
+    clipRight: 92.2,
+  },
+];
+
+const TOTAL_SERVICES = SERVICE_CHAPTERS.length;
+const CINEMA_EASE = [0.22, 1, 0.36, 1] as const;
+
+const BUILDING_DARK_SRC = "/images/building-dark.png";
+const BUILDING_LIT_SRC = "/images/building-lit.png";
+const WATER_DARK_SRC = "/images/water-dark.png";
+const WATER_LIT_SRC = "/images/water-lit.png";
+const GRAIN_TILE_SRC = "/images/film-grain-tile.png";
+
+const BAY_BOUNDS: readonly WaterBayBound[] = SERVICE_CHAPTERS.map((s) => ({
+  clipLeft: s.clipLeft,
+  clipRight: s.clipRight,
+  center: s.center,
+}));
+
+function SplitServiceTitle({
+  lines,
+  reducedMotion,
+}: {
+  lines: readonly string[];
+  reducedMotion: boolean;
+}) {
+  let globalCharIndex = 0;
+
+  return (
+    <span className="block select-none">
+      {lines.map((line, lineIdx) => {
+        const words = line.split(" ");
+        return (
+          <span key={`${line}-${lineIdx}`} className="block">
+            {words.map((word, wordIdx) => {
+              const chars = Array.from(word);
+              return (
+                <span
+                  key={`${word}-${wordIdx}`}
+                  className="inline-flex whitespace-nowrap [margin-right:0.24em] last:[margin-right:0]"
+                >
+                  {chars.map((char, cIdx) => {
+                    const idx = globalCharIndex++;
+                    return (
+                      <span
+                        key={`${char}-${idx}-${cIdx}`}
+                        className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] pt-[0.06em] -mt-[0.06em]"
+                      >
+                        <motion.span
+                          className="inline-block will-change-transform"
+                          initial={
+                            reducedMotion
+                              ? { opacity: 0, y: "0%" }
+                              : { opacity: 0, y: "106%" }
+                          }
+                          animate={{ opacity: 1, y: "0%" }}
+                          exit={
+                            reducedMotion
+                              ? { opacity: 0, y: "0%" }
+                              : { opacity: 0, y: "-90%" }
+                          }
+                          transition={
+                            reducedMotion
+                              ? { duration: 0.24, ease: "easeOut" }
+                              : {
+                                  y: {
+                                    duration: 0.85,
+                                    delay: 0.06 + idx * 0.016,
+                                    ease: CINEMA_EASE,
+                                  },
+                                  opacity: {
+                                    duration: 0.56,
+                                    delay: 0.04 + idx * 0.016,
+                                    ease: CINEMA_EASE,
+                                  },
+                                }
+                          }
+                        >
+                          {char}
+                        </motion.span>
+                      </span>
+                    );
+                  })}
+                </span>
+              );
+            })}
+          </span>
+        );
+      })}
+    </span>
+  );
 }
 
-function ServicesCinemaStage() {
-  const { handleAnchor } = useSmoothScroll();
+function ServicesColonnadeStage() {
+  const { scrollToY } = useSmoothScroll();
+  const reducedMotion = useReducedMotion();
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+  const isFineHover = useMediaQuery("(hover: hover) and (pointer: fine)");
+  const isTablet = useMediaQuery("(min-width: 640px) and (max-width: 1023px)");
+  const waterRipplesEnabled = isDesktop && isFineHover && !reducedMotion;
+
   const runwayRef = useRef<HTMLDivElement>(null);
-  const [activeIndex, setActiveIndex] = useState<0 | 1 | 2>(0);
-  const [hoveredServiceId, setHoveredServiceId] = useState<string | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const mobileTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const desktopTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const isManualJumpRef = useRef(false);
+  const waterRippleRef = useRef<WaterRippleWebGLHandle>(null);
+  const prevBayIndexRef = useRef<number | null>(null);
+
+  const [activeIndex, setActiveIndex] = useState(1);
+  const [hoveredBayIndex, setHoveredBayIndex] = useState<number | null>(null);
+  const [bayIgnited, setBayIgnited] = useState(reducedMotion);
+  const activeIndexRef = useRef(activeIndex);
+  activeIndexRef.current = activeIndex;
+
+  const inView = useInView(stageRef, { once: true, amount: 0.16 });
+  const entered = inView || reducedMotion;
 
   const { scrollYProgress } = useScroll({
     target: runwayRef,
     offset: ["start start", "end end"],
   });
 
+  useEffect(() => {
+    if (reducedMotion) {
+      setBayIgnited(true);
+      return;
+    }
+    if (!entered || bayIgnited) return;
+    const timerId = window.setTimeout(() => {
+      setBayIgnited(true);
+      if (waterRipplesEnabled) {
+        waterRippleRef.current?.disturb(
+          SERVICE_CHAPTERS[activeIndexRef.current].center / 100,
+          0.24,
+          0.58,
+          3.0
+        );
+      }
+    }, 520);
+    return () => window.clearTimeout(timerId);
+  }, [entered, bayIgnited, reducedMotion, waterRipplesEnabled]);
+
+  useEffect(() => {
+    if (!isDesktop || !isFineHover) {
+      setHoveredBayIndex(null);
+    }
+  }, [isDesktop, isFineHover]);
+
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    const next: 0 | 1 | 2 = latest < 0.34 ? 0 : latest < 0.68 ? 1 : 2;
-    setActiveIndex((prev) => (prev === next ? prev : next));
+    if (reducedMotion || isManualJumpRef.current) return;
+    const clamped = Math.max(0, Math.min(0.9999, latest));
+    const nextIdx = Math.min(
+      TOTAL_SERVICES - 1,
+      Math.floor(clamped * TOTAL_SERVICES)
+    );
+    setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx));
   });
 
   useEffect(() => {
-    setHoveredServiceId(null);
-  }, [activeIndex]);
+    const btn = mobileTabRefs.current[activeIndex];
+    if (!btn) return;
+    const parent = btn.parentElement;
+    if (!parent || parent.scrollWidth <= parent.clientWidth + 4) return;
+    const targetLeft =
+      btn.offsetLeft - parent.clientWidth * 0.5 + btn.offsetWidth * 0.5;
+    parent.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  }, [activeIndex, reducedMotion]);
 
-  // Breathing GPU-composited clip-path aperture:
-  // 01 Product & Web (tall portrait) -> 02 Systems & AI (balanced landscape) -> 03 Interactive Tech (widescreen cinema)
-  const apertureClip = useTransform(scrollYProgress, (p) => {
-    const y = lerp3(p, 0, 6, 15);
-    const x = lerp3(p, 14, 3, 0);
-    return `inset(${y.toFixed(2)}% ${x.toFixed(2)}% ${y.toFixed(2)}% ${x.toFixed(2)}%)`;
-  });
+  useEffect(() => {
+    if (prevBayIndexRef.current === null) {
+      prevBayIndexRef.current = activeIndex;
+      return;
+    }
+    if (prevBayIndexRef.current !== activeIndex) {
+      prevBayIndexRef.current = activeIndex;
+      if (waterRipplesEnabled && bayIgnited) {
+        waterRippleRef.current?.disturb(
+          SERVICE_CHAPTERS[activeIndex].center / 100,
+          0.24,
+          0.62,
+          3.0
+        );
+      }
+    }
+  }, [activeIndex, waterRipplesEnabled, bayIgnited]);
 
-  // Smooth cross-fades and subtle scale settle across all 3 plates
-  const plate1Opacity = useTransform(scrollYProgress, [0, 0.28, 0.42], [1, 1, 0]);
-  const plate1Scale = useTransform(scrollYProgress, [0, 0.42], [1, 1.08]);
+  const handleStageWaterPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (!waterRipplesEnabled) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
 
-  const plate2Opacity = useTransform(
-    scrollYProgress,
-    [0.26, 0.42, 0.62, 0.78],
-    [0, 1, 1, 0]
+    const nx = (event.clientX - rect.left) / rect.width;
+    const ny = (event.clientY - rect.top) / rect.height;
+    if (ny < 0.7463 || ny > 1 || nx < 0 || nx > 1) {
+      waterRippleRef.current?.resetPointer();
+      return;
+    }
+
+    waterRippleRef.current?.disturb(nx, (ny - 0.7463) / 0.2537, 0.26, 2.2);
+  };
+
+  const handleStageWaterPointerLeave = () => {
+    waterRippleRef.current?.resetPointer();
+    setHoveredBayIndex(null);
+  };
+
+  const handleStageWaterPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!waterRipplesEnabled) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    const nx = (event.clientX - rect.left) / rect.width;
+    const ny = (event.clientY - rect.top) / rect.height;
+    if (ny < 0.7463 || ny > 1 || nx < 0 || nx > 1) return;
+
+    waterRippleRef.current?.disturb(nx, (ny - 0.7463) / 0.2537, 0.95, 3.4);
+  };
+
+  const jumpToService = useCallback(
+    (idx: number) => {
+      const clampedIdx = Math.max(0, Math.min(TOTAL_SERVICES - 1, idx));
+      setActiveIndex(clampedIdx);
+
+      if (reducedMotion) return;
+      const el = runwayRef.current;
+      if (!el) return;
+
+      const scrollable = Math.max(0, el.offsetHeight - window.innerHeight);
+      const runwayTop = el.getBoundingClientRect().top + window.scrollY;
+      const stopFraction = (clampedIdx + 0.5) / TOTAL_SERVICES;
+      const targetTop = runwayTop + stopFraction * scrollable;
+
+      isManualJumpRef.current = true;
+      scrollToY(targetTop);
+      window.setTimeout(() => {
+        isManualJumpRef.current = false;
+      }, 950);
+    },
+    [reducedMotion, scrollToY]
   );
-  const plate2Scale = useTransform(scrollYProgress, [0.26, 0.78], [1.09, 1]);
 
-  const plate3Opacity = useTransform(scrollYProgress, [0.62, 0.78, 1], [0, 1, 1]);
-  const plate3Scale = useTransform(scrollYProgress, [0.62, 1], [1.09, 1]);
+  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    const touch = event.touches[0];
+    if (!touch) return;
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
 
-  const scrollToPillar = useCallback((idx: 0 | 1 | 2) => {
-    const el = runwayRef.current;
-    if (!el) return;
-    const scrollable = Math.max(0, el.offsetHeight - window.innerHeight);
-    const runwayTop = el.getBoundingClientRect().top + window.scrollY;
-    const targetTop = runwayTop + JUMP_STOPS[idx] * scrollable;
-    window.scrollTo({ top: targetTop, behavior: "smooth" });
-  }, []);
+  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start) return;
+    const touch = event.changedTouches[0];
+    if (!touch) return;
 
-  const [pillarProductWeb, pillarSystemsAi, pillarInteractive] =
-    SERVICES_CONTENT.pillars;
-  const activePillar = SERVICES_CONTENT.pillars[activeIndex];
-  const activeItems = getServicesByPillar(activePillar.id);
-  const activeWhisper =
-    activeItems.find((item) => item.id === hoveredServiceId)?.description ??
-    activePillar.summary;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0 && activeIndex < TOTAL_SERVICES - 1) {
+        jumpToService(activeIndex + 1);
+      } else if (dx > 0 && activeIndex > 0) {
+        jumpToService(activeIndex - 1);
+      }
+    }
+  };
+
+  const handleTabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    idx: number,
+    refList: Array<HTMLButtonElement | null>
+  ) => {
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      const next = (idx + 1) % TOTAL_SERVICES;
+      jumpToService(next);
+      refList[next]?.focus();
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      const prev = (idx - 1 + TOTAL_SERVICES) % TOTAL_SERVICES;
+      jumpToService(prev);
+      refList[prev]?.focus();
+    }
+  };
+
+  const activeService = SERVICE_CHAPTERS[activeIndex];
+  const hoveredService =
+    isDesktop &&
+    isFineHover &&
+    bayIgnited &&
+    hoveredBayIndex !== null &&
+    hoveredBayIndex !== activeIndex
+      ? SERVICE_CHAPTERS[hoveredBayIndex]
+      : null;
+
+  const mobileScale = isTablet ? 1.65 : 2.4;
+  const minCenterPct = 50 / mobileScale;
+  const maxCenterPct = 100 - minCenterPct;
+  const clampedCenter = Math.max(
+    minCenterPct,
+    Math.min(maxCenterPct, activeService.center)
+  );
+
+  const renderArchitecturalArtwork = (interactiveDoorways: boolean) => (
+    <div className="relative size-full">
+      <motion.div
+        initial={reducedMotion ? false : { opacity: 0 }}
+        animate={{ opacity: entered ? 1 : 0 }}
+        transition={{ duration: 0.9, delay: 0.08, ease: CINEMA_EASE }}
+        className="pointer-events-none absolute inset-0"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-[50vw] top-[74.65%] h-[25.35%]"
+          style={{
+            background:
+              "linear-gradient(180deg, var(--a3-pool-0) 0%, var(--a3-pool-1) 13%, var(--a3-pool-2) 41%, var(--a3-pool-3) 68%, var(--a3-pool-4) 100%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-x-[50vw] top-full h-[40svh] bg-[var(--a3-pool-4)]"
+        />
+
+        <img
+          src={WATER_DARK_SRC}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="a3-services-water-dark pointer-events-none absolute inset-0 size-full object-fill"
+        />
+
+        {bayIgnited ? (
+          <AnimatePresence mode="sync" initial={false}>
+            <motion.div
+              key={`water-${activeService.id}`}
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={
+                reducedMotion
+                  ? { duration: 0.24, ease: "easeOut" }
+                  : { duration: 0.85, ease: CINEMA_EASE }
+              }
+              style={{
+                clipPath: `inset(0% ${(100 - activeService.clipRight).toFixed(2)}% 0% ${activeService.clipLeft.toFixed(2)}%)`,
+              }}
+              className="pointer-events-none absolute inset-0 will-change-[opacity]"
+            >
+              <img
+                src={WATER_LIT_SRC}
+                alt=""
+                draggable={false}
+                className="absolute inset-0 size-full object-fill"
+              />
+            </motion.div>
+          </AnimatePresence>
+        ) : null}
+
+        <AnimatePresence>
+          {hoveredService ? (
+            <motion.div
+              key={`water-hover-${hoveredService.id}`}
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 0.28 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.45, ease: CINEMA_EASE }}
+              style={{
+                clipPath: `inset(0% ${(100 - hoveredService.clipRight).toFixed(2)}% 0% ${hoveredService.clipLeft.toFixed(2)}%)`,
+              }}
+              className="pointer-events-none absolute inset-0 will-change-[opacity]"
+            >
+              <img
+                src={WATER_LIT_SRC}
+                alt=""
+                draggable={false}
+                className="absolute inset-0 size-full object-fill"
+              />
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
+      </motion.div>
+
+      <div
+        style={{ clipPath: "inset(0% 0% 25.37% 0%)" }}
+        className="pointer-events-none absolute inset-0"
+      >
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: 28 }}
+          animate={{ opacity: entered ? 1 : 0, y: entered ? 0 : 28 }}
+          transition={{ duration: 1.05, ease: CINEMA_EASE }}
+          className="relative size-full will-change-[transform,opacity]"
+        >
+          <img
+            src={BUILDING_DARK_SRC}
+            alt="Minimalist brutalist concrete pavilion with seven recessed doorways"
+            draggable={false}
+            className="a3-services-building-dark pointer-events-none absolute inset-0 size-full object-fill"
+          />
+
+          <AnimatePresence mode="sync">
+            {bayIgnited ? (
+              <motion.div
+                key={`bldg-${activeService.id}`}
+                aria-hidden="true"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={
+                  reducedMotion
+                    ? { duration: 0.24, ease: "easeOut" }
+                    : { duration: 0.85, ease: CINEMA_EASE }
+                }
+                style={{
+                  clipPath: `inset(0% ${(100 - activeService.clipRight).toFixed(2)}% 0% ${activeService.clipLeft.toFixed(2)}%)`,
+                }}
+                className="pointer-events-none absolute inset-0 will-change-[opacity]"
+              >
+                <img
+                  src={BUILDING_LIT_SRC}
+                  alt=""
+                  draggable={false}
+                  className={`absolute inset-0 size-full object-fill ${
+                    reducedMotion ? "" : "a3-bay-breathe"
+                  }`}
+                />
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {hoveredService ? (
+              <motion.div
+                key={`bldg-hover-${hoveredService.id}`}
+                aria-hidden="true"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 0.28 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.45, ease: CINEMA_EASE }}
+                style={{
+                  clipPath: `inset(0% ${(100 - hoveredService.clipRight).toFixed(2)}% 0% ${hoveredService.clipLeft.toFixed(2)}%)`,
+                }}
+                className="pointer-events-none absolute inset-0 will-change-[opacity]"
+              >
+                <img
+                  src={BUILDING_LIT_SRC}
+                  alt=""
+                  draggable={false}
+                  className="absolute inset-0 size-full object-fill"
+                />
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+
+          <AnimatePresence>
+            {bayIgnited ? (
+              <motion.div
+                key={`spill-${activeService.id}`}
+                aria-hidden="true"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.85, ease: CINEMA_EASE }}
+                style={{
+                  left: `${activeService.center - 4.5}%`,
+                  width: "9%",
+                  top: "73.2%",
+                  height: "2.2%",
+                  background:
+                    "radial-gradient(ellipse 65% 100% at 50% 50%, rgba(255, 214, 146, 0.34) 0%, rgba(255, 198, 118, 0.1) 55%, transparent 100%)",
+                }}
+                className={`pointer-events-none absolute mix-blend-screen ${
+                  reducedMotion ? "" : "a3-bay-breathe"
+                }`}
+              />
+            ) : null}
+          </AnimatePresence>
+
+          {!reducedMotion ? (
+            <div
+              aria-hidden="true"
+              className="a3-services-wall-mask pointer-events-none absolute inset-0 overflow-hidden"
+            >
+              <div
+                className="a3-concrete-light absolute -inset-y-1/4 left-0 w-1/2 mix-blend-soft-light"
+                style={{
+                  background:
+                    "linear-gradient(90deg, transparent 0%, rgba(255,252,244,0.44) 48%, rgba(255,252,244,0.06) 76%, transparent 100%)",
+                }}
+              />
+            </div>
+          ) : null}
+        </motion.div>
+      </div>
+
+      {interactiveDoorways ? (
+        <div className="pointer-events-none absolute inset-0 z-20">
+          {SERVICE_CHAPTERS.map((service, idx) => (
+            <button
+              key={service.id}
+              type="button"
+              tabIndex={-1}
+              aria-label={`Illuminate ${service.title}`}
+              onMouseEnter={() => {
+                if (isDesktop && isFineHover) setHoveredBayIndex(idx);
+              }}
+              onMouseLeave={() =>
+                setHoveredBayIndex((prev) => (prev === idx ? null : prev))
+              }
+              onClick={() => jumpToService(idx)}
+              style={{
+                left: `${service.clipLeft}%`,
+                width: `${(service.clipRight - service.clipLeft).toFixed(2)}%`,
+                top: "40%",
+                height: "35%",
+              }}
+              className="pointer-events-auto absolute cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-none"
+            />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
 
   return (
-    <div ref={runwayRef} className="relative h-[310svh]">
-      <div className="sticky top-0 flex h-svh min-h-[680px] w-full flex-col justify-between overflow-hidden px-[5vw] py-10 lg:py-14">
-        <div className="grid flex-1 grid-cols-12 items-center gap-6">
-          {/* Left Margin: Live Counter + Vertical Chapter Rail */}
-          <div className="col-span-3 flex flex-col items-start justify-center gap-6">
-            <span
-              className={`inline-flex items-center px-2.5 py-1 text-xs font-medium tracking-[0.06em] tabular-nums transition-colors duration-300 ${PILLAR_ACCENTS[activePillar.id].badge}`}
+    <div
+      ref={runwayRef}
+      className={
+        reducedMotion
+          ? "relative min-h-svh"
+          : "relative h-[340svh] lg:h-[460svh]"
+      }
+    >
+      <div
+        ref={stageRef}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+        className={`${
+          reducedMotion ? "relative min-h-svh" : "sticky top-0 h-svh"
+        } w-full overflow-hidden bg-[var(--a3-sky-top)]`}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            background:
+              "linear-gradient(180deg, var(--a3-sky-top) 0%, var(--a3-sky-mid) 56%, var(--a3-sky-bot) 100%)",
+          }}
+        >
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse 72% 48% at 50% 24%, rgba(255,255,255,0.28) 0%, transparent 74%)",
+            }}
+          />
+        </div>
+
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: entered ? 1 : 0, y: entered ? 0 : 12 }}
+          transition={{ duration: 0.8, delay: 0.12, ease: CINEMA_EASE }}
+          className="pointer-events-none absolute inset-x-0 top-0 z-30"
+        >
+          <div className="mx-auto flex w-full max-w-[1680px] flex-col gap-1 px-5 pt-[max(4.5rem,calc(env(safe-area-inset-top)+4rem))] sm:flex-row sm:items-baseline sm:justify-between sm:px-8 sm:pt-24 lg:px-[5vw] lg:pt-20">
+            <h2
+              id="services-heading"
+              className="m-0 font-display text-[1.0625rem] font-medium tracking-[-0.02em] text-[var(--a3-ink)] sm:text-lg"
             >
-              {activePillar.index} / 03
+              Our{" "}
+              <span className="font-light text-[var(--a3-mute)]">Services</span>
+            </h2>
+            <p className="m-0 font-sans text-xs tracking-[0.01em] text-[var(--a3-soft)] sm:text-right sm:text-[0.8125rem]">
+              Seven disciplines, one studio.
+            </p>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: entered ? 1 : 0, y: entered ? 0 : 12 }}
+          transition={{ duration: 0.8, delay: 0.22, ease: CINEMA_EASE }}
+          className="pointer-events-none absolute inset-x-0 top-[19svh] z-20 px-5 text-center sm:top-[16svh] lg:top-[13.5svh]"
+        >
+          <div className="mx-auto max-w-[1160px]">
+            <span className="sr-only" aria-live="polite">
+              {activeService.index} of {TOTAL_SERVICES}: {activeService.title}.{" "}
+              {activeService.description}
             </span>
 
+            <div className="relative hidden min-h-[1.06em] text-[clamp(2.85rem,5.8vw,5.4rem)] md:block">
+              <AnimatePresence mode="sync" initial={false}>
+                {entered ? (
+                  <motion.h3
+                    key={activeService.id}
+                    aria-hidden="true"
+                    className="m-0 font-display text-[1em] font-normal leading-[1.02] tracking-[-0.032em] text-[var(--a3-ink)] [&:not(:first-child)]:absolute [&:not(:first-child)]:inset-x-0 [&:not(:first-child)]:top-0"
+                  >
+                    <SplitServiceTitle
+                      lines={[activeService.title]}
+                      reducedMotion={reducedMotion}
+                    />
+                  </motion.h3>
+                ) : null}
+              </AnimatePresence>
+            </div>
+
+            <div className="relative min-h-[2.05em] text-[clamp(2.25rem,10.2vw,3.35rem)] md:hidden">
+              <AnimatePresence mode="sync" initial={false}>
+                {entered ? (
+                  <motion.h3
+                    key={activeService.id}
+                    aria-hidden="true"
+                    className="m-0 font-display text-[1em] font-normal leading-[1.02] tracking-[-0.032em] text-[var(--a3-ink)] [&:not(:first-child)]:absolute [&:not(:first-child)]:inset-x-0 [&:not(:first-child)]:top-0"
+                  >
+                    <SplitServiceTitle
+                      lines={activeService.mobileLines}
+                      reducedMotion={reducedMotion}
+                    />
+                  </motion.h3>
+                ) : null}
+              </AnimatePresence>
+            </div>
+
+            <div className="mx-auto mt-3 min-h-[2.6rem] max-w-xl sm:mt-4">
+              <AnimatePresence mode="wait">
+                {entered ? (
+                  <motion.p
+                    key={activeService.id}
+                    initial={{ opacity: 0, y: reducedMotion ? 0 : 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: reducedMotion ? 0 : -4 }}
+                    transition={{
+                      duration: reducedMotion ? 0.22 : 0.65,
+                      ease: CINEMA_EASE,
+                    }}
+                    className="m-0 font-sans text-xs leading-[1.55] text-[var(--a3-soft)] sm:text-[0.9375rem]"
+                  >
+                    {activeService.description}
+                  </motion.p>
+                ) : null}
+              </AnimatePresence>
+            </div>
+          </div>
+        </motion.div>
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden justify-center lg:flex">
+          <div
+            onPointerMove={handleStageWaterPointerMove}
+            onPointerLeave={handleStageWaterPointerLeave}
+            onPointerDown={handleStageWaterPointerDown}
+            className="pointer-events-auto relative aspect-[16/9] w-full max-w-[calc(100svh*2.02)]"
+          >
+            {renderArchitecturalArtwork(true)}
+
+            <WaterRippleWebGL
+              ref={waterRippleRef}
+              bays={BAY_BOUNDS}
+              activeIndex={activeIndex}
+              hoveredIndex={waterRipplesEnabled ? hoveredBayIndex : null}
+              litEnabled={bayIgnited}
+              enabled={waterRipplesEnabled}
+              darkSrc={WATER_DARK_SRC}
+              litSrc={WATER_LIT_SRC}
+              className="pointer-events-none absolute inset-x-0 bottom-0 top-[74.63%] z-[15] h-[25.37%] w-full"
+            />
+
+            <LayoutGroup id="services-bay-rail-desktop">
+              <nav
+                aria-label="Service disciplines"
+                className="pointer-events-none absolute bottom-[5.2%] left-[7.8%] z-30 grid w-[84.4%] grid-cols-7 items-start text-center"
+              >
+                {SERVICE_CHAPTERS.map((service, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <motion.button
+                      key={service.id}
+                      ref={(el) => {
+                        desktopTabRefs.current[idx] = el;
+                      }}
+                      type="button"
+                      aria-current={isActive ? "step" : undefined}
+                      initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+                      animate={{
+                        opacity: entered ? 1 : 0,
+                        y: entered ? 0 : 10,
+                      }}
+                      transition={{
+                        duration: 0.65,
+                        delay: 0.36 + idx * 0.045,
+                        ease: CINEMA_EASE,
+                      }}
+                      onMouseEnter={() => {
+                        if (isDesktop && isFineHover) setHoveredBayIndex(idx);
+                      }}
+                      onMouseLeave={() =>
+                        setHoveredBayIndex((prev) =>
+                          prev === idx ? null : prev
+                        )
+                      }
+                      onClick={() => jumpToService(idx)}
+                      onKeyDown={(event) =>
+                        handleTabKeyDown(event, idx, desktopTabRefs.current)
+                      }
+                      className="pointer-events-auto group flex min-h-11 cursor-pointer flex-col items-center border-0 bg-transparent px-1 py-1 text-center focus-visible:outline-offset-4"
+                    >
+                      <span
+                        className={`font-sans text-[11px] tracking-[0.04em] tabular-nums transition-colors duration-500 ${
+                          isActive
+                            ? "text-[var(--a3-footer-ink)]"
+                            : "text-[var(--a3-footer-ink)]/50 group-hover:text-[var(--a3-footer-ink)]/80"
+                        }`}
+                      >
+                        {service.index}
+                      </span>
+                      <span
+                        className={`mt-1 font-sans text-xs leading-tight tracking-[-0.01em] transition-colors duration-500 ${
+                          isActive
+                            ? "font-medium text-[var(--a3-footer-ink)]"
+                            : "font-normal text-[var(--a3-footer-ink)]/58 group-hover:text-[var(--a3-footer-ink)]/90"
+                        }`}
+                      >
+                        {service.title}
+                      </span>
+                      <span className="relative mt-2.5 h-[2px] w-7">
+                        {isActive ? (
+                          <motion.span
+                            layoutId="services-bay-vermilion"
+                            aria-hidden="true"
+                            transition={
+                              reducedMotion
+                                ? { duration: 0.2 }
+                                : {
+                                    type: "spring",
+                                    visualDuration: 0.48,
+                                    bounce: 0,
+                                  }
+                            }
+                            className="absolute inset-0 rounded-full bg-[var(--a3-vermilion)]"
+                          />
+                        ) : null}
+                      </span>
+                    </motion.button>
+                  );
+                })}
+              </nav>
+            </LayoutGroup>
+          </div>
+        </div>
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-[6.25rem] z-10 sm:bottom-[3.5rem] lg:hidden">
+          <motion.div
+            initial={false}
+            animate={{ x: `-${clampedCenter.toFixed(2)}%` }}
+            transition={
+              reducedMotion
+                ? { duration: 0.24, ease: "easeOut" }
+                : { duration: 0.95, ease: CINEMA_EASE }
+            }
+            className="relative left-1/2 aspect-[16/9] w-[240vw] sm:w-[165vw] will-change-transform"
+          >
+            {renderArchitecturalArtwork(false)}
+          </motion.div>
+        </div>
+
+        <div className="absolute inset-x-0 bottom-0 z-30 lg:hidden">
+          <LayoutGroup id="services-bay-rail-mobile">
             <nav
-              aria-label="Service chapters"
-              className="flex flex-col items-start"
+              aria-label="Service disciplines"
+              className="a3-no-scrollbar flex items-start gap-6 overflow-x-auto px-6 pb-[calc(5.25rem+env(safe-area-inset-bottom))] pt-2 md:pb-8"
             >
-              {SERVICES_CONTENT.pillars.map((pillar, idx) => {
+              {SERVICE_CHAPTERS.map((service, idx) => {
                 const isActive = idx === activeIndex;
                 return (
                   <button
-                    key={pillar.id}
+                    key={service.id}
+                    ref={(el) => {
+                      mobileTabRefs.current[idx] = el;
+                    }}
                     type="button"
                     aria-current={isActive ? "step" : undefined}
-                    aria-label={`Jump to ${pillar.title}`}
-                    onClick={() => scrollToPillar(idx as 0 | 1 | 2)}
-                    className={`flex min-h-[44px] cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-xs tabular-nums transition-colors ${
-                      isActive
-                        ? "font-medium text-[var(--a3-ink)]"
-                        : "text-[var(--a3-mute)] hover:text-[var(--a3-ink)]"
-                    }`}
+                    onClick={() => jumpToService(idx)}
+                    onKeyDown={(event) =>
+                      handleTabKeyDown(event, idx, mobileTabRefs.current)
+                    }
+                    className="flex min-h-11 shrink-0 cursor-pointer flex-col items-center border-0 bg-transparent px-1 py-1 text-center focus-visible:outline-offset-4"
                   >
                     <span
-                      aria-hidden="true"
-                      className={`transition-[width,background-color] duration-300 ${
+                      className={`font-sans text-[11px] tracking-[0.04em] tabular-nums transition-colors duration-500 ${
                         isActive
-                          ? `h-[2px] w-8 ${PILLAR_ACCENTS[pillar.id].rail}`
-                          : "h-px w-4 bg-current opacity-50"
+                          ? "text-[var(--a3-footer-ink)]"
+                          : "text-[var(--a3-footer-ink)]/50"
                       }`}
-                    />
-                    <span>{pillar.index}</span>
+                    >
+                      {service.index}
+                    </span>
+                    <span
+                      className={`mt-1 whitespace-nowrap font-sans text-xs tracking-[-0.01em] transition-colors duration-500 ${
+                        isActive
+                          ? "font-medium text-[var(--a3-footer-ink)]"
+                          : "font-normal text-[var(--a3-footer-ink)]/58"
+                      }`}
+                    >
+                      {service.title}
+                    </span>
+                    <span className="relative mt-2 h-[2px] w-7">
+                      {isActive ? (
+                        <motion.span
+                          layoutId="services-bay-vermilion-mobile"
+                          aria-hidden="true"
+                          transition={
+                            reducedMotion
+                              ? { duration: 0.2 }
+                              : {
+                                  type: "spring",
+                                  visualDuration: 0.48,
+                                  bounce: 0,
+                                }
+                          }
+                          className="absolute inset-0 rounded-full bg-[var(--a3-vermilion)]"
+                        />
+                      ) : null}
+                    </span>
                   </button>
                 );
               })}
             </nav>
-          </div>
-
-          {/* Center Stage: Breathing Aperture Frame */}
-          <div className="col-span-6 flex items-center justify-center">
-            <div className="relative h-[56svh] max-h-[560px] w-full max-w-[740px]">
-              <motion.div
-                style={{ clipPath: apertureClip }}
-                className="relative size-full overflow-hidden bg-[var(--a3-subtle)] will-change-[clip-path]"
-              >
-                <motion.img
-                  src={pillarProductWeb.image}
-                  alt={pillarProductWeb.imageAlt}
-                  style={{ opacity: plate1Opacity, scale: plate1Scale }}
-                  className="absolute inset-0 size-full object-cover will-change-[opacity,transform]"
-                />
-                <motion.img
-                  src={pillarSystemsAi.image}
-                  alt={pillarSystemsAi.imageAlt}
-                  style={{ opacity: plate2Opacity, scale: plate2Scale }}
-                  className="absolute inset-0 size-full object-cover will-change-[opacity,transform]"
-                />
-                <motion.img
-                  src={pillarInteractive.image}
-                  alt={pillarInteractive.imageAlt}
-                  style={{ opacity: plate3Opacity, scale: plate3Scale }}
-                  className="absolute inset-0 size-full object-cover will-change-[opacity,transform]"
-                />
-              </motion.div>
-            </div>
-          </div>
-
-          {/* Right Margin: Active Pillar's Quiet Service Links */}
-          <div className="col-span-3 flex flex-col items-end justify-center">
-            <AnimatePresence mode="wait">
-              <motion.ul
-                key={activePillar.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.3, ease: STUDIO_EASE }}
-                onMouseLeave={() => setHoveredServiceId(null)}
-                className="m-0 flex list-none flex-col items-end gap-1 p-0"
-              >
-                {activeItems.map((item) => (
-                  <li key={item.id}>
-                    <a
-                      href="#contact"
-                      onClick={handleAnchor}
-                      onMouseEnter={() => setHoveredServiceId(item.id)}
-                      onFocus={() => setHoveredServiceId(item.id)}
-                      onBlur={() => setHoveredServiceId(null)}
-                      className="group inline-flex min-h-[44px] items-center justify-end gap-1.5 text-right font-display text-[1.0625rem] font-normal tracking-[-0.02em] text-[var(--a3-ink)] transition-opacity hover:opacity-70 lg:text-[1.2rem]"
-                    >
-                      <span className="border-b border-transparent pb-0.5 transition-colors group-hover:border-[var(--a3-line-strong)]">
-                        {item.title}
-                      </span>
-                      <ArrowUpRight
-                        aria-hidden="true"
-                        className={`size-3.5 shrink-0 opacity-0 transition-[opacity,transform] duration-250 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 ${PILLAR_ACCENTS[activePillar.id].arrow}`}
-                      />
-                    </a>
-                  </li>
-                ))}
-              </motion.ul>
-            </AnimatePresence>
-          </div>
+          </LayoutGroup>
         </div>
 
-        {/* Bottom Centered Pillar Title & Fixed-Height Whisper Line */}
-        <div className="pt-4 text-center">
-          <div className="overflow-hidden">
-            <AnimatePresence mode="wait">
-              <motion.h3
-                key={activePillar.id}
-                initial={{ y: "26%", opacity: 0 }}
-                animate={{ y: "0%", opacity: 1 }}
-                exit={{ y: "-22%", opacity: 0 }}
-                transition={{ duration: 0.38, ease: STUDIO_EASE }}
-                className="m-0 font-display text-[clamp(2rem,3.6vw,3.35rem)] font-light leading-[1] tracking-[-0.032em] text-[var(--a3-ink)]"
-              >
-                {activePillar.title}
-              </motion.h3>
-            </AnimatePresence>
-          </div>
-
-          <div className="mx-auto mt-2.5 min-h-[2.75rem] max-w-lg">
-            <AnimatePresence mode="wait">
-              <motion.p
-                key={hoveredServiceId ?? activePillar.id}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.22, ease: STUDIO_EASE }}
-                className="m-0 text-sm leading-[1.6] text-[var(--a3-mute)]"
-              >
-                {activeWhisper}
-              </motion.p>
-            </AnimatePresence>
-          </div>
-        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[25] opacity-[0.035] mix-blend-overlay"
+          style={{
+            backgroundImage: `url('${GRAIN_TILE_SRC}')`,
+            backgroundRepeat: "repeat",
+          }}
+        />
       </div>
     </div>
   );
 }
 
-function ServicesMobileStack() {
-  const { handleAnchor } = useSmoothScroll();
-  const [expandedMobileId, setExpandedMobileId] = useState<string | null>(null);
-
-  return (
-    <div>
-      {SERVICES_CONTENT.pillars.map((pillar, pIdx) => {
-        const items = getServicesByPillar(pillar.id);
-
-        return (
-          <article
-            key={pillar.id}
-            className="border-t border-[var(--a3-line)] px-[5vw] py-14 sm:py-16"
-          >
-            <div className="flex flex-col gap-5">
-              <div className="aspect-[16/10] w-full overflow-hidden bg-[var(--a3-subtle)]">
-                <img
-                  src={pillar.image}
-                  alt={pillar.imageAlt}
-                  className="size-full object-cover"
-                  loading="lazy"
-                />
-              </div>
-
-              <div className="flex flex-col gap-2 pt-1">
-                <span className="text-xs tracking-[0.04em] text-[var(--a3-mute)] tabular-nums">
-                  {pillar.index} / 03
-                </span>
-                {pIdx === 0 ? (
-                  <h2
-                    id="services-heading-mobile"
-                    className="m-0 font-display text-[clamp(2.1rem,8vw,3.1rem)] font-light leading-[1] tracking-[-0.032em] text-[var(--a3-ink)]"
-                  >
-                    {pillar.title}
-                  </h2>
-                ) : (
-                  <h3 className="m-0 font-display text-[clamp(2.1rem,8vw,3.1rem)] font-light leading-[1] tracking-[-0.032em] text-[var(--a3-ink)]">
-                    {pillar.title}
-                  </h3>
-                )}
-                <p className="m-0 max-w-md text-[0.9375rem] leading-[1.6] text-[var(--a3-soft)]">
-                  {pillar.summary}
-                </p>
-              </div>
-            </div>
-
-            <ul className="m-0 mt-8 flex list-none flex-col p-0">
-              {items.map((item) => {
-                const isExpanded = expandedMobileId === item.id;
-                return (
-                  <li
-                    key={item.id}
-                    className="border-t border-[var(--a3-line)] last:border-b"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        aria-expanded={isExpanded}
-                        onClick={() =>
-                          setExpandedMobileId((prev) =>
-                            prev === item.id ? null : item.id
-                          )
-                        }
-                        className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-between border-0 bg-transparent py-3 pr-2 text-left font-display text-[1.15rem] font-normal tracking-[-0.02em] text-[var(--a3-ink)]"
-                      >
-                        <span>{item.title}</span>
-                      </button>
-                      <a
-                        href="#contact"
-                        onClick={handleAnchor}
-                        aria-label={`Inquire about ${item.title}`}
-                        className="inline-flex size-11 shrink-0 items-center justify-center text-[var(--a3-mute)] transition-colors hover:text-[var(--a3-ink)]"
-                      >
-                        <ArrowUpRight aria-hidden="true" className="size-4" />
-                      </a>
-                    </div>
-                    {isExpanded ? (
-                      <p className="m-0 pb-4 pr-11 text-[0.875rem] leading-[1.6] text-[var(--a3-soft)]">
-                        {item.description}
-                      </p>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-          </article>
-        );
-      })}
-    </div>
-  );
-}
-
 export function ServicesSection() {
-  const reducedMotion = useReducedMotion();
-  const isCinemaViewport = useMediaQuery(
-    "(min-width: 768px) and (min-height: 680px)"
-  );
-  const useCinemaStage = isCinemaViewport && !reducedMotion;
-
   useEffect(() => {
-    SERVICES_CONTENT.pillars.forEach((pillar) => {
+    [
+      BUILDING_DARK_SRC,
+      BUILDING_LIT_SRC,
+      WATER_DARK_SRC,
+      WATER_LIT_SRC,
+      GRAIN_TILE_SRC,
+    ].forEach((src) => {
       const img = new Image();
-      img.src = pillar.image;
+      img.src = src;
     });
   }, []);
 
   return (
     <section
       id="services"
-      aria-labelledby={
-        useCinemaStage ? "services-heading" : "services-heading-mobile"
-      }
-      className="relative bg-[var(--a3-bg)] text-[var(--a3-ink)]"
+      aria-labelledby="services-heading"
+      className="relative bg-[var(--a3-sky-top)] text-[var(--a3-ink)]"
     >
-      {/* Opening Quiet Centered Header Band */}
-      <div className="border-t border-[var(--a3-line)] px-[5vw] pb-10 pt-24 text-center lg:pb-12 lg:pt-32">
-        <h2
-          id={useCinemaStage ? "services-heading" : undefined}
-          className="m-0 font-display text-[clamp(2.75rem,5.2vw,4.75rem)] font-medium leading-[0.96] tracking-[-0.036em] text-[var(--a3-ink)]"
-        >
-          Our <span className="font-light text-[var(--a3-mute)]">Services</span>
-        </h2>
-        <p className="mx-auto mt-4 max-w-md text-[0.9375rem] leading-[1.6] text-[var(--a3-soft)]">
-          Seven disciplines across three pillars, shaped directly by our
-          founders.
-        </p>
-      </div>
-
-      {useCinemaStage ? <ServicesCinemaStage /> : <ServicesMobileStack />}
+      <ServicesColonnadeStage />
     </section>
   );
 }
