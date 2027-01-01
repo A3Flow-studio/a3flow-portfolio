@@ -58,15 +58,15 @@ export function computeArchLayout(W: number, H: number): ArchLayout {
     cy = topSafe + availH * 0.5;
   } else if (W < 768) {
     mode = "mobile";
-    const topSafe = Math.max(114, Math.min(148, H * 0.165));
-    const botSafe = Math.max(256, Math.min(340, H * 0.39));
-    const availH = Math.max(190, H - topSafe - botSafe);
-    const maxArchH = availH * 0.9;
-    const maxArchW = Math.min(256, Math.max(168, W * 0.56));
+    const topSafe = Math.max(106, Math.min(126, H * 0.135));
+    const botSafe = Math.max(242, Math.min(286, H * 0.335));
+    const availH = Math.max(200, H - topSafe - botSafe);
+    const maxArchH = availH * 0.88;
+    const maxArchW = Math.min(276, Math.max(180, W * 0.64));
     baseW = Math.min(maxArchW, maxArchH * ASPECT);
     baseH = baseW / ASPECT;
     cx = W * 0.5;
-    cy = topSafe + availH * 0.49;
+    cy = topSafe + availH * 0.5;
   } else if (W < 1024) {
     mode = "tablet";
     const topSafe = Math.max(182, Math.min(224, H * 0.205));
@@ -570,7 +570,7 @@ export function ArchWindowPortal({
             src={image}
             alt={imageAlt}
             draggable={false}
-            className="absolute inset-0 size-full object-cover"
+            className="absolute inset-0 size-full object-cover object-[38%_52%] md:object-center"
           />
         </div>
 

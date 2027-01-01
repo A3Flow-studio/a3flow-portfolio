@@ -608,7 +608,7 @@ export function HeroSection({
                     x: canHover ? exteriorParallaxX : 0,
                     y: canHover ? exteriorParallaxY : 0,
                   }}
-                  className="size-full object-cover object-center"
+                  className="size-full object-cover object-[38%_52%] md:object-center"
                 />
               </div>
 
@@ -673,13 +673,13 @@ export function HeroSection({
                   : "pointer-events-auto"
               }`}
             >
-              {/* Top block: centered availability + left-aligned "Ideas in" */}
+              {/* Top block: centered availability below header */}
               <motion.div
                 style={{ opacity: topRowOpacity, y: topLeftY }}
                 className={`absolute inset-x-0 px-6 ${
                   isLandscapeShort
                     ? "top-14"
-                    : "top-[max(3.75rem,calc(env(safe-area-inset-top)+3.25rem))]"
+                    : "top-[max(4.75rem,calc(env(safe-area-inset-top)+4.25rem))]"
                 }`}
               >
                 <div className="flex justify-center">
@@ -691,31 +691,15 @@ export function HeroSection({
                     <span>{HERO_CONTENT.availability}</span>
                   </p>
                 </div>
-
-                {!isLandscapeShort ? (
-                  <p
-                    aria-hidden="true"
-                    className="m-0 mt-3.5 font-display text-[clamp(1.65rem,6.8vw,2.1rem)] font-light leading-none tracking-[-0.025em] text-[var(--a3-soft)]"
-                  >
-                    Ideas in
-                  </p>
-                ) : null}
               </motion.div>
 
-              {/* Bottom block: right-aligned "Motion.", A3Flow®, summary, Fiverr link */}
+              {/* Bottom block: A3Flow®, summary, Fiverr link */}
               {!isLandscapeShort ? (
                 <motion.div
                   style={{ opacity: topRowOpacity, y: mobileBottomY }}
-                  className="absolute inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] px-6"
+                  className="absolute inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] px-6"
                 >
-                  <p
-                    aria-hidden="true"
-                    className="m-0 text-right font-display text-[clamp(1.65rem,6.8vw,2.1rem)] font-light leading-none tracking-[-0.025em] text-[var(--a3-soft)]"
-                  >
-                    Motion.
-                  </p>
-
-                  <div className="mt-1 select-none">
+                  <div className="select-none">
                     <HeroWordmark
                       ready={ready}
                       reducedMotion={reducedMotion}
@@ -1017,22 +1001,14 @@ export function HeroSection({
             />
 
             {/* Mobile Reduced-Motion Screen 1 */}
-            <div className="relative z-20 flex min-h-svh flex-col justify-between px-6 pb-[calc(5.25rem+env(safe-area-inset-bottom))] pt-[max(4.25rem,calc(env(safe-area-inset-top)+3.75rem))] md:hidden">
-              <div>
-                <div className="flex justify-center">
-                  <p className="m-0 inline-flex items-center gap-2 text-xs tracking-[0.02em] text-[var(--a3-mute)]">
-                    <AvailabilityBeacon
-                      ready={ready}
-                      reducedMotion={reducedMotion}
-                    />
-                    <span>{HERO_CONTENT.availability}</span>
-                  </p>
-                </div>
-                <p
-                  aria-hidden="true"
-                  className="m-0 mt-4 font-display text-[1.75rem] font-light leading-none tracking-[-0.025em] text-[var(--a3-soft)]"
-                >
-                  Ideas in
+            <div className="relative z-20 flex min-h-svh flex-col justify-between px-6 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-[max(4.75rem,calc(env(safe-area-inset-top)+4.25rem))] md:hidden">
+              <div className="flex justify-center">
+                <p className="m-0 inline-flex items-center gap-2 text-xs tracking-[0.02em] text-[var(--a3-mute)]">
+                  <AvailabilityBeacon
+                    ready={ready}
+                    reducedMotion={reducedMotion}
+                  />
+                  <span>{HERO_CONTENT.availability}</span>
                 </p>
               </div>
 
@@ -1048,13 +1024,7 @@ export function HeroSection({
               </div>
 
               <div>
-                <p
-                  aria-hidden="true"
-                  className="m-0 text-right font-display text-[1.75rem] font-light leading-none tracking-[-0.025em] text-[var(--a3-soft)]"
-                >
-                  Motion.
-                </p>
-                <div className="mt-1 select-none">
+                <div className="select-none">
                   <HeroWordmark
                     ready={ready}
                     reducedMotion={reducedMotion}

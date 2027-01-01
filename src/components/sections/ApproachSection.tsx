@@ -15,6 +15,12 @@ import { HairlineDraw } from "../ui/MotionPrimitives";
 const CALM_APPROACH_EASE = [0.16, 1, 0.3, 1] as const;
 const RESTING_HEIGHTS = ["50%", "66.666%", "83.333%", "100%"] as const;
 const SEGMENT_INDICES = [0, 1, 2, 3] as const;
+const MOBILE_STEP_INDENTS = [
+  "ml-0",
+  "ml-5 min-[375px]:ml-6",
+  "ml-10 min-[375px]:ml-12",
+  "ml-[3.75rem] min-[375px]:ml-[4.5rem]",
+] as const;
 
 const STAGE_ACCENTS = [
   {
@@ -121,17 +127,19 @@ export function ApproachSection() {
     <section
       id="approach"
       aria-labelledby="approach-heading"
-      className="bg-[var(--a3-bg)] pt-24 lg:pt-32"
+      className="bg-[var(--a3-bg)] pt-16 md:pt-24 lg:pt-32"
     >
-      <div className="px-[5vw]">
-        <HairlineDraw />
+      <div className="px-5 md:px-[5vw]">
+        <div className="hidden md:block">
+          <HairlineDraw />
+        </div>
         <div
           ref={headerRef}
-          className="flex flex-col items-start justify-between gap-6 pb-12 pt-10 md:flex-row md:items-baseline md:pb-8 lg:pb-10"
+          className="flex flex-col items-start justify-between gap-3 pb-7 pt-2 md:flex-row md:items-baseline md:gap-6 md:pb-8 md:pt-10 lg:pb-10"
         >
           <h2
             id="approach-heading"
-            className="m-0 font-display text-[clamp(2.75rem,6vw,5.25rem)] font-light leading-[0.98] tracking-[-0.035em] text-[var(--a3-ink)]"
+            className="m-0 font-display text-[clamp(2.35rem,10vw,3rem)] font-light leading-[0.98] tracking-[-0.035em] text-[var(--a3-ink)] md:text-[clamp(2.75rem,6vw,5.25rem)]"
           >
             <span className="inline-block overflow-hidden py-[0.08em] -my-[0.08em] [margin-right:0.22em]">
               <motion.span
@@ -142,7 +150,7 @@ export function ApproachSection() {
                   delay: 0.04,
                   ease: CALM_APPROACH_EASE,
                 }}
-                className="inline-block font-normal"
+                className="inline-block font-medium md:font-normal"
               >
                 How We
               </motion.span>
@@ -171,7 +179,7 @@ export function ApproachSection() {
               delay: 0.16,
               ease: CALM_APPROACH_EASE,
             }}
-            className="m-0 max-w-sm text-[0.9375rem] leading-[1.55] text-[var(--a3-soft)] md:text-right"
+            className="m-0 text-sm leading-[1.5] text-[var(--a3-mute)] md:max-w-sm md:text-right md:text-[0.9375rem] md:leading-[1.55] md:text-[var(--a3-soft)]"
           >
             {APPROACH_CONTENT.description}
           </motion.p>
@@ -484,7 +492,7 @@ export function ApproachSection() {
 
       <div
         ref={mobileRef}
-        className="grid grid-cols-1 border-b border-[var(--a3-line)] sm:grid-cols-2 md:hidden"
+        className="flex flex-col pb-12 md:hidden"
       >
         {APPROACH_CONTENT.stages.map((stage, idx) => {
           const isActive = mobileActiveIndex === idx;
@@ -506,8 +514,12 @@ export function ApproachSection() {
               onClick={() =>
                 setMobileActiveIndex((prev) => (prev === idx ? null : idx))
               }
-              className={`relative flex min-h-[210px] w-full cursor-pointer flex-col overflow-hidden border-0 border-t border-[var(--a3-ink)]/75 bg-transparent p-0 text-left focus-visible:outline-offset-[-3px] ${
-                idx % 2 === 0 ? "sm:border-r sm:border-[var(--a3-line)]" : ""
+              className={`relative flex w-auto cursor-pointer flex-col overflow-hidden bg-transparent p-0 text-left focus-visible:outline-offset-[-3px] ${
+                MOBILE_STEP_INDENTS[idx]
+              } ${
+                idx === 0
+                  ? "border-0 border-t border-[var(--a3-line-strong)]"
+                  : "border-0 border-t border-l border-[var(--a3-line-strong)]"
               }`}
             >
               <div
@@ -523,7 +535,11 @@ export function ApproachSection() {
                 }`}
               />
 
-              <div className="relative z-10 flex flex-1 flex-col justify-between p-6">
+              <div
+                className={`relative z-10 flex flex-1 flex-col justify-between px-5 py-6 ${
+                  idx === 3 ? "pb-8" : ""
+                }`}
+              >
                 <div className="flex flex-col">
                   <span
                     className={`text-xs tracking-[0.04em] tabular-nums transition-colors duration-300 ${
@@ -535,7 +551,7 @@ export function ApproachSection() {
                     {stage.index}
                   </span>
                   <h3
-                    className={`m-0 mt-4 font-display text-[1.75rem] font-normal leading-[1.06] tracking-[-0.025em] transition-colors duration-300 ${
+                    className={`m-0 mt-2.5 font-display text-[1.75rem] font-normal leading-[1.1] tracking-[-0.025em] transition-colors duration-300 ${
                       isActive
                         ? "text-[var(--a3-on-ink)]"
                         : "text-[var(--a3-ink)]"
@@ -544,7 +560,7 @@ export function ApproachSection() {
                     {stage.title}
                   </h3>
                   <p
-                    className={`m-0 mt-2 max-w-[28ch] text-[0.875rem] leading-[1.55] transition-colors duration-300 ${
+                    className={`m-0 mt-2 max-w-[28ch] text-[0.875rem] leading-[1.5] transition-colors duration-300 ${
                       isActive
                         ? "text-[var(--a3-on-ink)]/75"
                         : "text-[var(--a3-soft)]"
@@ -593,9 +609,9 @@ export function ApproachSection() {
                   </AnimatePresence>
                 </div>
 
-                <div className="pt-6">
+                <div className="pt-5">
                   <span
-                    className={`block text-[0.6875rem] transition-colors duration-300 ${
+                    className={`block text-xs transition-colors duration-300 ${
                       isActive
                         ? "text-[var(--a3-on-ink)]/55"
                         : "text-[var(--a3-mute)]"
@@ -604,7 +620,7 @@ export function ApproachSection() {
                     Deliverable
                   </span>
                   <span
-                    className={`mt-1 block text-[0.875rem] font-normal tracking-[-0.01em] transition-colors duration-300 ${
+                    className={`mt-1 block text-[0.9rem] font-normal tracking-[-0.01em] transition-colors duration-300 ${
                       isActive
                         ? "text-[var(--a3-on-ink)]"
                         : "text-[var(--a3-ink)]"

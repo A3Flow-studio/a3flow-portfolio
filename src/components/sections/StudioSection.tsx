@@ -71,12 +71,12 @@ export function StudioSection() {
     <section
       id="studio"
       aria-labelledby="studio-heading"
-      className="bg-[var(--a3-bg)] px-[5vw] py-24 lg:py-32"
+      className="bg-[var(--a3-bg)] px-0 py-16 md:px-[5vw] md:py-24 lg:py-32"
     >
-      <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-14 lg:gap-16">
+      <div className="mx-auto flex w-full max-w-[1360px] flex-col gap-10 md:gap-14 lg:gap-16">
         <div
           ref={headerRef}
-          className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start"
+          className="grid grid-cols-1 gap-5 px-5 md:gap-8 md:px-0 lg:grid-cols-12 lg:items-start"
         >
           <div className="lg:col-span-4 lg:pt-2">
             <div className="inline-flex items-center gap-2.5 text-sm font-medium text-[var(--a3-ink)]">
@@ -108,10 +108,10 @@ export function StudioSection() {
             </div>
           </div>
 
-          <div className="flex flex-col items-start gap-6 lg:col-span-8">
+          <div className="flex flex-col items-start gap-5 md:gap-6 lg:col-span-8">
             <h2
               id="studio-heading"
-              className="m-0 font-display text-[clamp(2rem,4.1vw,3.65rem)] font-normal leading-[1.08] tracking-[-0.03em] text-[var(--a3-ink)]"
+              className="m-0 font-display text-[clamp(2rem,8.4vw,2.5rem)] font-normal leading-[1.08] tracking-[-0.03em] text-[var(--a3-ink)] md:text-[clamp(2rem,4.1vw,3.65rem)]"
             >
               <span className="block overflow-hidden py-[0.08em] -my-[0.08em]">
                 <motion.span
@@ -143,7 +143,7 @@ export function StudioSection() {
               </span>
             </h2>
 
-            <div className="overflow-hidden px-1 -mx-1 pb-2 -mb-1">
+            <div className="overflow-hidden px-1 -mx-1">
               <motion.a
                 href={STUDIO_CONTENT.cta.href}
                 onClick={handleAnchor}
@@ -159,27 +159,29 @@ export function StudioSection() {
                   ease: CALM_STUDIO_EASE,
                 }}
                 whileTap={reducedMotion ? undefined : { scale: 0.98 }}
-                className="group relative inline-flex items-center gap-2 font-display text-base font-medium text-[var(--a3-ink)] transition-colors hover:text-[var(--a3-vermilion-ink)]"
+                className="group inline-flex min-h-11 items-center font-display text-base font-medium text-[var(--a3-ink)] transition-colors hover:text-[var(--a3-vermilion-ink)]"
               >
-                <span>{STUDIO_CONTENT.cta.label}</span>
-                <span
-                  aria-hidden="true"
-                  className="relative inline-flex size-4 shrink-0 overflow-hidden"
-                >
-                  <ArrowDownRight className="size-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-full group-hover:translate-y-full motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0" />
-                  <ArrowDownRight className="absolute inset-0 size-4 -translate-x-full -translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:translate-y-0 motion-reduce:hidden" />
+                <span className="relative inline-flex items-center gap-2">
+                  <span>{STUDIO_CONTENT.cta.label}</span>
+                  <span
+                    aria-hidden="true"
+                    className="relative inline-flex size-4 shrink-0 overflow-hidden"
+                  >
+                    <ArrowDownRight className="size-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-full group-hover:translate-y-full motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0" />
+                    <ArrowDownRight className="absolute inset-0 size-4 -translate-x-full -translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0 group-hover:translate-y-0 motion-reduce:hidden" />
+                  </span>
+                  <motion.span
+                    aria-hidden="true"
+                    initial={reducedMotion ? false : { scaleX: 0 }}
+                    animate={showHeader ? { scaleX: 1 } : { scaleX: 0 }}
+                    transition={{
+                      duration: 0.65,
+                      delay: 0.3,
+                      ease: CALM_STUDIO_EASE,
+                    }}
+                    className="absolute inset-x-0 -bottom-[3px] h-px origin-left bg-current transition-colors"
+                  />
                 </span>
-                <motion.span
-                  aria-hidden="true"
-                  initial={reducedMotion ? false : { scaleX: 0 }}
-                  animate={showHeader ? { scaleX: 1 } : { scaleX: 0 }}
-                  transition={{
-                    duration: 0.65,
-                    delay: 0.3,
-                    ease: CALM_STUDIO_EASE,
-                  }}
-                  className="absolute inset-x-0 -bottom-[3px] h-px origin-left bg-current transition-colors"
-                />
               </motion.a>
             </div>
           </div>
@@ -201,7 +203,7 @@ export function StudioSection() {
                 : { clipPath: "inset(100% 0% 0% 0%)" }
             }
             transition={{ duration: 0.95, ease: CALM_STUDIO_EASE }}
-            className="relative aspect-[16/10] overflow-hidden bg-[var(--a3-subtle)] lg:aspect-auto lg:min-h-[400px] xl:min-h-[440px]"
+            className="relative aspect-[4/3] overflow-hidden bg-[var(--a3-subtle)] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[400px] xl:min-h-[440px]"
           >
             <motion.img
               src="/images/studio-monograph-concrete.jpg"
@@ -216,6 +218,7 @@ export function StudioSection() {
             />
           </motion.div>
 
+          {/* Mobile & Tablet (< lg): Horizontal 3-column warm stone facts bar */}
           <motion.div
             initial={reducedMotion ? false : { opacity: 0, y: 18 }}
             animate={showSpread ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
@@ -224,7 +227,44 @@ export function StudioSection() {
               delay: 0.12,
               ease: CALM_STUDIO_EASE,
             }}
-            className="flex flex-col justify-between bg-[var(--a3-floor-wing)] px-7 py-6 sm:px-9 sm:py-8"
+            className="grid grid-cols-3 bg-[var(--a3-floor-wing)] px-5 py-7 md:px-9 md:py-8 lg:hidden"
+          >
+            {STUDIO_FACTS.map((fact, idx) => (
+              <div
+                key={fact.label}
+                className="flex flex-col items-start gap-2 pr-2 first:pl-0 [&:not(:first-child)]:border-l [&:not(:first-child)]:border-[var(--a3-line-strong)] [&:not(:first-child)]:pl-4 md:[&:not(:first-child)]:pl-6"
+              >
+                <span className="overflow-hidden py-[0.06em] -my-[0.06em]">
+                  <motion.span
+                    initial={reducedMotion ? false : { y: "110%" }}
+                    animate={showSpread ? { y: "0%" } : { y: "110%" }}
+                    transition={{
+                      duration: 0.74,
+                      delay: 0.14 + idx * 0.1,
+                      ease: CALM_STUDIO_EASE,
+                    }}
+                    className="block font-display text-[clamp(2.15rem,9.5vw,3rem)] font-light leading-none tracking-[-0.03em] text-[var(--a3-ink)] tabular-nums"
+                  >
+                    {fact.value}
+                  </motion.span>
+                </span>
+                <span className="text-xs font-normal leading-tight text-[var(--a3-soft)]">
+                  {fact.label}
+                </span>
+              </div>
+            ))}
+          </motion.div>
+
+          {/* Desktop (>= lg): Vertical 3-row warm stone facts slab */}
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 18 }}
+            animate={showSpread ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+            transition={{
+              duration: 0.78,
+              delay: 0.12,
+              ease: CALM_STUDIO_EASE,
+            }}
+            className="hidden flex-col justify-between bg-[var(--a3-floor-wing)] px-9 py-8 lg:flex"
           >
             {STUDIO_FACTS.map((fact, idx) => (
               <div key={fact.label} className="flex flex-1 flex-col justify-center">
@@ -279,10 +319,39 @@ export function StudioSection() {
         </div>
 
         <div ref={stripRef}>
+          {/* Mobile (< md): 4 hairline-separated single-line pillar rows */}
+          <div className="px-5 md:hidden">
+            <ul className="m-0 list-none divide-y divide-[var(--a3-line)] border-y border-[var(--a3-line)] p-0">
+              {STUDIO_PILLARS.map((pillar, idx) => (
+                <motion.li
+                  key={pillar.index}
+                  initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+                  animate={
+                    showStrip ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }
+                  }
+                  transition={{
+                    duration: 0.56,
+                    delay: idx * 0.06,
+                    ease: CALM_STUDIO_EASE,
+                  }}
+                  className="flex items-baseline gap-4 py-6"
+                >
+                  <span className="w-6 shrink-0 text-xs font-normal text-[var(--a3-mute)] tabular-nums">
+                    {pillar.index}
+                  </span>
+                  <h3 className="m-0 font-display text-[1.2rem] font-normal leading-[1.25] tracking-[-0.02em] text-[var(--a3-ink)]">
+                    {pillar.title}
+                  </h3>
+                </motion.li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Tablet & Desktop (>= md): Interactive 4-column pillar grid */}
           <LayoutGroup id={groupId}>
             <div
               onMouseLeave={() => setHoveredIndex(null)}
-              className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4"
+              className="hidden gap-x-8 gap-y-8 md:grid md:grid-cols-2 lg:grid-cols-4"
             >
               {STUDIO_PILLARS.map((pillar, idx) => {
                 const isActive = hoveredIndex === pillar.index;
