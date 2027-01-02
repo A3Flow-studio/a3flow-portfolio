@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import {
   AnimatePresence,
   LayoutGroup,
@@ -203,7 +204,15 @@ function SplitServiceTitle({
   );
 }
 
-function ServicesColonnadeStage() {
+export interface ServicesSectionProps {
+  asPageHero?: boolean;
+  onOpenService?: (serviceId: string) => void;
+}
+
+function ServicesColonnadeStage({
+  asPageHero = false,
+  onOpenService,
+}: ServicesSectionProps) {
   const { scrollToY } = useSmoothScroll();
   const reducedMotion = useReducedMotion();
   const isDesktop = useMediaQuery("(min-width: 1024px)");
@@ -236,11 +245,11 @@ function ServicesColonnadeStage() {
     once: true,
     margin: "800px 0px",
   });
-  const entered = inView || reducedMotion;
+  const entered = asPageHero || inView || reducedMotion;
   const ambientPausedClass = isStageNearViewport ? "" : "a3-anim-paused";
 
   useEffect(() => {
-    if (!hasApproached) return;
+    if (!asPageHero && !hasApproached) return;
     [
       BUILDING_DARK_SRC,
       BUILDING_LIT_SRC,
@@ -251,7 +260,7 @@ function ServicesColonnadeStage() {
       const img = new Image();
       img.src = src;
     });
-  }, [hasApproached]);
+  }, [asPageHero, hasApproached]);
 
   const { scrollYProgress } = useScroll({
     target: runwayRef,
@@ -671,28 +680,41 @@ function ServicesColonnadeStage() {
 
       {interactiveDoorways ? (
         <div className="pointer-events-none absolute inset-0 z-20">
-          {SERVICE_CHAPTERS.map((service, idx) => (
-            <button
-              key={service.id}
-              type="button"
-              tabIndex={-1}
-              aria-label={`Illuminate ${service.title}`}
-              onMouseEnter={() => {
-                if (isDesktop && isFineHover) setHoveredBayIndex(idx);
-              }}
-              onMouseLeave={() =>
-                setHoveredBayIndex((prev) => (prev === idx ? null : prev))
-              }
-              onClick={() => jumpToService(idx)}
-              style={{
-                left: `${service.clipLeft}%`,
-                width: `${(service.clipRight - service.clipLeft).toFixed(2)}%`,
-                top: "40%",
-                height: "35%",
-              }}
-              className="pointer-events-auto absolute cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-none"
-            />
-          ))}
+          {SERVICE_CHAPTERS.map((service, idx) => {
+            const canOpenActive = Boolean(onOpenService) && idx === activeIndex;
+            return (
+              <button
+                key={service.id}
+                type="button"
+                tabIndex={-1}
+                aria-label={
+                  canOpenActive
+                    ? `Open ${service.title} details`
+                    : `Illuminate ${service.title}`
+                }
+                onMouseEnter={() => {
+                  if (isDesktop && isFineHover) setHoveredBayIndex(idx);
+                }}
+                onMouseLeave={() =>
+                  setHoveredBayIndex((prev) => (prev === idx ? null : prev))
+                }
+                onClick={() => {
+                  if (canOpenActive && onOpenService) {
+                    onOpenService(service.id);
+                    return;
+                  }
+                  jumpToService(idx);
+                }}
+                style={{
+                  left: `${service.clipLeft}%`,
+                  width: `${(service.clipRight - service.clipLeft).toFixed(2)}%`,
+                  top: "40%",
+                  height: "35%",
+                }}
+                className="pointer-events-auto absolute cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-none"
+              />
+            );
+          })}
         </div>
       ) : null}
     </div>
@@ -738,14 +760,32 @@ function ServicesColonnadeStage() {
           transition={{ duration: 0.8, delay: 0.12, ease: CINEMA_EASE }}
           className="pointer-events-none absolute inset-x-0 top-0 z-30"
         >
-          <div className="mx-auto flex w-full max-w-[1680px] flex-col gap-1 px-5 pt-[max(4.5rem,calc(env(safe-area-inset-top)+4rem))] sm:flex-row sm:items-baseline sm:justify-between sm:px-8 sm:pt-24 lg:px-[5vw] lg:pt-20">
-            <h2
-              id="services-heading"
-              className="m-0 font-display text-[1.0625rem] font-medium tracking-[-0.02em] text-[var(--a3-ink)] sm:text-lg"
-            >
-              Our{" "}
-              <span className="font-light text-[var(--a3-mute)]">Services</span>
-            </h2>
+          <div
+            className={`mx-auto flex w-full max-w-[1680px] flex-col gap-1 px-5 pt-[max(4.5rem,calc(env(safe-area-inset-top)+4rem))] sm:flex-row sm:items-baseline sm:justify-between sm:px-8 sm:pt-24 lg:px-[5vw] ${
+              asPageHero ? "lg:pt-24" : "lg:pt-20"
+            }`}
+          >
+            {asPageHero ? (
+              <h1
+                id="services-heading"
+                className="m-0 font-display text-[1.0625rem] font-medium tracking-[-0.02em] text-[var(--a3-ink)] sm:text-lg"
+              >
+                Our{" "}
+                <span className="font-light text-[var(--a3-mute)]">
+                  Services
+                </span>
+              </h1>
+            ) : (
+              <h2
+                id="services-heading"
+                className="m-0 font-display text-[1.0625rem] font-medium tracking-[-0.02em] text-[var(--a3-ink)] sm:text-lg"
+              >
+                Our{" "}
+                <span className="font-light text-[var(--a3-mute)]">
+                  Services
+                </span>
+              </h2>
+            )}
             <p className="m-0 font-sans text-xs tracking-[0.01em] text-[var(--a3-soft)] sm:text-right sm:text-[0.8125rem]">
               Seven disciplines, one studio.
             </p>
@@ -819,6 +859,24 @@ function ServicesColonnadeStage() {
                 ) : null}
               </AnimatePresence>
             </div>
+
+            {onOpenService ? (
+              <div className="mt-1 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => onOpenService(activeService.id)}
+                  className="pointer-events-auto group inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-0 bg-transparent px-1 text-xs font-medium text-[var(--a3-ink)] transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--a3-ink)]"
+                >
+                  <span className="inline-flex items-center gap-1.5 border-b border-[var(--a3-ink)]/45 pb-0.5">
+                    <span>Explore discipline</span>
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </span>
+                </button>
+              </div>
+            ) : null}
           </div>
         </motion.div>
 
@@ -838,7 +896,7 @@ function ServicesColonnadeStage() {
                 activeIndex={activeIndex}
                 hoveredIndex={waterRipplesEnabled ? hoveredBayIndex : null}
                 litEnabled={bayIgnited}
-                enabled={waterRipplesEnabled && hasApproached}
+                enabled={waterRipplesEnabled && (asPageHero || hasApproached)}
                 active={isStageNearViewport}
                 onReadyChange={setWebglWaterReady}
                 darkSrc={WATER_DARK_SRC}
@@ -1026,14 +1084,20 @@ function ServicesColonnadeStage() {
   );
 }
 
-export function ServicesSection() {
+export function ServicesSection({
+  asPageHero = false,
+  onOpenService,
+}: ServicesSectionProps = {}) {
   return (
     <section
       id="services"
       aria-labelledby="services-heading"
       className="relative bg-[var(--a3-sky-top)] text-[var(--a3-ink)]"
     >
-      <ServicesColonnadeStage />
+      <ServicesColonnadeStage
+        asPageHero={asPageHero}
+        onOpenService={onOpenService}
+      />
     </section>
   );
 }

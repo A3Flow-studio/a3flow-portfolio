@@ -7,15 +7,15 @@ import {
   SERVICES_FAQ,
 } from "../data/a3flowContent";
 import { useReducedMotion } from "../lib/motion";
-import { PageBreadcrumb } from "../components/layout/PageBreadcrumb";
 import { useSmoothScroll } from "../components/layout/SmoothScrollProvider";
+import { ServicesSection } from "../components/sections/ServicesSection";
 import { ScopeBuilderSection } from "../components/services/ScopeBuilderSection";
 import {
   SelectedDomainsSection,
   type SelectedDomainsRequest,
 } from "../components/services/SelectedDomainsSection";
 import { StudioFloorplan } from "../components/services/StudioFloorplan";
-import { MaskedLineReveal, STUDIO_EASE } from "../components/ui/MotionPrimitives";
+import { STUDIO_EASE } from "../components/ui/MotionPrimitives";
 
 interface ServicesPageProps {
   onNavigate: (path: string) => void;
@@ -45,34 +45,13 @@ export function ServicesPage({ onNavigate, onCarryBrief }: ServicesPageProps) {
   };
 
   return (
-    <div className="min-h-svh bg-[var(--a3-bg)] px-[5vw] pb-20 pt-24 text-[var(--a3-ink)] lg:pb-24 lg:pt-28">
-      {/* Opening Band with Body Breadcrumb */}
-      <PageBreadcrumb
-        className="!mb-6 sm:!mb-8"
-        items={[{ label: "Home", href: "/" }, { label: "Services" }]}
-        onNavigate={onNavigate}
+    <div className="min-h-svh bg-[var(--a3-bg)] text-[var(--a3-ink)]">
+      <ServicesSection
+        asPageHero
+        onOpenService={(serviceId) => onNavigate(`/services/${serviceId}`)}
       />
 
-      <header className="grid grid-cols-1 items-end gap-6 pb-8 lg:grid-cols-12 lg:gap-12 lg:pb-10">
-        <div className="lg:col-span-7">
-          <h1 className="m-0 font-display text-[clamp(2.75rem,5.8vw,4.85rem)] font-medium leading-[0.98] tracking-[-0.036em] text-[var(--a3-ink)]">
-            <MaskedLineReveal active>Seven disciplines,</MaskedLineReveal>
-            <MaskedLineReveal active delay={0.07}>
-              <span className="font-light text-[var(--a3-mute)]">
-                under one roof.
-              </span>
-            </MaskedLineReveal>
-          </h1>
-        </div>
-
-        <div className="flex flex-col items-start gap-2 text-left lg:col-span-4 lg:col-start-9 lg:pb-1">
-          <p className="m-0 max-w-sm text-[0.9375rem] leading-[1.6] text-[var(--a3-soft)]">
-            Three founders, three wings, open doors between them. Enter wherever
-            your project begins.
-          </p>
-        </div>
-      </header>
-
+      <div className="px-[5vw] pb-20 pt-20 lg:pb-24 lg:pt-24">
       <StudioFloorplan
         services={SERVICES_CONTENT.items}
         onOpenService={(serviceId) => onNavigate(`/services/${serviceId}`)}
@@ -151,6 +130,7 @@ export function ServicesPage({ onNavigate, onCarryBrief }: ServicesPageProps) {
           </ul>
         </div>
       </section>
+      </div>
     </div>
   );
 }
