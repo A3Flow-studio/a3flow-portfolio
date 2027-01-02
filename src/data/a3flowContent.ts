@@ -599,7 +599,7 @@ export const FOOTER_CONTENT = {
   description:
     "A3Flow® is an independent creative technology studio uniting design, engineering, and product thinking.",
   email: "a3flow.studio@gmail.com",
-  copyright: "© 2026 A3Flow®. All rights reserved.",
+  copyrightSuffix: "A3Flow®. All rights reserved.",
   channels: [
     { label: "Instagram", href: "https://www.instagram.com/a3flow.co" },
     { label: "Fiverr", href: "https://www.fiverr.com/" },

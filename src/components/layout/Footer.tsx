@@ -22,31 +22,45 @@ interface FooterProps {
 
 const WORDMARK_GLYPHS = ["A", "3", "F", "l", "o", "w"] as const;
 
-function formatStudioTime(): string {
+function formatStudioClock(): { time: string; year: string } {
+  const now = new Date();
+  let time = "WIB";
+  let year = String(now.getFullYear());
   try {
     const formatted = new Intl.DateTimeFormat("en-US", {
       timeZone: "Asia/Jakarta",
       hour: "2-digit",
       minute: "2-digit",
       hour12: false,
-    }).format(new Date());
-    return `${formatted} WIB`;
+    }).format(now);
+    time = `${formatted} WIB`;
   } catch {
-    return "WIB";
+    time = "WIB";
   }
+  try {
+    year = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Jakarta",
+      year: "numeric",
+    }).format(now);
+  } catch {
+    year = String(now.getFullYear());
+  }
+  return { time, year };
 }
 
-function useFooterClock(): string {
-  const [time, setTime] = useState<string>(() => formatStudioTime());
+function useFooterClock(): { time: string; year: string } {
+  const [clock, setClock] = useState<{ time: string; year: string }>(() =>
+    formatStudioClock()
+  );
 
   useEffect(() => {
     const timer = window.setInterval(() => {
-      setTime(formatStudioTime());
+      setClock(formatStudioClock());
     }, 30_000);
     return () => window.clearInterval(timer);
   }, []);
 
-  return time;
+  return clock;
 }
 
 function useCopyText(value: string) {
@@ -85,7 +99,7 @@ export function Footer({ onNavigate }: FooterProps) {
   const reducedMotion = useReducedMotion();
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
   const allowGlow = finePointer && !reducedMotion;
-  const studioTime = useFooterClock();
+  const { time: studioTime, year: studioYear } = useFooterClock();
   const { copied, copy } = useCopyText(FOOTER_CONTENT.email);
   const glowRef = useRef<HTMLDivElement | null>(null);
 
@@ -272,7 +286,9 @@ export function Footer({ onNavigate }: FooterProps) {
               className="size-4 shrink-0 text-[var(--a3-footer-ink)]"
               strokeWidth={12}
             />
-            <span>{FOOTER_CONTENT.copyright}</span>
+            <span>
+              © {studioYear} {FOOTER_CONTENT.copyrightSuffix}
+            </span>
           </div>
           <span>{BRAND.category}</span>
           <span className="hidden sm:inline">Three as One</span>

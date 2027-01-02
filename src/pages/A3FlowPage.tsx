@@ -14,7 +14,12 @@ import {
   HERO_PAVILION_SCENE,
 } from "../data/a3flowContent";
 import { useReducedMotion } from "../lib/motion";
-import { getPageTitle, type ResolvedRoute, resolveRoute } from "../lib/routes";
+import {
+  getPageTitle,
+  getRouteDefaultTheme,
+  type ResolvedRoute,
+  resolveRoute,
+} from "../lib/routes";
 import { ApproachSection } from "../components/sections/ApproachSection";
 import { ContactSection } from "../components/sections/ContactSection";
 import { ServicesSection } from "../components/sections/ServicesSection";
@@ -116,7 +121,9 @@ export function A3FlowPage({
     route.kind !== "home" ||
     (typeof window !== "undefined" && window.scrollY > 40);
 
-  const [theme, setTheme] = useState<A3Theme>(defaultTheme);
+  const [theme, setTheme] = useState<A3Theme>(() =>
+    route.kind === "home" ? defaultTheme : getRouteDefaultTheme(route)
+  );
   const [introReady, setIntroReady] = useState(initialSkipIntro);
   const [introMounted, setIntroMounted] = useState(!initialSkipIntro);
   const [navHiddenByPortal, setNavHiddenByPortal] = useState(false);
@@ -191,6 +198,9 @@ export function A3FlowPage({
         setTransitionState((prev) =>
           prev.phase === "idle" ? prev : { ...prev, phase: "idle" }
         );
+        if (nextRoute.path !== route.path) {
+          setTheme(getRouteDefaultTheme(nextRoute));
+        }
         setRoute(nextRoute);
         setIntroReady(true);
         setIntroMounted(false);
@@ -223,6 +233,7 @@ export function A3FlowPage({
       });
 
       coverTimerRef.current = window.setTimeout(() => {
+        setTheme(getRouteDefaultTheme(nextRoute));
         setRoute(nextRoute);
         setIntroReady(true);
         setIntroMounted(false);
@@ -257,6 +268,7 @@ export function A3FlowPage({
         prev.phase === "idle" ? prev : { ...prev, phase: "idle" }
       );
       const nextRoute = resolveRoute(window.location.pathname);
+      setTheme(getRouteDefaultTheme(nextRoute));
       setRoute(nextRoute);
       setNavHiddenByPortal(false);
       if (nextRoute.kind !== "home") {
@@ -325,7 +337,7 @@ export function A3FlowPage({
           >
             <div style={getMainTransitionStyle(transitionState.phase)}>
             {route.kind === "works" ? (
-              <WorksArchivePage onNavigate={navigateTo} />
+              <WorksArchivePage onNavigate={navigateTo} theme={theme} />
             ) : route.kind === "work-detail" ? (
               <WorkDetailPage
                 project={route.project}

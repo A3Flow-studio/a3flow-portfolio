@@ -1,4 +1,5 @@
 import {
+  type A3Theme,
   SERVICES_CONTENT,
   type ServiceItem,
   WORKS_CONTENT,
@@ -83,6 +84,20 @@ export function getBreadcrumbs(route: ResolvedRoute): BreadcrumbItem[] {
       return [{ label: "Home", href: "/" }, { label: "About" }];
     default:
       return [];
+  }
+}
+
+export function getRouteDefaultTheme(route: ResolvedRoute): A3Theme {
+  switch (route.kind) {
+    case "about":
+      return "dark";
+    case "home":
+    case "works":
+    case "work-detail":
+    case "services":
+    case "service-detail":
+    default:
+      return "light";
   }
 }
 
