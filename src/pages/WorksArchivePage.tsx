@@ -5,6 +5,9 @@ import {
   motion,
   useMotionValueEvent,
   useScroll,
+  useSpring,
+  useTransform,
+  type Variants,
 } from "motion/react";
 import {
   type TouchEvent,
@@ -32,6 +35,81 @@ interface WorksArchivePageProps {
 }
 
 const EASE_EXHIBITION = [0.22, 1, 0.36, 1] as const;
+
+const PLATE_SLIDE_VARIANTS: Variants = {
+  enter: (dir: 1 | -1) => ({
+    clipPath:
+      dir === 1 ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)",
+    x: 0,
+    scale: 1,
+    opacity: 1,
+    zIndex: 10,
+  }),
+  center: {
+    clipPath: "inset(0% 0% 0% 0%)",
+    x: 0,
+    scale: 1,
+    opacity: 1,
+    zIndex: 10,
+    transition: {
+      duration: 0.58,
+      ease: EASE_EXHIBITION,
+    },
+  },
+  exit: (dir: 1 | -1) => ({
+    clipPath: "inset(0% 0% 0% 0%)",
+    x: dir * -24,
+    scale: 0.985,
+    opacity: 0.35,
+    zIndex: 0,
+    transition: {
+      duration: 0.48,
+      ease: EASE_EXHIBITION,
+    },
+  }),
+};
+
+const REDUCED_FADE_VARIANTS: Variants = {
+  enter: { opacity: 0, zIndex: 10 },
+  center: {
+    opacity: 1,
+    zIndex: 10,
+    transition: { duration: 0.16, ease: "easeOut" },
+  },
+  exit: {
+    opacity: 0,
+    zIndex: 0,
+    transition: { duration: 0.16, ease: "easeOut" },
+  },
+};
+
+const COUNTER_VARIANTS: Variants = {
+  enter: (dir: 1 | -1) => ({ y: dir * 14, opacity: 0 }),
+  center: {
+    y: 0,
+    opacity: 1,
+    transition: { duration: 0.24, ease: EASE_EXHIBITION },
+  },
+  exit: (dir: 1 | -1) => ({
+    y: dir * -14,
+    opacity: 0,
+    transition: { duration: 0.18, ease: EASE_EXHIBITION },
+  }),
+};
+
+const TITLE_VARIANTS: Variants = {
+  enter: (dir: 1 | -1) => ({ y: dir === 1 ? "105%" : "-105%", opacity: 0 }),
+  center: {
+    y: "0%",
+    opacity: 1,
+    transition: { duration: 0.36, ease: EASE_EXHIBITION },
+  },
+  exit: (dir: 1 | -1) => ({
+    y: dir === 1 ? "-105%" : "105%",
+    opacity: 0,
+    transition: { duration: 0.18, ease: EASE_EXHIBITION },
+  }),
+};
 
 const SHORT_CATEGORY_LABEL: Record<WorkCategory, string> = {
   All: "All",
@@ -97,6 +175,12 @@ export function WorksArchivePage({
     target: runwayRef,
     offset: ["start start", "end end"],
   });
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    mass: 0.4,
+  });
+  const plateDriftY = useTransform(smoothProgress, [0, 1], [-8, 8]);
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === "All") return WORKS_CONTENT.projects;
@@ -345,7 +429,16 @@ export function WorksArchivePage({
           } flex w-full flex-col justify-between overflow-hidden bg-[var(--a3-bg)] pt-[max(5.25rem,calc(env(safe-area-inset-top)+4.75rem))] lg:pt-[6.25rem]`}
         >
           <div className="relative z-10 flex w-full flex-1 items-center justify-center px-5 sm:px-8 lg:grid lg:grid-cols-[minmax(3rem,6vw)_minmax(0,1fr)_minmax(3rem,6vw)] lg:items-center lg:px-0">
-            <div className="hidden items-center justify-center lg:flex">
+            <motion.div
+              initial={reducedMotion ? false : { opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{
+                duration: reducedMotion ? 0.14 : 0.48,
+                delay: reducedMotion ? 0 : 0.16,
+                ease: EASE_EXHIBITION,
+              }}
+              className="hidden items-center justify-center lg:flex"
+            >
               {projectCount > 1 ? (
                 <button
                   type="button"
@@ -353,87 +446,135 @@ export function WorksArchivePage({
                   aria-label="Previous work"
                   className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center border-0 bg-transparent text-xs tracking-[0.04em] text-[var(--a3-mute)] tabular-nums transition-colors hover:text-[var(--a3-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--a3-ink)]"
                 >
-                  {activeProject.index}
+                  <span className="relative inline-flex h-5 w-6 items-center justify-center overflow-hidden">
+                    <AnimatePresence
+                      mode="wait"
+                      initial={false}
+                      custom={direction}
+                    >
+                      <motion.span
+                        key={activeProject.index}
+                        custom={direction}
+                        variants={
+                          reducedMotion
+                            ? REDUCED_FADE_VARIANTS
+                            : COUNTER_VARIANTS
+                        }
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
+                        className="inline-block"
+                      >
+                        {activeProject.index}
+                      </motion.span>
+                    </AnimatePresence>
+                  </span>
                 </button>
               ) : (
                 <span className="text-xs tracking-[0.04em] text-[var(--a3-mute)] tabular-nums">
                   {activeProject.index}
                 </span>
               )}
-            </div>
+            </motion.div>
 
             <div className="mx-auto flex w-full max-w-[1320px] flex-col">
-              <div className="relative h-[clamp(16rem,50svh,38rem)] w-full overflow-hidden bg-[var(--a3-subtle)] sm:h-[clamp(20rem,56svh,42rem)] lg:h-[clamp(24rem,62svh,45rem)]">
-                <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                initial={
+                  reducedMotion
+                    ? { opacity: 0 }
+                    : { clipPath: "inset(5% 0% 0% 0%)", opacity: 0 }
+                }
+                animate={
+                  reducedMotion
+                    ? { opacity: 1 }
+                    : { clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }
+                }
+                transition={{
+                  duration: reducedMotion ? 0.16 : 0.68,
+                  ease: EASE_EXHIBITION,
+                }}
+                className="relative h-[clamp(16rem,50svh,38rem)] w-full overflow-hidden bg-[var(--a3-subtle)] sm:h-[clamp(20rem,56svh,42rem)] lg:h-[clamp(24rem,62svh,45rem)]"
+              >
+                <AnimatePresence initial={false} custom={direction}>
                   <motion.div
                     key={activeProject.id}
-                    initial={
+                    custom={direction}
+                    variants={
                       reducedMotion
-                        ? { opacity: 0 }
-                        : {
-                            clipPath:
-                              direction === 1
-                                ? "inset(0% 0% 0% 100%)"
-                                : "inset(0% 100% 0% 0%)",
-                            opacity: 0.92,
-                          }
+                        ? REDUCED_FADE_VARIANTS
+                        : PLATE_SLIDE_VARIANTS
                     }
-                    animate={
-                      reducedMotion
-                        ? { opacity: 1 }
-                        : {
-                            clipPath: "inset(0% 0% 0% 0%)",
-                            opacity: 1,
-                          }
-                    }
-                    exit={{ opacity: 0, transition: { duration: 0.22 } }}
-                    transition={{
-                      duration: reducedMotion ? 0.15 : 0.52,
-                      ease: EASE_EXHIBITION,
-                    }}
-                    className="size-full"
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    className="absolute inset-0 will-change-transform"
                   >
                     <motion.div
-                      initial={reducedMotion ? false : { scale: 1.04 }}
+                      initial={reducedMotion ? false : { scale: 1.05 }}
                       animate={{ scale: 1 }}
                       transition={{
-                        duration: reducedMotion ? 0.15 : 0.68,
+                        duration: reducedMotion ? 0.15 : 0.72,
                         ease: EASE_EXHIBITION,
                       }}
-                      className="size-full"
+                      className="size-full overflow-hidden"
                     >
-                      <WorksExhibitionPlate
-                        project={activeProject}
-                        theme={theme}
-                      />
+                      <motion.div
+                        style={
+                          reducedMotion || !hasRunway
+                            ? undefined
+                            : { y: plateDriftY }
+                        }
+                        className="size-full scale-[1.03]"
+                      >
+                        <WorksExhibitionPlate
+                          project={activeProject}
+                          theme={theme}
+                        />
+                      </motion.div>
                     </motion.div>
                   </motion.div>
                 </AnimatePresence>
-              </div>
+
+                {hasRunway ? (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[1.5px] bg-[var(--a3-ink)]/10"
+                  >
+                    <motion.span
+                      style={{ scaleX: smoothProgress }}
+                      className="block size-full origin-left bg-[var(--a3-vermilion)]/85"
+                    />
+                  </div>
+                ) : null}
+              </motion.div>
 
               <div className="mt-4 grid grid-cols-1 items-baseline gap-1.5 sm:mt-5 sm:grid-cols-3 sm:gap-4">
                 <div className="flex items-baseline justify-between sm:justify-start">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.h1
-                      key={`title-${activeProject.id}`}
-                      id="works-archive-heading"
-                      initial={
-                        reducedMotion
-                          ? { opacity: 0 }
-                          : { opacity: 0, y: direction * 10 }
-                      }
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, transition: { duration: 0.16 } }}
-                      transition={{
-                        duration: reducedMotion ? 0.14 : 0.34,
-                        ease: EASE_EXHIBITION,
-                      }}
-                      className="m-0 text-balance font-display text-[clamp(1.75rem,3vw,2.6rem)] font-light leading-[1.04] tracking-[-0.03em] text-[var(--a3-ink)]"
+                  <div className="-my-[0.08em] overflow-hidden py-[0.08em]">
+                    <AnimatePresence
+                      mode="wait"
+                      initial={false}
+                      custom={direction}
                     >
-                      <span className="sr-only">Selected Works — </span>
-                      {activeProject.name}
-                    </motion.h1>
-                  </AnimatePresence>
+                      <motion.h1
+                        key={`title-${activeProject.id}`}
+                        id="works-archive-heading"
+                        custom={direction}
+                        variants={
+                          reducedMotion
+                            ? REDUCED_FADE_VARIANTS
+                            : TITLE_VARIANTS
+                        }
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
+                        className="m-0 text-balance font-display text-[clamp(1.75rem,3vw,2.6rem)] font-light leading-[1.04] tracking-[-0.03em] text-[var(--a3-ink)]"
+                      >
+                        <span className="sr-only">Selected Works — </span>
+                        {activeProject.name}
+                      </motion.h1>
+                    </AnimatePresence>
+                  </div>
 
                   <span className="text-xs tracking-[0.04em] text-[var(--a3-mute)] tabular-nums lg:hidden">
                     {activeProject.index} / {countLabel}
@@ -448,7 +589,7 @@ export function WorksArchivePage({
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0, transition: { duration: 0.14 } }}
                       transition={{
-                        duration: reducedMotion ? 0.14 : 0.3,
+                        duration: reducedMotion ? 0.14 : 0.28,
                         ease: EASE_EXHIBITION,
                       }}
                       className="m-0 text-xs tracking-[0.015em] text-[var(--a3-mute)] tabular-nums sm:text-[13px]"
@@ -459,20 +600,34 @@ export function WorksArchivePage({
                 </div>
 
                 <div className="sm:justify-self-end">
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={reducedMotion ? undefined : { scale: 0.98 }}
                     onClick={() => handleOpenProject(activeProject)}
-                    className="inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-0 text-xs font-normal text-[var(--a3-ink)] transition-opacity hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--a3-ink)] sm:text-[13px]"
+                    className="group inline-flex min-h-11 cursor-pointer items-center border-0 bg-transparent px-0 text-xs font-normal text-[var(--a3-ink)] transition-opacity hover:opacity-65 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--a3-ink)] sm:text-[13px]"
                   >
-                    <span className="border-b border-[var(--a3-ink)]/70 pb-1">
-                      View case study
+                    <span className="relative pb-1">
+                      <span>View case study</span>
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-0 bottom-0 h-px origin-left bg-[var(--a3-ink)]/70 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-110"
+                      />
                     </span>
-                  </button>
+                  </motion.button>
                 </div>
               </div>
             </div>
 
-            <div className="hidden items-center justify-center lg:flex">
+            <motion.div
+              initial={reducedMotion ? false : { opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{
+                duration: reducedMotion ? 0.14 : 0.48,
+                delay: reducedMotion ? 0 : 0.16,
+                ease: EASE_EXHIBITION,
+              }}
+              className="hidden items-center justify-center lg:flex"
+            >
               {projectCount > 1 ? (
                 <button
                   type="button"
@@ -487,11 +642,18 @@ export function WorksArchivePage({
                   {countLabel}
                 </span>
               )}
-            </div>
+            </motion.div>
           </div>
 
-          <div
+          <motion.div
             ref={bottomBarRef}
+            initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: reducedMotion ? 0.14 : 0.48,
+              delay: reducedMotion ? 0 : 0.22,
+              ease: EASE_EXHIBITION,
+            }}
             className="relative z-20 mx-auto w-full max-w-[1680px] px-5 pb-[calc(5.25rem+env(safe-area-inset-bottom))] pt-2 sm:px-8 md:pb-5 lg:px-[5vw]"
           >
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -546,30 +708,50 @@ export function WorksArchivePage({
               </LayoutGroup>
 
               <div className="a3-no-scrollbar flex items-center gap-3 overflow-x-auto sm:gap-4">
-                <div
-                  role="group"
-                  aria-label="Filter projects by category"
-                  className="flex shrink-0 items-center gap-3 sm:gap-4"
-                >
-                  {WORK_CATEGORIES.map((category) => {
-                    const isSelected = activeCategory === category;
-                    return (
-                      <button
-                        key={category}
-                        type="button"
-                        aria-pressed={isSelected}
-                        onClick={() => handleCategoryChange(category)}
-                        className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center border-0 bg-transparent px-0.5 text-[11px] tracking-[0.02em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--a3-ink)] sm:text-xs ${
-                          isSelected
-                            ? "font-medium text-[var(--a3-ink)]"
-                            : "text-[var(--a3-mute)] hover:text-[var(--a3-ink)]"
-                        }`}
-                      >
-                        {SHORT_CATEGORY_LABEL[category]}
-                      </button>
-                    );
-                  })}
-                </div>
+                <LayoutGroup id="works-category-filter">
+                  <div
+                    role="group"
+                    aria-label="Filter projects by category"
+                    className="flex shrink-0 items-center gap-3 sm:gap-4"
+                  >
+                    {WORK_CATEGORIES.map((category) => {
+                      const isSelected = activeCategory === category;
+                      return (
+                        <button
+                          key={category}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => handleCategoryChange(category)}
+                          className={`relative inline-flex min-h-11 shrink-0 cursor-pointer items-center border-0 bg-transparent px-0.5 text-[11px] tracking-[0.02em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--a3-ink)] sm:text-xs ${
+                            isSelected
+                              ? "font-medium text-[var(--a3-ink)]"
+                              : "text-[var(--a3-mute)] hover:text-[var(--a3-ink)]"
+                          }`}
+                        >
+                          <span className="relative pb-1">
+                            {SHORT_CATEGORY_LABEL[category]}
+                            {isSelected ? (
+                              <motion.span
+                                layoutId="works-category-underline"
+                                aria-hidden="true"
+                                transition={
+                                  reducedMotion
+                                    ? { duration: 0.14 }
+                                    : {
+                                        type: "spring",
+                                        visualDuration: 0.32,
+                                        bounce: 0,
+                                      }
+                                }
+                                className="absolute inset-x-0 bottom-0 h-px bg-[var(--a3-ink)]"
+                              />
+                            ) : null}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </LayoutGroup>
 
                 <span
                   aria-hidden="true"
@@ -591,7 +773,7 @@ export function WorksArchivePage({
                 </button>
               </div>
             </div>
-          </div>
+          </motion.div>
 
           <AnimatePresence>
             {overviewOpen ? (
@@ -601,11 +783,13 @@ export function WorksArchivePage({
                 aria-modal="true"
                 aria-label="All projects overview"
                 data-lenis-prevent
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
+                initial={
+                  reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }
+                }
+                animate={{ opacity: 1, y: 0 }}
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
                 transition={{
-                  duration: reducedMotion ? 0.12 : 0.26,
+                  duration: reducedMotion ? 0.12 : 0.3,
                   ease: EASE_EXHIBITION,
                 }}
                 className="absolute inset-0 z-40 overflow-y-auto bg-[var(--a3-bg)]/96 px-5 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-[max(5.5rem,calc(env(safe-area-inset-top)+5rem))] backdrop-blur-md sm:px-8 md:pb-12 lg:px-[5vw]"
@@ -628,8 +812,19 @@ export function WorksArchivePage({
                   {filteredProjects.map((project, idx) => {
                     const isCurrent = idx === safeIndex;
                     return (
-                      <div
+                      <motion.div
                         key={project.id}
+                        initial={
+                          reducedMotion ? false : { opacity: 0, y: 14 }
+                        }
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          duration: reducedMotion ? 0.12 : 0.4,
+                          delay: reducedMotion
+                            ? 0
+                            : Math.min(idx, 8) * 0.035,
+                          ease: EASE_EXHIBITION,
+                        }}
                         className="group flex flex-col gap-2.5"
                       >
                         <button
@@ -680,7 +875,7 @@ export function WorksArchivePage({
                             </span>
                           </button>
                         </div>
-                      </div>
+                      </motion.div>
                     );
                   })}
                 </div>
