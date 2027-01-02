@@ -342,6 +342,7 @@ export function A3FlowPage({
               <WorkDetailPage
                 project={route.project}
                 onNavigate={navigateTo}
+                onCarryBrief={setContactPrefill}
               />
             ) : route.kind === "services" ? (
               <ServicesPage
